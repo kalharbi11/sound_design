@@ -7,6 +7,7 @@
 | 3D engine | [three.js](https://threejs.org) | MIT |
 | Collision queries | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT |
 | `public/fonts/` (signs and menus) | [Barlow](https://github.com/jpt/barlow) by the Barlow Project Authors | OFL 1.1, in `public/fonts/OFL.txt` |
+| `public/works/sound-perception/fonts/` | [Grenze](https://github.com/Omnibus-Type/Grenze) by the Grenze Project Authors, [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English) by Igino Marini, [Martian Mono](https://github.com/evilmartians/mono) by the Martian Mono Project Authors | OFL 1.1, in `OFL.txt` beside them |
 | `public/works/` (the pages on the walls) | The owner's own work. They load their fonts from Google Fonts and name their sources on the page | The owner's |
 | `public/sound/wirescape.wasm`, `public/sound/patches/` | Wirescape, workshop commit `1ad4b63` (`docs/SOUND.md`). Includes ports of Mutable Instruments code (MIT) | GPL-3.0-only |
 
