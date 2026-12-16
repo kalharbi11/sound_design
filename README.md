@@ -3,6 +3,9 @@
 A small gallery in the browser: one person, seen from above, walks around a room with one work on the wall.
 Where they stand will decide what Wirescape plays.
 
+On the owner's PC, double-click **Wirescape Gallery** on the Desktop (`launcher/`; it runs this folder as it is now,
+and closing the window stops it). In a terminal:
+
     npm install
     npm run dev        # http://localhost:5173, add ?debug for distance, zone and fps
     npm run build      # the finished site, in dist/
