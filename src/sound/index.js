@@ -23,6 +23,8 @@ const decks = new Map(); // patch name -> { node, gain, params, pause }
 const warned = new Set();
 let context, master;
 let loaded = false;
+let paused = false;
+let level = settings.volume;
 let current = names[0];
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -54,8 +56,23 @@ function listParams(patch, catalogue) {
 const toTurn = ({ min, max, log }, value) => (log ? Math.log(value / min) / Math.log(max / min) : (value - min) / (max - min));
 const toValue = ({ min, max, log }, turn) => (log ? min * (max / min) ** turn : min + (max - min) * turn);
 
+/**
+ * Groove is Wirescape's step sequencer. Shop saves steps past a track's length and leaves them out when it loads the
+ * patch; the engine refuses them, so leave them out here too. Returns the Grooves' ids: they need Start pressed.
+ */
+function prepareGrooves(patch) {
+  const grooves = patch.modules.filter((m) => m.module === 'sequencing.groove');
+  for (const { config } of grooves) {
+    for (const track of config?.tracks ?? []) {
+      track.steps = track.steps?.slice(0, config.version === 1 ? 32 : track.length ?? 16);
+    }
+  }
+  return grooves.map((m) => m.id);
+}
+
 async function makeDeck(name, module, patch) {
   if (patch instanceof Error) { console.error('sound:', patch); throw patch; }
+  const start = prepareGrooves(patch);
   const node = new AudioWorkletNode(context, 'wirescape-player', {
     numberOfInputs: 0, outputChannelCount: [2], processorOptions: { module },
   });
@@ -68,11 +85,12 @@ async function makeDeck(name, module, patch) {
       else if (data.error) { const error = new Error(`${name}: ${data.error}`); reject(error); console.error(error); }
       else if (data.refused) console.warn(`sound: ${name} refused ${data.refused}`, data.reply);
     };
-    node.port.postMessage({ load: new TextEncoder().encode(JSON.stringify({ type: 'loadGraph', patch })) });
+    node.port.postMessage({ load: new TextEncoder().encode(JSON.stringify({ type: 'loadGraph', patch })), start });
   });
   decks.set(name, { node, gain, params: listParams(patch, catalogue) });
 }
 
+/** Fade one patch in and the others out, or all of them out when there is no name. A silent patch stops processing. */
 function fadeTo(name, seconds) {
   for (const [other, deck] of decks) {
     const on = other === name;
@@ -90,7 +108,7 @@ async function start() {
   const resumed = context.resume();
   // Phones pause sound for calls and app switches.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) context.resume(); });
-  master = new GainNode(context, { gain: settings.volume });
+  master = new GainNode(context, { gain: level });
   master.connect(context.destination);
   const [[module, ...patches]] = await Promise.all([files, context.audioWorklet.addModule(base + 'processor.js'), resumed]);
   // Loading runs on the audio thread and can take a moment, so it all happens before anything plays.
@@ -98,7 +116,7 @@ async function start() {
   if (!decks.size) throw results[0].reason;
   if (!decks.has(current)) current = decks.keys().next().value;
   loaded = true;
-  fadeTo(current, settings.fade);
+  if (!paused) fadeTo(current, settings.fade);
 }
 
 function find(id, patch = current) {
@@ -133,7 +151,7 @@ export const sound = {
     if (!names.includes(name) || (loaded && !decks.has(name))) { console.warn(`sound: no patch "${name}"`); return; }
     if (name === current) return;
     current = name;
-    if (loaded) fadeTo(name, seconds);
+    if (loaded && !paused) fadeTo(name, seconds);
   },
   /** The knobs of a patch: [{ id, macro, module, name, min, max, unit, step, log, value }]. Empty until ready. */
   params(patch = current) { return [...new Set(decks.get(patch)?.params.values())].map((p) => ({ ...p })); },
@@ -153,8 +171,21 @@ export const sound = {
     const param = find(id, options?.patch);
     return !!param && Number.isFinite(position) && sound.set(id, toValue(param, clamp(position, 0, 1)), options);
   },
+  /** Fade out, then stop the engine so something else can have the processor. Works at any time, even before ready. */
+  pause(seconds = settings.fade) {
+    paused = true;
+    if (loaded) fadeTo(null, seconds);
+  },
+  /** Undo pause(): continue from where the music stopped and fade back in. */
+  resume(seconds = settings.fade) {
+    paused = false;
+    if (loaded) fadeTo(current, seconds);
+  },
   /** Overall volume, 0 to 1. */
-  volume(level, seconds = 0.1) { master?.gain.setTargetAtTime(clamp(level, 0, 1), context.currentTime, seconds / 3); },
+  volume(to, seconds = 0.1) {
+    level = clamp(to, 0, 1);
+    master?.gain.setTargetAtTime(level, context.currentTime, seconds / 3);
+  },
 };
 sound.ready.catch((error) => console.error('sound could not start:', error));
 window.sound = sound; // handy in the browser console, like window.gallery
