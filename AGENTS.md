@@ -4,7 +4,7 @@ Read `docs/PHASES.md` first and do the one phase you were given. Then:
 
 | Area | Files | Who changes it |
 |---|---|---|
-| Looks | `src/looks/`, `src/design.js`, `src/room.js`, `src/exhibit.js`, `public/`, `design/` | design session |
+| Looks | `src/space.js`, `src/overhead.js`, `src/design.js`, `src/room.js`, `src/exhibit.js`, `public/`, `design/` | design session |
 | Sound | `src/sound/`, `public/sound/`, one or two imports in `src/main.js` (`docs/SOUND.md`) | sound session |
 | Person and camera | `src/person.js`, `src/look-around.js`, `src/main.js` | only when the phase asks for it |
 | Distance and zones | `src/zones.js` | agree first: the sound depends on it (`docs/SOUND-HOOK.md`) |

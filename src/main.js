@@ -3,9 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { view } from './design.js';
 import { buildExhibit } from './exhibit.js';
 import { lookAround } from './look-around.js';
-import { buildSwitcher, loadLook } from './looks/index.js';
 import { buildPerson } from './person.js';
 import { buildSolid } from './room.js';
+import space from './space.js';
 import { enterGallery, gallery, updateZones } from './zones.js';
 import './sound/index.js';
 
@@ -36,10 +36,9 @@ async function start() {
   addEventListener('resize', resize);
   resize();
 
-  const look = await loadLook();
-  renderer.toneMappingExposure = look.exposure ?? 1;
-  const { solid, backWall } = buildSolid(look.room, look.blocks);
-  const animate = await look.build({ scene, renderer, camera });
+  renderer.toneMappingExposure = space.exposure ?? 1;
+  const { solid, backWall } = buildSolid(space.room, space.blocks);
+  const animate = await space.build({ scene, renderer, camera });
   const work = await buildExhibit(scene, solid, backWall);
   solid.updateMatrixWorld(true);
 
@@ -49,9 +48,9 @@ async function start() {
 
   // Walking follows the camera, so place it before the person is created.
   const head = lookAround(camera, renderer.domElement);
-  camera.position.set(look.start.x, view.eyeHeight, look.start.z);
+  camera.position.set(space.start.x, view.eyeHeight, space.start.z);
   head.apply();
-  const player = await buildPerson({ scene, camera, controls, solid, start: look.start });
+  const player = await buildPerson({ scene, camera, controls, solid, start: space.start });
 
   const at = new Vector3();
   const last = new Vector3();
@@ -95,7 +94,6 @@ async function start() {
     }
   });
 
-  buildSwitcher();
   enter.disabled = false;
   enter.textContent = 'Enter';
   enter.addEventListener('click', () => {

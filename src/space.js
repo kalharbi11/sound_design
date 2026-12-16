@@ -3,7 +3,9 @@ import {
   LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PlaneGeometry, Quaternion, RedFormat, RepeatWrapping,
   ShaderMaterial, Vector2, Vector3, Vector4,
 } from 'three';
-import { buildOverhead } from './panels-overhead.js';
+import { buildOverhead } from './overhead.js';
+
+// The space: a dark, foggy hall with cables and pipes overhead and six works on the side walls.
 
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
 // One grid for everything: square wall panels in 3 full rows, and floor slabs exactly 2 wall panels wide, so the joints
@@ -439,10 +441,9 @@ function flickering() {
 }
 
 export default {
-  label: 'Cable hall',
   room: ROOM,
   start: { x: 0, z: 15 },
-  blocks: [],
+  blocks: [], // things to bump into: { x, z, width, depth }
   exposure: EXPOSURE,
   build({ scene, renderer, camera }) {
     // For ordinary materials added later; the room itself works out its own haze.

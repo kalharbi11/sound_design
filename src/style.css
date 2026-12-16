@@ -8,6 +8,3 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1f22; fon
 #enter { font: inherit; font-size: 18px; padding: 12px 32px; border: 0; background: #e4e6e9; color: #17191c; cursor: pointer; }
 #enter:disabled { opacity: .5; cursor: default; }
 #debug { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; z-index: 10001; }
-#looks { position: fixed; right: 12px; top: 12px; display: flex; gap: 4px; z-index: 10001; }
-#looks button { font: inherit; font-size: 13px; width: 36px; height: 36px; border: 0; background: rgba(0, 0, 0, .35); color: #c9ccd1; cursor: pointer; }
-#looks button[aria-current] { background: #e4e6e9; color: #17191c; }

@@ -1,6 +1,6 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 
-// Plain boxes used only for collisions, never drawn. What you see is built by the look (src/looks/).
+// Plain boxes used only for collisions, never drawn. What you see is built in src/space.js.
 export function buildSolid({ width: w, depth: d, height: h }, blocks = []) {
   const solid = new Group();
   const material = new MeshBasicMaterial();

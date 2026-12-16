@@ -1,7 +1,7 @@
 # Changing the look
 
-The space (size, surfaces, light, fog) is in `src/looks/`, one file per version: open one with `?look=hall`, `panels` or
-`stage`, or the 1-3 keys. Eye height, view angle, mouse speed, walking speed and the work are in `src/design.js`.
+The space is in `src/space.js`, with its numbers at the top: size, fog, strip lights and their flicker, pointed lamps, works,
+pipes and cables. The cables and pipes are drawn by `src/overhead.js`. Eye height, lens, mouse speed, walking speed and the work are in `src/design.js`.
 
 ## References
 Photos go in `design/refs/`. The useful ones: 1-2 of the overall mood, 1 of the floor and walls, 1 of the lighting,

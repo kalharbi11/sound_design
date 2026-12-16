@@ -1,6 +1,6 @@
 import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Vector3 } from 'three';
 
-// What hangs over the Panels room: cables draped over the beams, and vent pipes in the gap above them.
+// What hangs over the space: cables draped over the beams, and vent pipes in the gap above them.
 // Everything becomes one mesh. `tone` is how pale each part is.
 
 function tubes() {

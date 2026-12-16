@@ -1,4 +1,4 @@
-// Shared settings. How the space itself looks is in src/looks/, one file per version.
+// Shared settings. How the space itself looks is in src/space.js.
 // Units are metres. x = left/right, y = up, z = towards the start. The artwork wall is at the back (-z).
 
 // The work on show. kind: 'none' | 'placeholder' | 'stl' | 'glb' | 'image'.
