@@ -49,10 +49,15 @@ const STRIP = {
 
 // The works: three a side, all in the first half of the room.
 const WORK = { width: 2.4, height: 3, bottom: 0.75, border: 0.07, depth: 0.09, at: [1.65, 6.6, 11.55], canvas: 0.42 };
-// One dim lamp per work, hung from the grid and leaning towards the wall.
-const LAMP = { fromWall: 4.6, y: 7.6, strength: 80, angle: 24 };
+// One lamp per work, hung from the grid and leaning towards the wall. Dark until the visitor is near its work;
+// only the nearest one lights.
+const LAMP = {
+  fromWall: 4.6, y: 7.6, strength: 80, angle: 24,
+  near: 5.5,               // metres from the work at which its lamp comes on
+  rise: 0.9, fall: 1.6,    // roughly how many seconds it takes to light up and to fade
+};
 // Pointed lamps aimed straight down between the cables: x, z, strength. The ones in the far half are only just on.
-const DOWN = { y: 8.25, angle: 15, at: [[0.9, 11.55, 55], [-1.1, 4.95, 60], [5.5, 4.95, 40], [-5.6, 4.95, 40], [1.5, -4.95, 34], [-4.6, -8.25, 22], [7.8, -11.55, 18]] };
+const DOWN = { y: 8.25, angle: 15, at: [[0.9, 11.55, 22], [-1.1, 4.95, 24], [5.5, 4.95, 18], [-5.6, 4.95, 18], [1.5, -4.95, 16], [-4.6, -8.25, 12], [7.8, -11.55, 10]] };
 
 const PIPES = [
   // High along each long wall
@@ -76,17 +81,19 @@ const f = (n) => Number(n).toFixed(5);
 const LAMPS = [-1, 1].flatMap((side) => WORK.at.map((z) => {
   const at = new Vector3(side * (ROOM.width / 2 - LAMP.fromWall), LAMP.y, z);
   const aim = new Vector3(side * ROOM.width / 2, WORK.bottom + WORK.height / 2, z);
-  return { at, aim: aim.sub(at).normalize(), strength: LAMP.strength, angle: LAMP.angle };
+  return { at, aim: aim.sub(at).normalize(), strength: 0, angle: LAMP.angle, work: [side * ROOM.width / 2, z] };
 })).concat(DOWN.at.map(([x, z, strength]) => ({ at: new Vector3(x, DOWN.y, z), aim: new Vector3(0, -1, 0), strength, angle: DOWN.angle })));
 // Each strip lights the room from two points, so its glow is long rather than round.
 const POINTS = STRIP.at.flatMap(([x, z]) => [-1, 1].map((end) => [x, STRIP.y, z + end * STRIP.length * 0.28]));
 
 const vertexShader = /* glsl */`
   #define COUNT ${POINTS.length}
+  #define LAMPS ${LAMPS.length}
   #ifdef TONED
     attribute float tone;
   #endif
   uniform float uPower[COUNT];
+  uniform vec4 uLampAt[LAMPS];
   varying float vTone;
   varying vec3 vPos;
   varying vec3 vNormal;
@@ -107,6 +114,9 @@ const vertexShader = /* glsl */`
       vTone = 0.0;
       #ifdef STRIP
         vTone = uPower[gl_InstanceID * 2];
+      #endif
+      #ifdef LENS
+        vTone = uLampAt[gl_InstanceID].w / (uLampAt[gl_InstanceID].w + 8.0);
       #endif
     #endif
     gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.0);
@@ -273,6 +283,7 @@ const fragmentShader = /* glsl */`
     float wash = 0.0, shafts = 0.0;
     float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     for (int i = 0; i < LAMPS; i++) {
+      if (uLampAt[i].w < 0.01) continue; // off
       vec3 L = uLampAt[i].xyz - vPos;
       float r2 = dot(L, L), r = sqrt(r2);
       float inside = smoothstep(uLampAim[i].w, 1.0, -dot(L, uLampAim[i].xyz) / r);
@@ -304,7 +315,7 @@ const fragmentShader = /* glsl */`
         float stains = 0.82 + 0.3 * (texture2D(uGrain, vPos.xz * 0.9).g - 0.5);
         color = uLight * ${f(STRIP.face)} * milky * mix(0.16, 1.0, ends) * stains * (1.0 + 0.5 * (ribs - 0.35) * seen) * (0.06 + 0.94 * vTone / ${f(STRIP.light / 2)});
       #else
-        color = uLight * mix(1.1, 0.12, smoothstep(0.05, 0.5, length(vUv - 0.5))); // the small lens of a pointed lamp
+        color = uLight * (0.01 + 1.2 * vTone) * mix(1.1, 0.12, smoothstep(0.05, 0.5, length(vUv - 0.5))); // the small lens of a pointed lamp
       #endif
     #else
       float up = 0.5 + 0.5 * n.y;
@@ -508,7 +519,7 @@ export default {
 
     // Lamp bodies and their small bright lenses
     const bodies = new InstancedMesh(new CylinderGeometry(0.13, 0.17, 0.36, 16).rotateX(Math.PI / 2), material({}), LAMPS.length);
-    const lenses = new InstancedMesh(new CircleGeometry(0.13, 20), material({ FACE: 1 }), LAMPS.length);
+    const lenses = new InstancedMesh(new CircleGeometry(0.13, 20), material({ FACE: 1, LENS: 1 }), LAMPS.length);
     const turn = new Quaternion(), one = new Vector3(1, 1, 1), matrix = new Matrix4();
     LAMPS.forEach(({ at, aim }, i) => {
       turn.setFromUnitVectors(new Vector3(0, 0, 1), aim);
@@ -526,13 +537,25 @@ export default {
     scene.add(shell, boxes(metal, material({})), boxes(canvases, material({ CANVAS: 1 })), overhead, bodies, lenses, faces);
 
     const flicker = flickering();
-    return (time) => {
+    let lit = null;
+    return (time, dt) => {
       uniforms.uTime.value = time;
       STRIP.flicker.forEach((strip, i) => {
         const power = flicker[i](time) * STRIP.light / 2;
         uniforms.uPower.value[strip * 2] = uniforms.uPower.value[strip * 2 + 1] = power;
       });
       const { x, y, z } = camera.position;
+
+      // The lamp of the nearest work comes on. The one already lit keeps a little slack, so an edge can't flicker.
+      const away = (lamp) => Math.hypot(x - lamp.work[0], z - lamp.work[1]) - (lamp === lit ? 0.5 : 0);
+      const nearest = LAMPS.filter((lamp) => lamp.work).reduce((a, b) => (away(b) < away(a) ? b : a));
+      lit = away(nearest) < LAMP.near ? nearest : null;
+      LAMPS.forEach((lamp, i) => {
+        if (!lamp.work) return;
+        const at = uniforms.uLampAt.value[i], goal = lamp === lit ? LAMP.strength : 0;
+        at.w += (goal - at.w) * (1 - Math.exp((-3 * dt) / (goal ? LAMP.rise : LAMP.fall)));
+      });
+
       POINTS.forEach(([px, py, pz], i) => {
         const flat = (x - px) ** 2 + (z - pz) ** 2;
         uniforms.uStart.value[i].set(1 / Math.sqrt(flat + (y - py - RISE) ** 2 + SOFT[0]), 1 / Math.sqrt(flat + (y - py) ** 2 + SOFT[1]));
