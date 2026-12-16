@@ -3,19 +3,14 @@
 `npm run build` makes plain files in `dist/`. The visitor's computer does the 3D and the sound; the server only sends files.
 
 ## Where it stands (2026-12-16)
-The repository is https://github.com/kalharbi11/sound_design (public, empty). The owner has approved, for that repository: pushing
-everything, adding and changing files, and turning on GitHub Pages. From then on the work happens directly in that repository,
-and every push to `main` publishes. The address will be https://kalharbi11.github.io/sound_design/.
+The repository is https://github.com/kalharbi11/sound_design (public). Work happens there, and every push to `main` builds and
+publishes it at https://kalharbi11.github.io/sound_design/ through `.github/workflows/pages.yml`. The same workflow can be started
+by hand under Actions > Publish to GitHub Pages > Run workflow.
 
-khalid-pc is signed in to GitHub (`gh`) since 2026-12-16, approved by the owner for pushing to `sound_design` and `wirescape-lab`.
-
-## Steps
-1. Push `main` from `C:\Users\khalid\wirescape-gallery`, with the owner's email replaced in every commit (see below).
-2. In the repository, Settings > Pages > Source: "GitHub Actions". The workflow `.github/workflows/pages.yml` then builds and
-   publishes on every push to `main`; it can also be started by hand under Actions.
-3. Open the published address and walk through it: sound starts at Enter, each panel opens, plays and closes, no errors in the
-   console, and once on a phone. Panels that open pages of this site need `works/<id>/` to load under the sub-folder address.
-4. Update `AGENTS.md` (work in the repository, pushing is allowed there), `README.md` (the address) and `docs/PLAN.md`.
+## Changing the site
+- **Small edits on github.com:** open the file, press the pencil, commit to `main`. The signs' words are in `src/works.js`.
+- **On the PC:** `C:\Users\khalid\wirescape-gallery` is a copy of the repository. `git pull` before starting, `git push` to publish.
+- **After a push:** look at the Actions tab. If the build fails, the old site stays up.
 
 ## Settled with the owner
 - **Engine source.** `public/sound/wirescape.wasm` is GPL-3.0-only. Its source is public on the branch `gallery-engine` of
