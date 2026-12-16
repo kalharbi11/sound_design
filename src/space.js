@@ -4,6 +4,7 @@ import {
   ShaderMaterial, Vector2, Vector3, Vector4,
 } from 'three';
 import { buildOverhead } from './overhead.js';
+import { buildPanels, layout, metalParts, PANEL } from './panels.js';
 
 // The space: a dark, foggy hall with cables and pipes overhead and three small rooms set into the right wall.
 
@@ -84,6 +85,7 @@ const f = (n) => Number(n).toFixed(5);
 const LAMPS = DOWN.at.map(([x, z, strength]) => ({ at: new Vector3(x, DOWN.y, z), aim: new Vector3(0, -1, 0), strength, angle: DOWN.angle }));
 // Each strip lights the room from two points, so its glow is long rather than round.
 const POINTS = STRIP.at.flatMap(([x, z]) => [-1, 1].map((end) => [x, STRIP.y, z + end * STRIP.length * 0.28]));
+const PLACES = layout(NICHE, ROOM.width / 2); // the panels and signs
 const NICHE_STRIP_Y = NICHE.height - STRIP.housing - 0.012; // their faces: the housing touches the ceiling
 
 const vertexShader = /* glsl */`
@@ -145,6 +147,11 @@ const fragmentShader = /* glsl */`
   uniform vec3 uLight;
   uniform float uTime;
   uniform sampler2D uGrain;
+  #if defined(SCREEN) || defined(PLATE)
+    uniform sampler2D uMap;
+    uniform float uGlow; // light of its own, so it can be read in the dark
+    uniform vec2 uSize;
+  #endif
   uniform sampler3D uDrift;
   varying vec3 vPos;
   varying vec3 vNormal;
@@ -233,6 +240,20 @@ const fragmentShader = /* glsl */`
     #ifdef TONED
       albedo = vTone;
     #endif
+    vec3 tint = vec3(1.0);
+    #ifdef PLATE
+      // Brushed metal with a thin bright edge, and the writing on it
+      vec4 ink = texture2D(uMap, vUv);
+      vec2 rim = min(vUv, 1.0 - vUv) * uSize;
+      float metal = PLATE * (0.75 + 0.5 * texture2D(uGrain, vec2(vUv.x * uSize.x * 0.12, vUv.y * uSize.y * 5.0)).r);
+      metal *= 1.0 + 0.8 * (1.0 - smoothstep(0.0, 0.004, min(rim.x, rim.y)));
+      albedo = 1.0;
+      tint = mix(vec3(metal), ink.rgb * 0.8, ink.a);
+    #endif
+    #ifdef SCREEN
+      albedo = 0.5;
+      tint = texture2D(uMap, vUv).rgb;
+    #endif
     float sheen = 0.0;
     float open = 1.0;
     #ifdef SHELL
@@ -317,7 +338,7 @@ const fragmentShader = /* glsl */`
     }
 
     // ---- The small rooms' strips: light on surfaces, and in the stretch of haze inside the room
-    #ifdef SHELL
+    #if defined(SHELL) || defined(PLATE) || defined(SCREEN)
       for (int i = 0; i < 4; i++) {
         vec3 L = nicheLight(i, mid) - vPos;
         float r2 = dot(L, L) + 0.15, r = sqrt(r2);
@@ -380,6 +401,10 @@ const fragmentShader = /* glsl */`
       float up = 0.5 + 0.5 * n.y;
       float even = mix(lit(vPos.z), ${f(NICHE_LIGHT.ambient)}, smoothstep(0.0, 2.0, vPos.x - HALF.x));
       color = uLight * albedo * (direct * ${f(LIGHT.pool)} + wash + spill * ${f(LIGHT.spill)} + ${f(LIGHT.ambient)} * even * open * (0.8 + 0.2 * up));
+      color *= tint;
+      #if defined(SCREEN) || defined(PLATE)
+        color += uLight * tint * uGlow;
+      #endif
       float facing = 1.0 - max(dot(-ray, n), 0.0);
       color += uLight * gloss * sheen * ${f(LIGHT.sheen)} * (0.02 + 0.3 * pow(facing, 5.0));
     #endif
@@ -490,18 +515,24 @@ function shellGeometry() {
     }
     index.push(first, first + 1, first + 2, first, first + 2, first + 3);
   };
-  // Every side of a box but the ones left out
-  const box = ([x0, y0, z0], [x1, y1, z1], without) => {
-    const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = [0, 0, z1 - z0];
-    quad([x0, y0, z0], Z, X);
-    quad([x0, y1, z0], X, Z);
-    quad([x0, y0, z0], X, Y);
-    quad([x0, y0, z1], Y, X);
-    if (without !== 'left') quad([x0, y0, z0], Y, Z);
-    if (without !== 'right') quad([x1, y0, z0], Z, Y);
+  // A wall of a small room, from corner o along u and v, with a hole for its panel if it has one
+  const holed = (o, u, v, panel) => {
+    if (!panel) return quad(o, u, v);
+    const a = 0.5 - PANEL.width / 2 / Math.hypot(...u), high = Math.hypot(...v);
+    const low = (PANEL.middle - PANEL.height / 2) / high, top = (PANEL.middle + PANEL.height / 2) / high;
+    const part = (a0, a1, b0, b1) => quad(o.map((c, i) => c + a0 * u[i] + b0 * v[i]), u.map((c) => c * (a1 - a0)), v.map((c) => c * (b1 - b0)));
+    part(0, a, 0, 1);
+    part(1 - a, 1, 0, 1);
+    part(a, 1 - a, 0, low);
+    part(a, 1 - a, top, 1);
   };
   const wall = ROOM.width / 2, end = ROOM.depth / 2, half = NICHE.width / 2;
-  box([-wall, 0, -end], [wall, ROOM.height, end], 'right');
+  const X = [ROOM.width, 0, 0], Y = [0, ROOM.height, 0], Z = [0, 0, ROOM.depth];
+  quad([-wall, 0, -end], Z, X); // floor
+  quad([-wall, ROOM.height, -end], X, Z); // ceiling
+  quad([-wall, 0, -end], X, Y); // far wall
+  quad([-wall, 0, end], Y, X); // wall by the start
+  quad([-wall, 0, -end], Y, Z); // left wall
   let z = -end;
   const panel = (to, bottom, top) => quad([wall, bottom, z], [0, 0, to - z], [0, top - bottom, 0]);
   for (const mid of [...NICHE.at, null]) {
@@ -512,7 +543,13 @@ function shellGeometry() {
     z = to;
     panel(mid + half, NICHE.height, ROOM.height); // above the opening
     z = mid + half;
-    box([wall, 0, mid - half], [wall + NICHE.depth, NICHE.height, mid + half], 'left');
+    const across = [0, 0, NICHE.width], into = [NICHE.depth, 0, 0], up = [0, NICHE.height, 0];
+    const on = (side) => PLACES.panels.find((p) => p.mid === mid && p.side === side);
+    quad([wall, 0, mid - half], across, into);
+    quad([wall, NICHE.height, mid - half], into, across);
+    holed([wall, 0, mid - half], into, up, on('left'));
+    holed([wall + NICHE.depth, 0, mid - half], across, up, on('front'));
+    holed([wall + NICHE.depth, 0, mid + half], [-NICHE.depth, 0, 0], up, on('right'));
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(position, 3));
@@ -558,6 +595,7 @@ function flickering() {
 export default {
   room: { ...ROOM, niches: NICHE },
   start: { x: 0, z: 15 },
+  panels: PLACES.panels,
   blocks: [], // things to bump into: { x, z, width, depth }
   exposure: EXPOSURE,
   build({ scene, renderer, camera }) {
@@ -579,9 +617,9 @@ export default {
       uGrain: { value: grainTexture(renderer) },
       uDrift: { value: driftTexture() },
     };
-    const material = (defines) => {
+    const material = (defines, own) => {
       const m = new ShaderMaterial({ vertexShader, fragmentShader, defines });
-      m.uniforms = uniforms;
+      m.uniforms = own ? { ...uniforms, ...own } : uniforms; // the common values stay shared
       return m;
     };
 
@@ -609,6 +647,9 @@ export default {
     const nicheStrips = NICHE.at.flatMap((z) => [-0.5, 0.5].map((side) => [width / 2 + NICHE.depth / 2, NICHE_STRIP_Y, z + side * NICHE_LIGHT.apart]));
     for (const [x, y, z] of nicheStrips) metal.push([x, y + STRIP.housing / 2 + 0.012, z, STRIP.length + 0.08, STRIP.housing, STRIP.width + 0.1]);
 
+    metal.push(...metalParts(PLACES));
+    const panels = buildPanels({ scene, renderer, material, ...PLACES });
+
     // Boxes no cable may enter: x, z, half width, half depth, lowest point
     const keepClear = [
       ...STRIP.at.map(([x, z]) => [x, z, STRIP.width / 2 + 0.4, STRIP.length / 2 + 0.15, STRIP.y - 1.6]),
@@ -633,8 +674,9 @@ export default {
     scene.add(shell, boxes(metal, material({})), overhead, bodies, lenses, faces, nicheFaces);
 
     const flicker = flickering();
-    return (time) => {
+    return (time, dt) => {
       uniforms.uTime.value = time;
+      panels(dt);
       STRIP.flicker.forEach((strip, i) => {
         const power = flicker[i](time) * STRIP.light / 2;
         uniforms.uPower.value[strip * 2] = uniforms.uPower.value[strip * 2 + 1] = power;

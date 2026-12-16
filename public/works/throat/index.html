@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throat · an instrument built from the anatomy of the voice</title>
+<meta name="claude:search" content="A voice instrument in the browser built from the anatomy of the throat: an animated view of the vocal folds, voice presets, breath, growl, throat-shape, group, room and envelope controls, an XY pad and an on-screen keyboard. Warm paper and ink plates like an anatomy atlas, ending with a list of sources. Also a vocal synthesizer or formant voice instrument.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #E5E1D8;
+  --paper-2: #DCD7CC;
+  --paper-3: #D2CCBF;
+  --ink: #23211E;
+  --graphite: #57524B;
+  --faint: #8C857A;
+  --rule: #B5AD9F;
+  --oxblood: #7C2B22;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.13  0 0 0 0 0.12  0 0 0 0 0.11  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0; background-image: var(--grain); opacity: 0.32; pointer-events: none; z-index: 100; mix-blend-mode: multiply; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--paper); }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule); }
+.bar-in { max-width: 1320px; margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 22px; }
+.brand { font-family: var(--serif); font-size: 1.7rem; line-height: 1; text-decoration: none; letter-spacing: 0.01em; }
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { text-decoration: none; font-size: 0.92rem; color: var(--graphite); padding: 6px 10px; border-radius: 3px; white-space: nowrap; }
+.nav a:hover { color: var(--ink); }
+.nav a.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.transport { display: flex; gap: 6px; align-items: center; }
+.vol { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--graphite); }
+.vol input { width: 80px; }
+
+/* ---------- buttons and inputs ---------- */
+button { font: inherit; font-size: 0.9rem; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 3px;
+  padding: 6px 12px; cursor: pointer; line-height: 1.3; }
+button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button.quiet { border-color: var(--rule); color: var(--graphite); }
+button.quiet:hover { border-color: var(--ink); color: var(--ink); }
+button.go { background: var(--oxblood); border-color: var(--oxblood); color: #F3EDE4; }
+button.go:hover { background: #6A231C; }
+button.go[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+button.quiet[aria-pressed="true"] { color: var(--paper); border-color: var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+select { font: inherit; font-size: 0.9rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 3px; padding: 5px 8px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+input[type=range]::-moz-range-track { height: 1px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); margin-top: -6px; border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+input[type=range]:focus-visible { outline-offset: 0; }
+
+/* ---------- layout ---------- */
+main { max-width: 1320px; margin: 0 auto; padding: 0 28px 120px; }
+.plate { padding: 72px 0 40px; border-bottom: 1px solid var(--rule); }
+.plate-head { display: grid; grid-template-columns: 120px 1fr; gap: 0 28px; margin-bottom: 30px; }
+.plate-no { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--graphite); padding-top: 14px; }
+.plate h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 14px; letter-spacing: -0.005em; }
+.lead { max-width: 64ch; margin: 0; color: var(--graphite); font-size: 1.04rem; }
+.plate-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: 44px; align-items: start; }
+.plate-body.flip { grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr); }
+figure { margin: 0; }
+.fig canvas { width: 100%; display: block; }
+figcaption { font-family: var(--serif); font-size: 1.08rem; line-height: 1.4; color: var(--graphite); margin-top: 10px; max-width: 62ch; }
+figcaption b { font-style: italic; font-weight: 400; color: var(--ink); }
+.frame { border: 1px solid var(--ink); background: color-mix(in srgb, var(--paper-2) 55%, transparent); padding: 14px; }
+
+/* controls */
+.ctl-group { margin-bottom: 22px; }
+.ctl-group > h3 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 4px; }
+.ctl-group > p { margin: 0 0 8px; color: var(--graphite); font-size: 0.92rem; max-width: 56ch; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0 4px; border-top: 1px solid var(--rule); }
+.ctl label { font-weight: 700; font-size: 0.94rem; }
+.ctl output { font-size: 0.88rem; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.ctl .desc { grid-column: 1 / -1; font-size: 0.84rem; color: var(--graphite); margin-top: 1px; }
+.ctl input { grid-column: 1 / -1; }
+.tg { display: flex; align-items: center; gap: 12px; padding: 9px 0 9px; border-top: 1px solid var(--rule); }
+.tg button { flex-shrink: 0; }
+.tg span { font-size: 0.84rem; color: var(--graphite); }
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 4px 0 12px; }
+.sources button { text-align: left; padding: 8px 10px; }
+.sources small { display: block; font-size: 0.76rem; opacity: 0.8; }
+
+/* ---------- hero ---------- */
+.hero { padding-top: 34px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr); gap: 48px; align-items: start; }
+.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(4rem, 9vw, 7.4rem); line-height: 0.88; margin: 6px 0 14px; letter-spacing: -0.02em; }
+.hero .sub { font-family: var(--serif); font-style: italic; font-size: 1.6rem; line-height: 1.2; margin: 0 0 14px; }
+.hero .intro { color: var(--graphite); max-width: 54ch; margin: 0 0 18px; }
+.ways { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 0 0 22px; }
+.ways div { padding: 10px 12px 12px 0; font-size: 0.86rem; color: var(--graphite); }
+.ways div + div { padding-left: 12px; border-left: 1px solid var(--rule); }
+.ways b { display: block; color: var(--ink); font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.specimen { position: relative; }
+.specimen canvas { width: 100%; aspect-ratio: 1; display: block; }
+.spec-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+.spectrum { width: 100%; height: 96px; display: block; margin-top: 18px; }
+.voice-row h3 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.voice-row h3 { flex-wrap: wrap; }
+.voice-row h3 span { font-family: var(--sans); font-size: 0.82rem; color: var(--graphite); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.vgroup { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 12px; padding: 8px 0 0; border-top: 1px solid var(--rule); align-items: start; }
+.vgroup > b { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--graphite); padding-top: 7px; }
+.vgroup .chips { margin-bottom: 8px; }
+#voiceGroups { margin-bottom: 14px; }
+.space-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 44px; }
+@media (max-width: 640px) { .vgroup { grid-template-columns: minmax(0, 1fr); } .vgroup > b { padding-top: 0; } }
+.chips button { font-size: 0.86rem; padding: 5px 10px; }
+.pad { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--ink); touch-action: none; cursor: crosshair; user-select: none; overflow: hidden;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 28%, transparent) 0.8px, transparent 1.2px);
+  background-size: 18px 18px; background-position: 9px 9px; }
+.pad .dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); pointer-events: none; }
+.pad .dot::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ink); }
+.pad .dot.live { border-color: var(--oxblood); box-shadow: 0 0 0 6px color-mix(in srgb, var(--oxblood) 18%, transparent); }
+.pad .dot.live::after { background: var(--oxblood); }
+.pad .ax { position: absolute; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--graphite); pointer-events: none; }
+.pad .hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--graphite); pointer-events: none; font-size: 0.92rem; }
+.pad-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: 0.86rem; color: var(--graphite); }
+
+/* ---------- resources ---------- */
+.refs { columns: 2 400px; column-gap: 44px; }
+.refs h3 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 4px 0 6px; break-after: avoid; }
+.refs ol { list-style: none; margin: 0 0 20px; padding: 0; }
+.refs li { break-inside: avoid; padding: 8px 0 9px; border-top: 1px solid var(--rule); font-size: 0.94rem; line-height: 1.4; }
+.refs li a { text-decoration-color: var(--oxblood); text-underline-offset: 2px; }
+.refs li a:hover { color: var(--oxblood); }
+.refs .rn { display: block; font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--graphite); margin-top: 2px; }
+
+/* ---------- keys dock ---------- */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--paper); border-top: 1px solid var(--ink);
+  box-shadow: 0 -10px 30px rgba(35,33,30,0.12); transform: translateY(105%); transition: transform 0.25s ease; }
+.dock.open { transform: none; }
+@media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
+.dock::before { content: ""; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.25; pointer-events: none; mix-blend-mode: multiply; }
+.dock-in { max-width: 1320px; margin: 0 auto; padding: 10px 28px 16px; position: relative; }
+.dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; font-size: 0.86rem; color: var(--graphite); }
+.dock-bar .sp { flex: 1; }
+.piano { position: relative; height: 128px; user-select: none; touch-action: none; }
+.piano .k { position: absolute; top: 0; display: flex; align-items: flex-end; justify-content: center; font-size: 0.72rem; padding-bottom: 6px; cursor: pointer; }
+.piano .w { height: 100%; background: #EFEBE3; border: 1px solid var(--ink); margin-left: -1px; color: var(--graphite); z-index: 1; }
+.piano .b { height: 60%; background: var(--ink); z-index: 2; color: var(--paper-3); }
+.piano .k.on { background: var(--oxblood); color: #F3EDE4; }
+body.dock-open main { padding-bottom: 260px; }
+
+footer { max-width: 1320px; margin: 0 auto; padding: 30px 28px 60px; color: var(--graphite); font-size: 0.86rem; display: grid; grid-template-columns: 120px 1fr; gap: 28px; }
+footer p { margin: 0 0 8px; max-width: 72ch; }
+footer .plate-no { padding-top: 0; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 3px; font-size: 0.88rem; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 1020px) {
+  .hero, .plate-body, .plate-body.flip, .space-cols { grid-template-columns: 1fr; }
+  .plate-head, footer { grid-template-columns: 1fr; }
+  .plate-no { padding-top: 0; }
+  .vol { display: none; }
+  .hero > div:last-child { order: -1; }
+}
+@media (max-width: 640px) {
+  .bar-in, main, .dock-in, footer { padding-left: 16px; padding-right: 16px; }
+  .bar-in { gap: 4px 8px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 0; }
+  .brand { font-size: 1.35rem; }
+  .transport { gap: 4px; flex: 1; justify-content: flex-end; }
+  .transport button { padding: 4px 7px; font-size: 0.78rem; white-space: nowrap; }
+  .nav { order: 3; flex-basis: 100%; }
+  .nav a { padding: 6px 8px; font-size: 0.86rem; }
+  .ways div { padding-right: 6px; font-size: 0.8rem; }
+  .ways div + div { padding-left: 8px; }
+  .ways b { font-size: 1.05rem; }
+  .plate { padding-top: 48px; }
+  .piano { height: 108px; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top">Throat</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#top">Instrument</a>
+      <a href="#folds">Folds</a>
+      <a href="#growl">Growl</a>
+      <a href="#shape">Shape</a>
+      <a href="#keys">Envelope</a>
+      <a href="#space">Space</a>
+      <a href="#resources">Resources</a>
+    </nav>
+    <div class="transport">
+      <button class="go" id="soundBtn">Start sound</button>
+      <button id="droneBtn" aria-pressed="false" title="Hold a note at the base pitch">Drone</button>
+      <button id="keysBtn" aria-pressed="false" title="Show the keyboard">Keys</button>
+      <button class="quiet" id="silenceBtn" title="Stop every sound">Silence</button>
+      <button class="quiet" id="resetBtn" title="Return every control to its starting value">Reset all</button>
+      <label class="vol" title="Volume">Vol. <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Output volume"></label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div>
+      <figure class="specimen fig">
+        <canvas id="throat" aria-label="The vocal folds seen from above, moving with the sound"></canvas>
+        <div class="spec-tools">
+          <figcaption><b>Fig. 1</b> The glottis seen from above, as through a laryngoscope. Each vibration is slowed to about one per second, drawn from the cycles the instrument is actually playing.</figcaption>
+          <button class="quiet" id="labelsBtn" aria-pressed="true">Labels</button>
+        </div>
+      </figure>
+      <canvas class="spectrum" id="spectrum" aria-label="Spectrum of the sound"></canvas>
+      <p class="note" style="margin:4px 0 0">Spectrum, 30 Hz to 5 kHz. The red line is the pitch; the dashed line is half the pitch, where a growl appears.</p>
+    </div>
+    <div>
+      <h1>Throat</h1>
+      <p class="sub">An instrument built from the anatomy of the voice.</p>
+      <p class="intro">Every control here is a part of the body: breath, the vocal folds, the false folds above them, the shape of the throat, and how many throats sing each note. Roughness comes from inside each vibration, the way it does in a real voice.</p>
+      <div class="ways">
+        <div><b>Pad</b>Press and drag below to sing.</div>
+        <div><b>Keys</b>Open the keyboard, or type Z to M and Q to I.</div>
+      </div>
+      <div class="voice-row">
+        <h3>Voices <span id="voiceState">Starting voice</span></h3>
+        <div id="voiceGroups"></div>
+      </div>
+      <div class="pad" id="pad">
+        <span class="ax" id="axY" style="left:10px;top:6px"></span>
+        <span class="ax" id="axXl" style="left:10px;bottom:4px"></span>
+        <span class="ax" id="axX" style="left:50%;bottom:4px;transform:translateX(-50%)"></span>
+        <span class="ax" id="axXr" style="right:10px;bottom:4px"></span>
+        <div class="hint" id="padHint">Press and drag to sing. Left and right moves one control, up and down another.</div>
+        <div class="dot" id="dot"></div>
+      </div>
+      <div class="pad-tools">
+        <label>Across <select id="xSel"></select></label>
+        <label>Up <select id="ySel"></select></label>
+        <button class="quiet" id="latchBtn" aria-pressed="false">Keep sounding</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate" id="folds">
+    <div class="plate-head"><div class="plate-no">Plate I</div><div>
+      <h2>Breath and folds</h2>
+      <p class="lead">The sound starts as puffs of air. Breath pushes the folds apart, they snap shut, and each closure is one cycle of the pitch. A clean voice repeats the same puff; a rough voice never quite does.</p>
+    </div></div>
+    <div class="plate-body">
+      <figure class="fig frame">
+        <canvas id="pulseFig" aria-label="Air through the folds over several cycles"></canvas>
+        <figcaption><b>Fig. 2</b> Air through the folds over eight cycles. Each hump is one puff. Jitter changes their widths, shimmer their heights, air leak lifts the floor, creak leaves long gaps.</figcaption>
+      </figure>
+      <div id="ctlFolds"></div>
+    </div>
+  </section>
+
+  <section class="plate" id="growl">
+    <div class="plate-head"><div class="plate-no">Plate II</div><div>
+      <h2>Growl and scream</h2>
+      <p class="lead">Above the vocal folds sits a second pair, the false folds. When they join in at half the rate, every other cycle weakens and a growl appears an octave down. Screams add flutter: fast, uneven pulsing in the range the ear treats as alarm.</p>
+    </div></div>
+    <div class="plate-body flip">
+      <div id="ctlGrowl"></div>
+      <figure class="fig frame">
+        <canvas id="barsFig" aria-label="Strength of forty consecutive cycles"></canvas>
+        <figcaption><b>Fig. 3</b> The strength of forty consecutive cycles. Growl makes them alternate strong and weak; misalignment lets that pattern slip; flutter rolls over them in waves; drive flattens everything above the line.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plate" id="shape">
+    <div class="plate-head"><div class="plate-no">Plate III</div><div>
+      <h2>Throat shape</h2>
+      <p class="lead">The tube above the folds rings at a few frequencies, its formants. The first two decide the vowel. Squeezing the pharynx low down raises the first and lowers the second, which is the colour of the Arabic ع. A longer throat lowers them all and sounds bigger.</p>
+    </div></div>
+    <div class="plate-body">
+      <figure class="fig frame">
+        <canvas id="vowelFig" aria-label="Vowel chart. Drag to change the vowel" style="cursor:crosshair;touch-action:none"></canvas>
+        <figcaption><b>Fig. 4</b> The vowel chart: first formant down the side, second across the top, front vowels on the left as phoneticians draw it. Drag along the line to move through the vowels. The red point is where the throat is now.</figcaption>
+      </figure>
+      <div id="ctlShape"></div>
+    </div>
+  </section>
+
+  <section class="plate" id="keys">
+    <div class="plate-head"><div class="plate-no">Plate IV</div><div>
+      <h2>Keys and envelope</h2>
+      <p class="lead">Played notes swell and fade by an envelope. Here the envelope sits before the grit, so a note can start clean and tear as it builds, as a voice does under effort. Played notes can also be sung by several throats at once.</p>
+    </div></div>
+    <div class="plate-body">
+      <figure class="fig frame">
+        <canvas id="adsrFig" aria-label="Envelope shape"></canvas>
+        <figcaption><b>Fig. 5</b> One note: attack, decay, sustain while held, release. The dashed red line is effort, which carries the grit. When the envelope drives effort, the roughness rises and falls with the note.</figcaption>
+      </figure>
+      <div id="ctlKeys"></div>
+    </div>
+  </section>
+
+  <section class="plate" id="space">
+    <div class="plate-head"><div class="plate-no">Plate V</div><div>
+      <h2>Space and room</h2>
+      <p class="lead">Every singer stands somewhere. Each one is placed left or right with the tiny arrival-time difference between the ears, further singers are quieter, darker and wetter, and all of them share one room of early reflections and a long stone tail.</p>
+    </div></div>
+    <div class="space-cols"><div id="ctlPlace"></div><div id="ctlRoom"></div></div>
+  </section>
+
+  <section class="plate" id="resources">
+    <div class="plate-head"><div class="plate-no">Plate VI</div><div>
+      <h2>Resources</h2>
+      <p class="lead">Where the pieces of this instrument come from: the project that started it, the voice science behind each plate, and the signal processing that makes it sound. GUTTUR, the synth built on this throat, shares the same list.</p>
+    </div></div>
+    <div class="refs">
+      <h3>Inspiration</h3>
+      <ol>
+        <li><a href="https://dood.al/pinktrombone/" target="_blank" rel="noopener">Neil Thapen, <i>Pink Trombone</i> (2017)</a><span class="rn">The starting point: a vocal tract you play with your fingers, tongue and lips as controls, running in the browser.</span></li>
+        <li><a href="https://claude.ai/artifact/NkNcjuCdyot9vJyR9QXs4S" target="_blank" rel="noopener"><i>Fold &amp; Tract</i></a><span class="rn">A sister study in this series: a 44-segment Kelly–Lochbaum tract after Pink Trombone, with LF folds and a nasal branch.</span></li>
+        <li><a href="https://claude.ai/artifact/CAz5jd5yB5KWnrTuBpuABX" target="_blank" rel="noopener"><i>Voice in Layers</i></a><span class="rn">The source / middle / post diagram the Throat theory grew from.</span></li>
+      </ol>
+      <h3>The folds</h3>
+      <ol>
+        <li>A. E. Rosenberg (1971), “Effect of glottal pulse shape on the quality of natural vowels”, <i>JASA</i> 49(2B), 583–590<span class="rn">The rounded open-and-close pulse that the first Throat plays.</span></li>
+        <li><a href="https://www.speech.kth.se/gunnarfant/publications.html" target="_blank" rel="noopener">G. Fant, J. Liljencrants &amp; Q. Lin (1985), “A four-parameter model of glottal flow”, <i>STL-QPSR</i> 4/1985, 1–13</a><span class="rn">The standard model of one glottal pulse; GUTTUR plays it cycle by cycle.</span></li>
+        <li>G. Fant (1995), “The LF-model revisited: transformations and frequency domain analysis”, <i>STL-QPSR</i> 2–3/1995, 119–155<span class="rn">One parameter, Rd, that runs a pulse from pressed to breathy.</span></li>
+        <li>P.-Å. Lindestad et al. (2001), “Voice source characteristics in Mongolian ‘throat singing’…”, <i>Journal of Voice</i> 15(1), 78–85<span class="rn">Kargyraa: the false folds join in and the period doubles. The basis for growl.</span></li>
+        <li><a href="https://hal.archives-ouvertes.fr/hal-00481069/file/Bailly2010.pdf" target="_blank" rel="noopener">L. Bailly, N. Henrich &amp; X. Pelorson (2010), “Vocal fold and ventricular fold vibration in period-doubling phonation”, <i>JASA</i> 127(5)</a><span class="rn">How the ventricular folds alternate with the true folds, cycle by cycle.</span></li>
+        <li><a href="https://www.fon.hum.uva.nl/praat/" target="_blank" rel="noopener">P. Boersma &amp; D. Weenink, <i>Praat: doing phonetics by computer</i></a><span class="rn">Jitter, shimmer and HNR, measured against human ranges.</span></li>
+      </ol>
+      <h3>The tube</h3>
+      <ol>
+        <li>G. Fant (1960), <i>Acoustic Theory of Speech Production</i>, Mouton<span class="rn">The split into a vibrating source and a resonating tube.</span></li>
+        <li><a href="https://doi.org/10.1121/1.383940" target="_blank" rel="noopener">D. H. Klatt (1980), “Software for a cascade/parallel formant synthesizer”, <i>JASA</i> 67(3), 971–995</a><span class="rn">Formant resonators in a chain, the filter of the first Throat.</span></li>
+        <li><a href="https://ccrma.stanford.edu/~jos/pasp/Singing_Kelly_Lochbaum_Vocal_Tract.html" target="_blank" rel="noopener">J. L. Kelly &amp; C. C. Lochbaum (1962), vocal tract as a chain of cylinders</a><span class="rn">The first digital tube model; summarised by J. O. Smith.</span></li>
+        <li><a href="https://doi.org/10.1121/1.415960" target="_blank" rel="noopener">B. H. Story, I. R. Titze &amp; E. A. Hoffman (1996), “Vocal tract area functions from magnetic resonance imaging”, <i>JASA</i> 100(1), 537–554</a><span class="rn">Measured area functions behind the tube shapes.</span></li>
+        <li><a href="https://doi.org/10.1121/1.1906875" target="_blank" rel="noopener">G. E. Peterson &amp; H. L. Barney (1952), “Control methods used in a study of the vowels”, <i>JASA</i> 24, 175–184</a><span class="rn">Vowel formant averages for adult voices, used for the vowel tables.</span></li>
+        <li><a href="https://doi.org/10.1121/1.412986" target="_blank" rel="noopener">J. W. Hawks &amp; J. D. Miller (1995), “A formant bandwidth estimation procedure for vowel synthesis”, <i>JASA</i> 97, 1343–1344</a><span class="rn">Resonance bandwidths from frequency.</span></li>
+        <li><a href="https://www.speech.kth.se/qpsr/1995/1995_36_2-3_083-096.pdf" target="_blank" rel="noopener">J. Sundberg (1995), “The singer’s formant revisited”, <i>STL-QPSR</i> 2–3/1995, 83–96</a><span class="rn">Ring: a narrow epilarynx gathers energy near 3 kHz.</span></li>
+      </ol>
+      <h3>Signal processing</h3>
+      <ol>
+        <li><a href="https://www.native-instruments.com/fileadmin/ni_media/downloads/pdf/VAFilterDesign_2.1.0.pdf" target="_blank" rel="noopener">V. Zavalishin, <i>The Art of VA Filter Design</i></a><span class="rn">Zero-delay (TPT) state-variable filters for the resonances.</span></li>
+        <li><a href="https://dafx.de/paper-archive/details/vem_XXF5qBbfiWOH2RVVAA" target="_blank" rel="noopener">J. D. Parker, V. Zavalishin &amp; E. Le Bivic (2016), “Reducing the aliasing of nonlinear waveshaping using continuous-time convolution”, DAFx-16</a><span class="rn">Antiderivative anti-aliasing for saturation.</span></li>
+        <li><a href="https://doi.org/10.1109/LSP.2017.2675541" target="_blank" rel="noopener">S. Bilbao, F. Esqueda, J. D. Parker &amp; V. Välimäki (2017), “Antiderivative antialiasing for memoryless nonlinearities”, <i>IEEE Signal Processing Letters</i></a><span class="rn">The same method, generalised.</span></li>
+        <li><a href="https://ccrma.stanford.edu/~jos/pasp/" target="_blank" rel="noopener">J. O. Smith III, <i>Physical Audio Signal Processing</i>, CCRMA</a><span class="rn">Feedback delay network reverb, delay lines and waveguides.</span></li>
+        <li><a href="https://www.itu.int/rec/R-REC-BS.1770-5-202311-I" target="_blank" rel="noopener">ITU-R BS.1770, <i>Algorithms to measure audio programme loudness and true-peak audio level</i></a><span class="rn">K-weighted loudness, for levelling presets.</span></li>
+      </ol>
+      <h3>Groups of voices</h3>
+      <ol>
+        <li>S. Ternström (2003), “Choir acoustics: an overview of scientific research published to date”, <i>International Journal of Research in Choral Singing</i> 1(1), 3–11<span class="rn">Scatter in pitch and timing across singers: why a group sounds like a group.</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="plate-no">Notes</div>
+  <div>
+    <p>The voice model is a source and filter, rebuilt on the Throat v.2 engine: band-limited Liljencrants–Fant glottal pulses, each varied by jitter, shimmer, false-fold alternation and creak, passed through seven resonances of the vocal tract, then placed in a room. Every singer owns their own vibrato, tremor, wander, cracks and timing. The ع setting and formant values are approximations for listening, not measurements.</p>
+    <p>Computer keys: Z to M and Q to I play two octaves. Headphones help, since much of the growl sits low. If the sound crackles, use fewer singers.</p>
+  </div>
+</footer>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <div class="dock-in">
+    <div class="dock-bar">
+      <button class="quiet" id="octDown">Octave down</button>
+      <button class="quiet" id="octUp">Octave up</button>
+      <span id="octLabel"></span>
+      <span class="sp"></span>
+      <button id="sustainBtn" aria-pressed="false">Sustain</button>
+      <button id="polyBtn" aria-pressed="false">Chords</button>
+      <button class="quiet" id="dockClose">Close</button>
+    </div>
+    <div class="piano" id="piano" aria-label="Keyboard"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/worklet" id="worklet-src">
+// ===== Throat · voice engine (from Throat v.2) =====
+// Band-limited LF glottal source (per-pulse irregularity, double pulsing, creak)
+// -> 5-formant TPT state-variable tract with per-sample interpolation
+// -> presence shelf and air -> per-throat ADAA drive -> distance, pan, ITD
+// -> shared room (early reflections + 8-line FDN) -> lookahead limiter.
+// Every singer owns its vibrato, tremor, wander, cracks and timing.
+
+const NF = 7, MAXT = 8, MAXV = 6, MAXL = 4;
+// F6 and F7 stand in for the poles above F5: without them a cascade drops ~50 dB too much above 3 kHz.
+const HI = [4950, 6150];
+const VOWELS = [
+  [300, 870, 2240, 3300, 4000],  // u
+  [500, 840, 2410, 3300, 4000],  // o
+  [730, 1090, 2440, 3300, 4050], // a
+  [530, 1840, 2480, 3400, 4100], // e
+  [270, 2290, 3010, 3500, 4200]  // i
+];
+const AYN = [800, 1200, 2450, 3300, 4000];
+const BWS = [70, 85, 115, 170, 230, 420, 600];
+const LN2 = Math.LN2;
+
+let SEED = (Math.random() * 4294967295) >>> 0 || 1;
+function rnd() { SEED ^= SEED << 13; SEED ^= SEED >>> 17; SEED ^= SEED << 5; return (SEED >>> 0) / 4294967296; }
+function gauss() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.732; }
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function hash3(a, b, c, d) {
+  let h = (a * 374761393 + b * 668265263 + c * 2246822519 + d * 3266489917) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function hg(a, b, c, d) { return (hash3(a, b, c, d) + hash3(a, b, c, d + 101) + hash3(a, b, c, d + 202) - 1.5) * 2; }
+function soft(x) { return x / (1 + (x < 0 ? -x : x)); }
+function logcosh(u) { const a = u < 0 ? -u : u; return a + Math.log1p(Math.exp(-2 * a)) - LN2; }
+
+// ---------- band-limited source tables ----------
+const TL = 2048, MIP = [1000, 512, 256, 128, 64, 32, 16, 8];
+function fft(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+function bandlimit(w) {
+  const re = Float64Array.from(w), im = new Float64Array(TL); fft(re, im, false);
+  re[0] = 0; im[0] = 0;
+  return MIP.map(H => {
+    const r = Float64Array.from(re), m = Float64Array.from(im);
+    for (let k = H + 1; k <= TL - H - 1; k++) { r[k] = 0; m[k] = 0; }
+    // gentle taper on the top harmonics so mip changes are not audible
+    for (let k = Math.max(1, Math.floor(H * 0.8)); k <= H && k < TL / 2; k++) { const g = 0.5 + 0.5 * Math.cos(Math.PI * (k - H * 0.8) / (H * 0.2 + 1)); r[k] *= g; m[k] *= g; r[TL - k] *= g; m[TL - k] *= g; }
+    fft(r, m, true);
+    const out = new Float32Array(TL + 1); for (let i = 0; i < TL; i++) out[i] = r[i]; out[TL] = out[0];
+    return out;
+  });
+}
+function lfDeriv(Rd) {
+  Rd = clamp(Rd, 0.3, 2.9);
+  const Ra = -0.01 + 0.048 * Rd, Rk = 0.224 + 0.118 * Rd;
+  const Rg = (Rk / 4) * (0.5 + 1.2 * Rk) / (0.11 * Rd - Ra * (0.5 + 1.2 * Rk));
+  const Ta = Ra, Tp = 1 / (2 * Rg), Te = Tp + Tp * Rk;
+  const eps = 1 / Ta, shift = Math.exp(-eps * (1 - Te)), Delta = 1 - shift;
+  let rhs = (1 / eps) * (shift - 1) + (1 - Te) * shift; rhs /= Delta;
+  const lower = -(Te - Tp) / 2 + rhs, upper = -lower;
+  const omega = Math.PI / Tp, s = Math.sin(omega * Te);
+  const y = -Math.PI * s * upper / (Tp * 2), z = Math.log(y), alpha = z / (Tp / 2 - Te);
+  const E0 = -1 / (s * Math.exp(alpha * Te));
+  const w = new Float64Array(TL);
+  for (let i = 0; i < TL; i++) {
+    const t = i / TL;
+    w[i] = t > Te ? (-Math.exp(-eps * (t - Te)) + shift) / Delta : E0 * Math.exp(alpha * t) * Math.sin(omega * t);
+  }
+  return w;
+}
+function flowOf(d) {
+  const f = new Float32Array(TL + 1); let acc = 0, mx = 1e-9, mn = 0;
+  for (let i = 0; i < TL; i++) { acc += d[i]; f[i] = acc; if (acc > mx) mx = acc; if (acc < mn) mn = acc; }
+  for (let i = 0; i < TL; i++) f[i] = clamp((f[i] - mn) / (mx - mn), 0, 1);
+  f[TL] = f[0]; return f;
+}
+function derivOfFlow(fn) { const w = new Float64Array(TL); let prev = fn(-1 / TL); for (let i = 0; i < TL; i++) { const v = fn(i / TL); w[i] = (v - prev) * TL / (2 * Math.PI); prev = v; } return w; }
+const NRD = 24, RD_LO = 0.38, RD_HI = 2.9;
+let TABLES = null;
+function buildTables() {
+  if (TABLES) return TABLES;
+  const mk = (waves) => ({ n: waves.length, mips: waves.map(w => bandlimit(w)), flow: waves.map(w => flowOf(w)) });
+  const lf = []; for (let i = 0; i < NRD; i++) lf.push(lfDeriv(RD_LO * Math.pow(RD_HI / RD_LO, i / (NRD - 1))));
+  const reed = [], bow = [];
+  for (let i = 0; i < 8; i++) {
+    const oq = 0.43 + 0.42 * i / 7, k = 1.2 + 3 * (1 - oq), kn = 1 / Math.tanh(k);
+    reed.push(derivOfFlow(t => 0.5 + 0.5 * Math.tanh(k * Math.cos(2 * Math.PI * (t - 0.25))) * kn));
+    const br = 0.7 + 0.2 * oq;
+    bow.push(derivOfFlow(t => { t -= Math.floor(t); return t < br ? t / br : (1 - t) / (1 - br); }));
+  }
+  const saw = new Float64Array(TL); for (let i = 0; i < TL; i++) saw[i] = (i / TL) * 2 - 1;
+  // normalise each family to the same RMS as the modal LF pulse
+  const rms = w => { let s = 0; for (let i = 0; i < TL; i++) s += w[i] * w[i]; return Math.sqrt(s / TL); };
+  const ref = rms(lf[Math.round(NRD * 0.45)]);
+  const norm = (arr) => arr.forEach(w => { const g = ref / (rms(w) + 1e-9); for (let i = 0; i < TL; i++) w[i] *= g; });
+  norm(reed); norm(bow); norm([saw]);
+  TABLES = [mk(lf), mk(reed), mk(bow), null, mk([saw])];
+  TABLES[3] = TABLES[0];
+  return TABLES;
+}
+function rdIndex(rd) { return clamp(Math.log(rd / RD_LO) / Math.log(RD_HI / RD_LO) * (NRD - 1), 0, NRD - 1.0001); }
+
+// RBJ shelving biquad and a direct-form-1 runner
+function shelf(f0, dB, high, sr) {
+  const A = Math.pow(10, dB / 40), w = 2 * Math.PI * f0 / sr, cs = Math.cos(w), al = Math.sin(w) / 2 * Math.SQRT2, sa = 2 * Math.sqrt(A) * al;
+  let b0, b1, b2, a0, a1, a2;
+  if (high) { b0 = A * ((A + 1) + (A - 1) * cs + sa); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - sa); a0 = (A + 1) - (A - 1) * cs + sa; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - sa; }
+  else { b0 = A * ((A + 1) - (A - 1) * cs + sa); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - sa); a0 = (A + 1) + (A - 1) * cs + sa; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - sa; }
+  return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+}
+function biq(x, c, st, o, n) {
+  let x1 = st[o], x2 = st[o + 1], y1 = st[o + 2], y2 = st[o + 3];
+  const b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4];
+  for (let j = 0; j < n; j++) { const v = x[j], y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[j] = y; }
+  st[o] = x1; st[o + 1] = x2; st[o + 2] = y1; st[o + 3] = y2;
+}
+
+// ---------- chant gestures ----------
+const CHANT_PATTERNS = [
+  { id: 'growl', name: 'Growl pulse', desc: 'A growl swells on every beat.', seq: [{ k: 'growl', d: 1, pk: 1 }, { k: 'growl', d: 1, pk: 0.7 }] },
+  { id: 'grunt', name: 'Grunt rows', desc: 'Low “hm-ha” grunts on the beat.', seq: [{ k: 'grunt', d: 0.75, pk: 1 }, { k: 'grunt', d: 0.25, pk: 0.55 }, { k: 'grunt', d: 0.75, pk: 0.9 }, { k: 'grunt', d: 0.25, pk: 0.5 }] },
+  { id: 'shout', name: 'Shout accents', desc: 'Syncopated shouted hits.', seq: [{ k: 'shout', d: 1, pk: 1 }, { gap: 0.5 }, { k: 'shout', d: 0.5, pk: 0.8 }, { k: 'shout', d: 1, pk: 1 }, { gap: 1 }] },
+  { id: 'pulse', name: 'Chant pulse', desc: 'Short accented syllables.', seq: [{ k: 'hit', d: 1, pk: 1 }, { k: 'hit', d: 1, pk: 0.6 }, { k: 'hit', d: 0.5, pk: 0.8 }, { k: 'hit', d: 0.5, pk: 0.7 }, { k: 'hit', d: 1, pk: 0.9 }] },
+  { id: 'swell', name: 'Drone swell', desc: 'One long breath that rises and falls.', seq: [{ k: 'swell', d: 8, pk: 0.9 }] },
+  { id: 'hum', name: 'Hum bed', desc: 'A closed, steady hum that breathes.', seq: [{ k: 'hum', d: 4, pk: 0.6 }] },
+  { id: 'split', name: 'Split tone', desc: 'A held tone whose growl rises and falls.', seq: [{ k: 'split', d: 4, pk: 0.85 }] },
+  { id: 'call', name: 'Call', desc: 'One long cry, then silence.', seq: [{ k: 'waa', d: 3, pk: 0.9 }, { gap: 5 }] },
+  { id: 'answer', name: 'Answer', desc: 'Silence, then the group replies.', seq: [{ gap: 4 }, { k: 'hit', d: 1, pk: 1 }, { k: 'hit', d: 1, pk: 0.8 }, { k: 'wow', d: 2, pk: 0.9 }] },
+  { id: 'wow', name: 'Wow', desc: 'One slow open and close.', seq: [{ k: 'wow', d: 2.5, pk: 0.9 }, { gap: 0.5 }] },
+  { id: 'phrase', name: 'Wow phrase', desc: 'wow, wowwow, wowwaa.', seq: [{ k: 'wow', d: 1.6, pk: 0.55 }, { gap: 0.4 }, { k: 'wow', d: 0.75, pk: 0.65 }, { k: 'wow', d: 0.75, pk: 0.75 }, { gap: 0.2 }, { k: 'wow', d: 0.8, pk: 0.85 }, { k: 'waa', d: 3.5, pk: 1 }, { gap: 1 }] },
+  { id: 'daha', name: 'Daha step', desc: 'A heavy growled “dah” on the beat, a breathy “ha” after it.', seq: [{ k: 'dah', d: 0.5, pk: 1 }, { k: 'ha', d: 0.5, pk: 0.6 }, { k: 'dah', d: 0.5, pk: 0.9 }, { k: 'ha', d: 0.5, pk: 0.55 }] },
+  { id: 'breath', name: 'Breath pulse', desc: 'Hard exhales with little voice in them.', seq: [{ k: 'huh', d: 1, pk: 1 }, { k: 'huh', d: 1, pk: 0.75 }] },
+  { id: 'claps', name: 'Claps', desc: 'Hand claps on the beat.', seq: [{ k: 'clap', d: 1, pk: 1 }, { k: 'clap', d: 1, pk: 0.8 }] }
+];
+for (const p of CHANT_PATTERNS) { let s = 0; for (const g of p.seq) { g.start = s; g.len = g.d || g.gap; s += g.len; } p.len = s; }
+
+function chantCurve(k, t, pk, o) {
+  const S = Math.sin(Math.PI * t);
+  o.pc = 0; o.cr = 0; o.sub = 0; o.br = 0; o.vo = 1; o.clap = 0;
+  switch (k) {
+    case 'wow': o.amp = Math.pow(S, 0.9); o.eff = pk * Math.pow(S, 1.1); o.open = Math.pow(S, 1.3);
+      o.pc = t < 0.2 ? -90 * (1 - t / 0.2) : t > 0.7 ? -160 * (t - 0.7) / 0.3 : 0; o.cr = t > 0.8 ? (t - 0.8) / 0.2 * 0.5 : 0; break;
+    case 'waa': { let a = t < 0.12 ? t / 0.12 : 1 - 0.45 * Math.pow((t - 0.12) / 0.88, 1.5); if (t > 0.9) a *= 1 - (t - 0.9) / 0.1;
+      o.amp = a; o.eff = pk * a; o.open = t < 0.12 ? t / 0.12 : 1; o.pc = t < 0.12 ? -100 * (1 - t / 0.12) : t > 0.72 ? -220 * (t - 0.72) / 0.28 : 0; o.cr = t > 0.68 ? (t - 0.68) / 0.32 * 0.8 : 0; break; }
+    case 'swell': { const a = Math.pow(S, 1.5); o.amp = a; o.eff = pk * a; o.open = 0.25 + 0.75 * S; o.br = 0.1; break; }
+    case 'hit': { const a = t < 0.06 ? t / 0.06 : Math.exp(-(t - 0.06) * 5); o.amp = a; o.eff = pk * a; o.open = 0.55 + 0.45 * a; o.pc = -60 * t; o.cr = t > 0.6 ? 0.3 : 0; break; }
+    case 'growl': { const a = t < 0.15 ? t / 0.15 : Math.exp(-(t - 0.15) * 2.5); o.amp = a; o.eff = pk * a; o.open = 0.5 + 0.5 * a; o.sub = 0.8 * a; break; }
+    case 'grunt': { const a = t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) * 6); o.amp = a; o.eff = pk * (0.4 + 0.6 * a); o.open = 0.2 + 0.35 * a; o.sub = 0.5 * a; o.pc = -120 * t; o.cr = t > 0.5 ? 0.4 : 0; break; }
+    case 'shout': { const a = t < 0.03 ? t / 0.03 : Math.exp(-(t - 0.03) * 3.2); o.amp = a; o.eff = pk * Math.min(1, a * 1.2); o.open = 0.7 + 0.3 * a;
+      o.pc = t < 0.08 ? 150 * t / 0.08 : 150 - 300 * (t - 0.08); o.br = 0.15; break; }
+    case 'hum': { const e = t < 0.05 ? t / 0.05 : t > 0.95 ? (1 - t) / 0.05 : 1; const a = e * (0.75 + 0.25 * S); o.amp = a; o.eff = pk * a; o.open = 0.15; o.br = 0.05; break; }
+    case 'split': { const a = t < 0.1 ? t / 0.1 : t > 0.9 ? (1 - t) / 0.1 : 1; o.amp = a; o.eff = pk * a; o.open = 0.6; o.sub = 0.3 + 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * t)); break; }
+    case 'dah': { const a = t < 0.09 ? t / 0.09 : Math.exp(-(t - 0.09) * 3.4); o.amp = a; o.eff = pk * (0.5 + 0.5 * a); o.open = 0.4 + 0.45 * a; o.sub = 0.65 * a; o.br = 0.2; o.pc = -70 * t; o.cr = t > 0.6 ? 0.35 : 0; break; }
+    case 'ha': { const a = t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4.5); o.amp = a * 1.2; o.eff = pk * 0.6 * a; o.open = 0.75; o.vo = 0.35; o.br = 0.75; o.pc = -40 * t; break; }
+    case 'huh': { const a = t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) * 3.2); o.amp = a * 1.7; o.eff = pk * 0.7 * a; o.open = 0.55; o.vo = 0.15; o.br = 1; break; }
+    case 'clap': { const a = t < 0.004 ? t / 0.004 : Math.exp(-(t - 0.004) * 26); o.amp = a; o.eff = pk; o.open = 0.6; o.vo = 0; o.br = 1; o.clap = 1; break; }
+    default: o.amp = 0; o.eff = 0; o.open = 0;
+  }
+  // every gesture closes to silence, so syllables never cut off mid-sound
+  if (t > 0.86 && k !== 'clap') o.amp *= (1 - t) / 0.14;
+}
+function evalPattern(pi, pos, o) {
+  const pat = CHANT_PATTERNS[pi] || CHANT_PATTERNS[0];
+  const L = pat.len; let p = pos % L; if (p < 0) p += L;
+  const seq = pat.seq;
+  let i = seq.length - 1;
+  for (let j = 0; j < seq.length; j++) { const g = seq[j]; if (p < g.start + g.len) { i = j; break; } }
+  const g = seq[i]; o.seg = i; o.segStart = g.start; o.segLen = g.len; o.p = p; o.gap = g.gap ? 1 : 0;
+  if (g.gap) { o.amp = 0; o.eff = 0; o.open = 0; o.pc = 0; o.cr = 0; o.sub = 0; o.br = 0; o.vo = 1; o.clap = 0; return; }
+  chantCurve(g.k, Math.min(1, (p - g.start) / g.len), g.pk, o);
+}
+// per-singer, per-repetition time warp: syllable boundaries move a little every time round
+function warpKnot(pat, sd, rep, k, sig) {
+  const seq = pat.seq, n = seq.length;
+  const kk = ((k % n) + n) % n;
+  const prev = seq[(kk - 1 + n) % n].len, cur = seq[kk].len;
+  const lim = 0.3 * Math.min(prev, cur);
+  return clamp(sig * hg(sd, rep, kk, 11), -lim, lim);
+}
+function warpPos(pat, q, sd, sig, out) {
+  const L = pat.len; let rep = Math.floor(q / L); const x = q - rep * L;
+  const seq = pat.seq; let k = seq.length - 1;
+  for (let j = 0; j < seq.length; j++) if (x < seq[j].start + seq[j].len) { k = j; break; }
+  let y = x;
+  if (sig > 0) {
+    const oK = warpKnot(pat, sd, rep, k, sig);
+    const oN = k + 1 < seq.length ? warpKnot(pat, sd, rep, k + 1, sig) : warpKnot(pat, sd, rep + 1, 0, sig);
+    const f = (x - seq[k].start) / seq[k].len;
+    y = x - (oK + (oN - oK) * f);
+  }
+  if (y < 0) { y += L; rep--; } else if (y >= L) { y -= L; rep++; }
+  out.rep = rep; return y;
+}
+
+// ---------- looseness: how one value spreads a group ----------
+function looseSpread(l) {
+  return {
+    det: 2 + 20 * l,              // steady pitch differences, cents
+    wander: 1.5 + 9 * l,           // slow pitch wander, cents
+    lag: 6 + 110 * l,              // personal lag behind the leader, ms
+    syl: 2 + 45 * l,               // fresh timing slip per syllable, ms
+    onset: 6 + 70 * l,             // pitch scatter at each onset, cents
+    tau: 0.06 + 0.22 * l,          // how long singers take to find the pitch, s
+    vowel: 0.04 + 0.35 * l,        // vowel differences
+    level: 0.8 + 4 * l,            // loudness differences, dB
+    eff: 0.05 + 0.25 * l,          // effort differences
+    drop: 0.12 * Math.pow(l, 1.5), // chance a singer skips a syllable to breathe
+    vibRate: 0.2 + 0.6 * l,        // vibrato rate spread, Hz
+    coup: 0.5 * (1 - l) * (1 - l)  // shared jitter: the group wavers as one
+  };
+}
+
+function makeThroat(i) {
+  const th = {
+    i, phase: rnd(), cyc: 0, pf: 1, af: 1, afT: 1, altPh: rnd() * 6.28,
+    tA: null, tB: null, fA: null, fB: null, shW: 0, inc: 0, lp: 0, nzp: 0, air: 0,
+    s1: new Float64Array(NF), s2: new Float64Array(NF), C: new Float64Array(NF * 3), CT: new Float64Array(NF * 3), gT: new Float64Array(NF), kT: new Float64Array(NF), cInit: 0,
+    fy1: 0, fy2: 0, dl: 0, dc: 0, dcx: 0, uP: 0, FP: 0,
+    itd: new Float32Array(64), w: 0,
+    stage: 0, lvl: 0, wait: 0, amp: 0, ampT: 0, tOn: 0, c0: 0, atkMul: 1,
+    vibPh: rnd(), tremT: 0, tremA: 0, tremP: 0, tremAT: 0, tremPT: 0, tremCount: 0,
+    wan: 0, wanV: 0, brk: 0, brkT: 0, brkLeft: 0, brkAmp: 1, brkRd: 1, brkAmpT: 1, brkRdT: 1, inhPrev: 0, tail: 0, raw: 0, lagK: 0, panBase: 0,
+    seg: -1, segKey: -1, inh: 0, lag: 0, lagDrift: 0, lastQ: 0, pos: 0, out: 0,
+    z: new Float64Array(12), vibRate: 5.3, vibDepth: 1, pan: 0, depth: 0
+  };
+  return th;
+}
+function personality(th, seed, i, n) {
+  for (let q = 0; q < th.z.length; q++) th.z[q] = hg(seed, i, q, 3);
+  th.vibRate = 5.3 + 0.55 * th.z[0];
+  th.vibDepth = clamp(1 + 0.3 * th.z[1], 0.4, 1.6);
+  th.vibPh = hash3(seed, i, 7, 1);
+  th.phase = hash3(seed, i, 8, 1);
+  th.depth = i === 0 ? 0 : hash3(seed, i, 9, 1);
+  th.lagK = i === 0 ? 0 : Math.abs(th.z[2]) * 0.75 + 0.25 * th.z[3];
+  const base = n > 1 ? -1 + 2 * (i + 0.5) / n : 0;
+  th.panBase = clamp(base + 0.25 * (hash3(seed, i, 10, 1) - 0.5) * (n > 1 ? 2 / n : 0), -1, 1);
+}
+
+const LFO_RANGE = { vowel: [0, 4], size: [0.65, 1.5], pharynx: [0, 1], effort: [0, 1], tense: [0, 1], jitter: [0, 1], shimmer: [0, 1], breath: [0, 1], creak: [0, 1], sub: [0, 1], drift: [0, 1], flutter: [0, 1], drive: [0, 1], tremor: [0, 1], looseness: [0, 1], room: [0, 1] };
+const INT_KEYS = { source: 1, throats: 1, lowRows: 1, poly: 1, link: 1, ab: 1 };
+
+class ThroatProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.sr = sampleRate; const sr = this.sr;
+    this.T = buildTables();
+    this.p = {
+      f0: 130, source: 0, effort: 0.6, link: 1, volume: 0.8,
+      tense: 0.5, jitter: 0.1, shimmer: 0.1, breath: 0.2, creak: 0,
+      sub: 0, drift: 0, tremor: 0, vibrato: 0.2, wander: 0.15, breaks: 0,
+      vowel: 2, pharynx: 0, size: 1,
+      throats: 1, looseness: 0.35, sizeVar: 0.3, lowRows: 0, width: 0.6, depth: 0.2,
+      room: 0.25, roomSize: 0.45, airFloor: 1, trim: 0, lowEnd: 0, bright: 0,
+      drive: 0, flutter: 0, flutterRate: 60,
+      attack: 0.05, decay: 0.3, sustain: 0.8, release: 0.4, envEffort: 0.5,
+      poly: 0, glide: 0.08, ab: 0, abDrive: 4
+    };
+    this.s = Object.assign({}, this.p); this.b = Object.assign({}, this.p);
+    this.keys = Object.keys(this.p).filter(k => !INT_KEYS[k]);
+    this.pitchMod = 0;
+    this.lfos = [0, 1, 2, 3].map(() => ({ on: 0, target: 'vowel', shape: 0, rate: 0.25, amount: 0.5, ph: rnd(), held: 0, next: rnd() * 2 - 1, val: 0 }));
+    this.vseed = (rnd() * 1e6) | 0;
+    this.voices = [];
+    for (let v = 0; v < MAXV; v++) {
+      const th = []; for (let i = 0; i < MAXT; i++) { const t = makeThroat(i); personality(t, this.vseed + v * 31, i, MAXT); th.push(t); }
+      this.voices.push({ id: null, f0: 130, target: 130, vel: 1, gate: 0, active: false, age: 0, noteTime: 0, th, nT: 0 });
+    }
+    this.layers = [];
+    for (let l = 0; l < MAXL; l++) {
+      const th = []; for (let i = 0; i < MAXT; i++) th.push(makeThroat(i));
+      const L = { rate: 1, on: 0, audible: 0, pat: 0, pitch: 0, singers: 4, size: 1, sizeVar: 0.3, loose: 0.35, vowel: 1.5, growl: 0, shift: 0, level: 0.8, lowRow: 0, dist: 0, seed: 1 + l * 977, th, sm: 0, nP: -1 };
+      th.forEach((t, i) => personality(t, L.seed, i, 4));
+      this.layers.push(L);
+    }
+    this.bpm = 84; this.root = 98; this.running = false; this.beat = 0; this.breaths = 0.5;
+    this.t = 0; this.sharedJ = 0;
+    this.o = {}; this.w = {};
+    this.vl = new Float32Array(128); this.vr = new Float32Array(128); this.sd = new Float32Array(128); this.xl = new Float32Array(128); this.xr = new Float32Array(128);
+    // per-throat render settings, reused (all fields declared up front for a stable shape)
+    this.R = { coup: 0, own: 1, jit: 0, shim: 0, shimRaw: 0, sub: 0, creak: 0, flut: 0, slip: 0, rd: 1.2, shape: 3, tiltC: 0.5, breathAmt: 0, gFloor: 0.2, voiced: 1, vo: 1, air: 0, bw1: 1, loud: 1, drv: 1, src: 0, afBase: 1,
+      f: 100, inc: 0.002, gain: 0, dC: 1, dG: 1, send: 0, gl: 1, gr: 1, itd: 0, right: false, fa1: 0, fa2: 0, fb0: 0 };
+    this.F = new Float64Array(NF); this.bl = new Float32Array(128); this.br = new Float32Array(128); this._y = new Float64Array(8);
+    this.setCorr();
+    this.toneLo = 0; this.toneHi = 0; this.shLo = shelf(240, 0, false, sampleRate); this.shHi = shelf(2400, 0, true, sampleRate); this.toneSt = new Float64Array(16);
+    this.nThroats = 0; this.fdnG = new Float64Array(8); this.fdnDamp = 0.5; this.lim = 1;
+    // ---- room ----
+    const ms = [29.7, 37.1, 41.1, 43.7, 53.3, 59.9, 67.1, 73.9];
+    this.fdnBase = ms.map(m => m * sr / 1000);
+    this.fdn = ms.map(() => new Float32Array(8192)); this.fdnW = 0; this.fdnLp = new Float64Array(8); this.fdnLen = new Int32Array(8);
+    this.er = new Float32Array(4096); this.erW = 0;
+    this.erTaps = [[7.1, 0.82, 0], [11.3, 0.74, 1], [16.9, 0.66, 0], [22.7, 0.58, 1], [29.3, 0.5, 0], [37.9, 0.42, 1]].map(([m, g, s]) => [Math.round(m * sr / 1000), g, s]);
+    this.roomSet = -1;
+    // ---- master ----
+    this.la = new Float32Array(2 * 128); this.laN = 64; this.laW = 0; this.dcL = 0; this.dcR = 0; this.dcxL = 0; this.dcxR = 0;
+    this.visTimer = 0; this.peak = 0;
+    this.visQ = []; this.visTh = null; this.visEnv = 0; this.visF0 = 0;
+    this.port.onmessage = (e) => this.msg(e.data);
+  }
+
+  msg(d) {
+    if (d.type === 'params') Object.assign(this.p, d.p);
+    else if (d.type === 'noteOn') this.noteOn(d.id, d.f, d.vel ?? 1, !!d.retrig);
+    else if (d.type === 'noteOff') { for (const v of this.voices) if (v.gate && v.id === d.id) this.release(v); }
+    else if (d.type === 'allOff') this.voices.forEach(v => { if (v.gate) this.release(v); });
+    else if (d.type === 'lfos') d.lfos.forEach((L, i) => { const me = this.lfos[i]; if (me) for (const k of ['on', 'target', 'shape', 'rate', 'amount']) if (L[k] !== undefined) me[k] = L[k]; });
+    else if (d.type === 'reseed') { this.vseed = (rnd() * 1e6) | 0; this.voices.forEach((v, j) => v.th.forEach((t, i) => personality(t, this.vseed + j * 31, i, Math.max(1, v.nT || MAXT)))); }
+    else if (d.type === 'chant') {
+      if (d.bpm) this.bpm = d.bpm;
+      if (d.root) this.root = d.root;
+      if (d.breaths !== undefined) this.breaths = d.breaths;
+      if (d.layers) d.layers.forEach((L, i) => {
+        const me = this.layers[i]; if (!me) return;
+        for (const k of ['rate', 'on', 'audible', 'pat', 'pitch', 'singers', 'size', 'sizeVar', 'loose', 'vowel', 'growl', 'shift', 'level', 'lowRow', 'dist', 'seed']) if (L[k] !== undefined) me[k] = L[k];
+        me.nP = -1;
+      });
+      if (d.run !== undefined) { if (d.run && !this.running) this.beat = -0.02; this.running = d.run; }
+    }
+  }
+
+  startThroats(v, retrigger) {
+    const sp = looseSpread(this.s.looseness), sr = this.sr, n = clamp(this.p.throats | 0, 1, MAXT);
+    if (v.nT !== n) { v.th.forEach((t, i) => personality(t, this.vseed + this.voices.indexOf(v) * 31, i, n)); v.nT = n; }
+    v.th.forEach((t, i) => {
+      t.wait = i === 0 ? 0 : Math.round(Math.max(0, (sp.lag * t.lagK + sp.syl * gauss()) * 0.001 * sr));
+      t.stage = 1; t.tOn = 0;
+      t.c0 = i === 0 ? -sp.onset * 0.4 * Math.abs(gauss()) : -sp.onset * (0.7 * Math.abs(gauss()) - 0.3 * gauss());
+      t.atkMul = clamp(1 + this.s.looseness * 0.5 * t.z[4], 0.5, 2);
+      if (retrigger) { t.phase = rnd(); t.lvl = 0; }
+    });
+  }
+  noteOn(id, f, vel, retrig) {
+    if (!this.p.poly) {
+      const v = this.voices[0];
+      const legato = v.gate && v.active;
+      v.id = id; v.target = f; v.vel = vel; v.gate = 1;
+      if (!legato) { v.f0 = f; v.noteTime = 0; this.startThroats(v, !v.active); }
+      v.active = true;
+      for (let k = 1; k < MAXV; k++) if (this.voices[k].gate) this.release(this.voices[k]);
+      return;
+    }
+    const same = this.voices.find(x => x.id === id && x.gate);
+    if (same && !retrig) { same.target = f; return; }
+    let v = same || this.voices.find(x => !x.active);
+    if (!v) v = this.voices.reduce((a, b) => (a.age > b.age ? a : b));
+    v.id = id; v.f0 = v.target = f; v.vel = vel; v.gate = 1; v.active = true; v.age = 0; v.noteTime = 0;
+    this.startThroats(v, true);
+  }
+  release(v) { v.gate = 0; v.th.forEach(t => { if (t.stage) { t.stage = 4; t.wait = 0; } }); }
+
+  formants(vow, ph, F) {
+    vow = clamp(vow, 0, 4);
+    const i0 = Math.min(3, Math.floor(vow)), fr = vow - i0;
+    for (let k = 0; k < 5; k++) F[k] = (VOWELS[i0][k] * (1 - fr) + VOWELS[i0 + 1][k] * fr) * (1 - ph) + AYN[k] * ph;
+    F[5] = HI[0]; F[6] = HI[1];
+    return F;
+  }
+
+  // slow motions owned by one singer, once per block
+  motions(th, dt, s, solo) {
+    th.vibPh += th.vibRate * dt; if (th.vibPh > 1) th.vibPh -= 1;
+    if (--th.tremCount <= 0) { th.tremPT = gauss(); th.tremAT = gauss(); th.tremCount = Math.round((0.12 + rnd() * 0.1) / dt); }
+    th.tremP += (th.tremPT - th.tremP) * 0.12; th.tremA += (th.tremAT - th.tremA) * 0.12;
+    // wander: smoothed brownian pitch drift, pulled back toward zero
+    th.wanV += (gauss() * 0.9 - th.wanV) * 0.02; th.wan += th.wanV * dt * 2.2 - th.wan * dt * 0.35;
+    // cracks
+    if (th.brkLeft > 0) { th.brkLeft -= dt; if (th.brkLeft <= 0) { th.brkT = 0; th.brkAmpT = 1; th.brkRdT = 1; } }
+    else if (s.breaks > 0 && rnd() < s.breaks * (solo ? 1.1 : 0.45) * dt) {
+      const up = rnd() < 0.55;
+      th.brkT = up ? 550 + 300 * rnd() : -1200; th.brkLeft = 0.05 + rnd() * 0.12;
+      th.brkAmpT = up ? 0.75 : 0.6; th.brkRdT = up ? 1.6 : 0.7;
+    }
+    th.brk += (th.brkT - th.brk) * 0.35;
+    th.brkAmp += (th.brkAmpT - th.brkAmp) * 0.35; th.brkRd += (th.brkRdT - th.brkRd) * 0.35;
+  }
+
+  // voice character for one throat this block
+  character(R, eff, extraSub, extraCreak, extraBreath, src, s) {
+    const linkOn = this.p.link > 0.5;
+    const link = linkOn ? 0.15 + eff * 1.15 : 1;
+    R.jit = s.jitter * link * 0.03;
+    R.shim = s.shimmer * link * 0.12;
+    R.shimRaw = s.shimmer;
+    R.sub = clamp((s.sub + extraSub) * (linkOn ? 0.3 + eff : 1), 0, 1);
+    R.creak = clamp(s.creak + extraCreak, 0, 1);
+    const breath = s.breath + extraBreath;
+    R.flut = s.flutter * (linkOn ? 0.3 + eff : 1);
+    R.slip = s.drift * 0.35;
+    const tense = clamp(s.tense + (linkOn ? (eff - 0.5) * 0.4 : 0), 0, 1);
+    R.rd = 0.42 + 1.9 * Math.pow(1 - tense, 1.6) + breath * 0.7;
+    R.shape = clamp(1 - tense, 0, 1) * 7; // reed and bow
+    R.tiltC = 1 - Math.exp(-2 * Math.PI * (2200 + 6000 * tense * tense + 3500 * eff) / this.sr);
+    const whisper = src === 3;
+    R.breathAmt = (0.015 + breath * 1.5 + (whisper ? 1.6 : 0)) * (1.15 - 0.3 * tense);
+    R.gFloor = whisper ? 1 : 0.15 + 0.5 * breath;
+    R.voiced = whisper ? 0.06 : 1;
+    R.air = (0.0004 * s.airFloor + breath * 0.004 + (whisper ? 0.005 : 0));
+    R.bw1 = 1 + 1.4 * breath + (whisper ? 0.8 : 0);
+    R.loud = 0.12 + 0.88 * eff;
+    R.drv = 1 + s.drive * 18 * (0.25 + eff);
+    R.src = src;
+    if (this.p.ab > 0.5) { R.jit = 0; R.shim = 0; R.shimRaw = 0; R.sub = 0; R.creak = 0; R.flut = 0; R.slip = 0; R.drv = 1; R.breathAmt = 0.06; R.gFloor = 0.15; R.air = 0.0004; }
+  }
+
+  // per block: compute targets for one throat
+  prep(th, R, f0, cents, F, size, bwMul, gain, pan, dist, width) {
+    const sr = this.sr;
+    const f = f0 * Math.pow(2, cents / 1200);
+    R.f = f; R.inc = f / sr;
+    for (let k = 0; k < NF; k++) {
+      const fk = Math.min(F[k] * size, sr * 0.44);
+      const bw = BWS[k] * (k < 5 ? bwMul : 1) * (k === 0 ? R.bw1 : 1) * (1 + fk / 9000);
+      th.gT[k] = Math.tan(Math.PI * fk / sr); th.kT[k] = bw / fk;
+    }
+    R.gain = gain;
+    // distance: quieter, darker, wetter, narrower
+    R.dC = 1 - Math.exp(-2 * Math.PI * (15000 - 12500 * Math.sqrt(dist)) / sr);
+    R.dG = 1 / (1 + 1.6 * dist);
+    R.send = 0.18 + 0.82 * dist;
+    const pw = clamp(pan * width * (1 - 0.45 * dist), -1, 1);
+    const a = (pw + 1) * Math.PI / 4; R.gl = Math.cos(a) * 1.41; R.gr = Math.sin(a) * 1.41;
+    R.itd = Math.round(Math.abs(pw) * 0.00062 * sr); R.right = pw > 0;
+    // flutter resonator: irregular amplitude rattle around the flutter rate
+    const fr = clamp(this.s.flutterRate * (1 + 0.15 * th.z[5]), 15, 300);
+    const rr = Math.exp(-Math.PI * fr * 0.55 / sr);
+    R.fa1 = -2 * rr * Math.cos(2 * Math.PI * fr / sr); R.fa2 = rr * rr; R.fb0 = Math.sqrt(1 - rr) * 2.2;
+  }
+
+  // per pulse: jitter, shimmer, double pulsing, creak, table choice
+  cycle(th, R) {
+    const T = this.T[R.src];
+    const gg = R.coup * this.sharedJ + R.own * gauss();
+    let pf = 1 + R.jit * gg;
+    th.altPh += R.slip * (1 + 0.6 * gauss());
+    const alt = Math.cos(Math.PI * th.cyc + th.altPh);
+    let af = 1 + R.shim * gauss();
+    af *= 1 - R.sub * 0.72 * (0.5 - 0.5 * alt);
+    pf *= 1 + R.sub * 0.045 * alt;
+    let rd = R.rd * th.brkRd * (1 + 0.05 * R.shimRaw * gauss()) * (1 + R.sub * 0.3 * (0.5 - 0.5 * alt));
+    let shp = R.shape;
+    if (R.creak > 0 && rnd() < R.creak * 0.35) { pf *= 1 + R.creak * (0.4 + rnd() * 1.6); af *= 0.45 + rnd() * 0.5; rd *= 0.8; shp *= 0.7; }
+    if (R.flut > 0.001) af *= 1 - R.flut * 0.3 * rnd();
+    th.pf = clamp(pf, 0.6, 3.5); th.afT = clamp(af * R.afBase, 0.02, 2.2); th.cyc++;
+    if (th === this.visTh && this.visQ.length < 64) this.visQ.push([th.afT, th.pf]);
+    // table and mip for this pulse
+    let ix;
+    if (R.src === 0 || R.src === 3) ix = rdIndex(rd); else if (T.n > 1) ix = clamp(shp, 0, T.n - 1.0001); else ix = 0;
+    const i0 = ix | 0, i1 = Math.min(T.n - 1, i0 + 1);
+    const lim = 0.45 / (R.inc * th.pf * 1.06 + 1e-9);
+    let m = 0; while (m < MIP.length - 1 && MIP[m] > lim) m++;
+    th.tA = T.mips[i0][m]; th.tB = T.mips[i1][m]; th.fA = T.flow[i0]; th.fB = T.flow[i1]; th.shW = ix - i0;
+  }
+
+  // synthesize one throat for one block into vl/vr/sd
+  run(th, R, n, envMode, aRate, dRate, sus, rCoef, a0, a1) {
+    const raw = R.drv > 1.05, vl = raw ? this.xl : this.vl, vr = raw ? this.xr : this.vr, sd = this.sd;
+    if (!th.tA) this.cycle(th, R);
+    let phase = th.phase, inc = th.inc || R.inc; const dinc = (R.inc - inc) / n;
+    const s1 = th.s1, s2 = th.s2, C = th.C, CT = th.CT;
+    // endpoint coefficients for this block; linear ramps between them
+    for (let q = 0; q < NF; q++) { const g = th.gT[q], k = th.kT[q], a1 = 1 / (1 + g * (g + k)); CT[q * 3] = a1; CT[q * 3 + 1] = g * a1; CT[q * 3 + 2] = g * g * a1; }
+    if (!th.cInit) { C.set(CT); th.cInit = 1; }
+    const inv = 1 / n;
+    let c00 = C[0], c01 = C[1], c02 = C[2], c10 = C[3], c11 = C[4], c12 = C[5], c20 = C[6], c21 = C[7], c22 = C[8], c30 = C[9], c31 = C[10], c32 = C[11], c40 = C[12], c41 = C[13], c42 = C[14], c50 = C[15], c51 = C[16], c52 = C[17], c60 = C[18], c61 = C[19], c62 = C[20];
+    const d00 = (CT[0] - c00) * inv, d01 = (CT[1] - c01) * inv, d02 = (CT[2] - c02) * inv, d10 = (CT[3] - c10) * inv, d11 = (CT[4] - c11) * inv, d12 = (CT[5] - c12) * inv, d20 = (CT[6] - c20) * inv, d21 = (CT[7] - c21) * inv, d22 = (CT[8] - c22) * inv, d30 = (CT[9] - c30) * inv, d31 = (CT[10] - c31) * inv, d32 = (CT[11] - c32) * inv, d40 = (CT[12] - c40) * inv, d41 = (CT[13] - c41) * inv, d42 = (CT[14] - c42) * inv, d50 = (CT[15] - c50) * inv, d51 = (CT[16] - c51) * inv, d52 = (CT[17] - c52) * inv, d60 = (CT[18] - c60) * inv, d61 = (CT[19] - c61) * inv, d62 = (CT[20] - c62) * inv;
+    let a10 = s1[0], a11 = s1[1], a12 = s1[2], a13 = s1[3], a14 = s1[4], a15 = s1[5], a16 = s1[6], b20 = s2[0], b21 = s2[1], b22 = s2[2], b23 = s2[3], b24 = s2[4], b25 = s2[5], b26 = s2[6];
+    let lp = th.lp, nzp = th.nzp, af = th.af, fy1 = th.fy1, fy2 = th.fy2, dl = th.dl, dc = th.dc, dcx = th.dcx, air = th.air;
+    let uP = th.uP, FP = th.FP;
+    const tiltC = R.tiltC, voiced = R.voiced * R.vo, breathAmt = R.breathAmt, gFloor = R.gFloor, gScale = 1 - gFloor;
+    const airAmt = R.air, fDepth = R.flut * 0.75, fa1 = R.fa1, fa2 = R.fa2, fb0 = R.fb0;
+    const drv = R.drv, useDrv = drv > 1.05, dn = useDrv ? 0.6 / Math.pow(drv, 0.75) : 1, bias = 0.18, tb = Math.tanh(bias);
+    const gain = R.gain, dC = R.dC, dG = R.dG, gl = R.gl, gr = R.gr, send = R.send, right = R.right;
+    const itd = th.itd, dly = R.itd; let w = th.w;
+    let amp = a0; const da = (a1 - a0) / n;
+    let tA = th.tA, tB = th.tB, fA = th.fA, fB = th.fB, w2 = th.shW, pf = th.pf, afT = th.afT;
+    let j0 = 0, stage = th.stage, lvl = th.lvl;
+    if (envMode && th.wait > 0) { j0 = Math.min(n, Math.ceil(th.wait)) | 0; th.wait = Math.max(0, th.wait - j0); }
+    for (let j = j0; j < n; j++) {
+      let env;
+      if (envMode) {
+        if (stage === 1) { lvl += aRate; if (lvl >= 1) { lvl = 1; stage = 2; } }
+        else if (stage === 2) { lvl -= dRate * (1 - sus + 0.001); if (lvl <= sus) { lvl = sus; stage = 3; } }
+        else if (stage === 3) lvl = sus;
+        else if (stage === 4) { lvl -= lvl * rCoef; if (lvl < 1e-4) { lvl = 0; stage = 0; break; } }
+        else break;
+        env = lvl;
+      } else { amp += da; env = amp; }
+      inc += dinc;
+      phase += inc / pf;
+      if (phase >= 1) { phase -= 1; th.phase = phase; th.inc = inc; this.cycle(th, R); tA = th.tA; tB = th.tB; fA = th.fA; fB = th.fB; w2 = th.shW; pf = th.pf; afT = th.afT; }
+      const x = phase * TL, i0 = x | 0, fr = x - i0;
+      const ea = tA[i0] + (tA[i0 + 1] - tA[i0]) * fr, eb = tB[i0] + (tB[i0 + 1] - tB[i0]) * fr;
+      const fl = fA[i0] + (fB[i0] - fA[i0]) * w2;
+      af += (afT - af) * 0.2;
+      // irregular flutter: band-limited noise around the flutter rate
+      let fm = 1;
+      if (fDepth > 0.001) { const y = fb0 * (rnd() * 2 - 1) - fa1 * fy1 - fa2 * fy2; fy2 = fy1; fy1 = y; fm = 1 - fDepth * (0.5 + 0.5 * soft(y * 1.6)); }
+      const ex = (ea + (eb - ea) * w2) * af * fm * voiced;
+      lp += (ex - lp) * tiltC;
+      const nz = rnd() * 2 - 1, nh = nz - nzp * 0.82; nzp = nz;
+      const gate = gFloor + gScale * fl;
+      let v = (lp + nh * breathAmt * gate) * env;
+      // seven formants: TPT state-variable low-pass, cascaded
+      c00 += d00; c01 += d01; c02 += d02; let v3 = v - b20, v1 = c00 * a10 + c01 * v3, v2 = b20 + c01 * a10 + c02 * v3; a10 = 2 * v1 - a10; b20 = 2 * v2 - b20; v = v2;
+      c10 += d10; c11 += d11; c12 += d12; v3 = v - b21; v1 = c10 * a11 + c11 * v3; v2 = b21 + c11 * a11 + c12 * v3; a11 = 2 * v1 - a11; b21 = 2 * v2 - b21; v = v2;
+      c20 += d20; c21 += d21; c22 += d22; v3 = v - b22; v1 = c20 * a12 + c21 * v3; v2 = b22 + c21 * a12 + c22 * v3; a12 = 2 * v1 - a12; b22 = 2 * v2 - b22; v = v2;
+      c30 += d30; c31 += d31; c32 += d32; v3 = v - b23; v1 = c30 * a13 + c31 * v3; v2 = b23 + c31 * a13 + c32 * v3; a13 = 2 * v1 - a13; b23 = 2 * v2 - b23; v = v2;
+      c40 += d40; c41 += d41; c42 += d42; v3 = v - b24; v1 = c40 * a14 + c41 * v3; v2 = b24 + c41 * a14 + c42 * v3; a14 = 2 * v1 - a14; b24 = 2 * v2 - b24; v = v2;
+      c50 += d50; c51 += d51; c52 += d52; v3 = v - b25; v1 = c50 * a15 + c51 * v3; v2 = b25 + c51 * a15 + c52 * v3; a15 = 2 * v1 - a15; b25 = 2 * v2 - b25; v = v2;
+      c60 += d60; c61 += d61; c62 += d62; v3 = v - b26; v1 = c60 * a16 + c61 * v3; v2 = b26 + c61 * a16 + c62 * v3; a16 = 2 * v1 - a16; b26 = 2 * v2 - b26; v = v2;
+      // air: breath turbulence above the formants
+      air += (nz - air) * 0.55; v += (nz - air) * airAmt * gate * env;
+      v *= gain;
+      if (useDrv) {
+        const u = v * drv + bias, du = u - uP, F = logcosh(u);
+        let y = (du > 1e-5 || du < -1e-5) ? (F - FP) / du : Math.tanh((u + uP) * 0.5);
+        uP = u; FP = F; y = (y - tb) * dn;
+        dcx += (y - dcx) * 0.0026; v = y - dcx;
+      }
+      dl += (v - dl) * dC; const o = dl * dG;
+      itd[w] = o; const od = itd[(w - dly) & 63]; w = (w + 1) & 63;
+      if (right) { vl[j] += od * gl; vr[j] += o * gr; } else { vl[j] += o * gl; vr[j] += od * gr; }
+      sd[j] += o * send;
+    }
+    if (envMode) { th.stage = stage; th.lvl = lvl; }
+    th.phase = phase; th.inc = R.inc; th.lp = lp; th.nzp = nzp; th.af = af; th.fy1 = fy1; th.fy2 = fy2; th.dl = dl; th.dc = dc; th.dcx = dcx; th.air = air; th.uP = uP; th.FP = FP; th.w = w;
+    C.set(CT);
+    s1[0] = a10; s1[1] = a11; s1[2] = a12; s1[3] = a13; s1[4] = a14; s1[5] = a15; s1[6] = a16; s2[0] = b20; s2[1] = b21; s2[2] = b22; s2[3] = b23; s2[4] = b24; s2[5] = b25; s2[6] = b26;
+    if (!(a10 === a10) || !(b26 === b26)) { s1.fill(0); s2.fill(0); th.lp = 0; th.dl = 0; th.uP = 0; th.FP = 0; }
+  }
+
+  // higher-pole correction: what the poles above F7 would add (fitted to a uniform tube),
+  // applied once to the summed buses since it is the same for every throat
+  setCorr() {
+    const sr = this.sr, T = 2 * sr;
+    const w0 = 2 * Math.PI * 1665, w1 = 2 * Math.PI * Math.min(19000, sr * 0.42);
+    // first order (1 + s/w0) / (1 + s/w1), bilinear
+    const a = T / w0, b = T / w1;
+    this.c1 = { b0: (1 + a) / (1 + b), b1: (1 - a) / (1 + b), a1: (1 - b) / (1 + b) };
+    const svf = (f, q) => { const g = Math.tan(Math.PI * Math.min(f, sr * 0.45) / sr), k = 1 / q, a1 = 1 / (1 + g * (g + k)); return [a1, g * a1, g * g * a1]; };
+    this.cR1 = svf(6600, 2.2); this.cR2 = svf(10500, 1.1);
+    this.cS = new Float64Array(3 * 5); // per bus: x1,y1, r1a,r1b, r2a,r2b -> use 5 + 1
+    this.cS = [0, 1, 2].map(() => new Float64Array(6));
+  }
+  corr(buf, st, n) {
+    const c = this.c1, R1 = this.cR1, R2 = this.cR2;
+    let x1 = st[0], y1 = st[1], p1 = st[2], q1 = st[3], p2 = st[4], q2 = st[5];
+    for (let j = 0; j < n; j++) {
+      const x = buf[j];
+      const y = c.b0 * x + c.b1 * x1 - c.a1 * y1; x1 = x; y1 = y;
+      let v3 = y - q1, v1 = R1[0] * p1 + R1[1] * v3, v2 = q1 + R1[1] * p1 + R1[2] * v3; p1 = 2 * v1 - p1; q1 = 2 * v2 - q1;
+      const u = v2;
+      v3 = u - q2; v1 = R2[0] * p2 + R2[1] * v3; v2 = q2 + R2[1] * p2 + R2[2] * v3; p2 = 2 * v1 - p2; q2 = 2 * v2 - q2;
+      buf[j] = v2;
+    }
+    st[0] = x1; st[1] = y1; st[2] = p1; st[3] = q1; st[4] = p2; st[5] = q2;
+  }
+  clearThroat(th) { th.s1.fill(0); th.s2.fill(0); th.lp = 0; th.dl = 0; th.dcx = 0; th.uP = 0; th.FP = 0; th.fy1 = 0; th.fy2 = 0; th.air = 0; th.itd.fill(0); }
+  setRoom() {
+    const s = this.s, key = Math.round(s.roomSize * 100);
+    if (key === this.roomSet) return;
+    this.roomSet = key;
+    const sc = 0.55 + 1.05 * s.roomSize, t60 = 0.6 + 3.2 * s.roomSize * s.roomSize + 0.4 * s.roomSize;
+    for (let i = 0; i < 8; i++) { const L = Math.min(8100, Math.round(this.fdnBase[i] * sc)); this.fdnLen[i] = L; this.fdnG[i] = Math.pow(10, -3 * L / (t60 * this.sr)); }
+    this.fdnDamp = 1 - Math.exp(-2 * Math.PI * (3200 + 4000 * (1 - s.roomSize)) / this.sr);
+  }
+  roomProcess(n, l, r) {
+    const sd = this.sd, sr = this.sr, room = this.s.room;
+    if (room < 0.002) return;
+    this.setRoom();
+    const er = this.er, taps = this.erTaps, fdn = this.fdn, len = this.fdnLen, G = this.fdnG, lpS = this.fdnLp, damp = this.fdnDamp;
+    const wet = room * 0.9, erG = room * 0.55;
+    let ew = this.erW, fw = this.fdnW;
+    const pre = Math.round(0.012 * sr);
+    for (let j = 0; j < n; j++) {
+      er[ew] = sd[j];
+      let eL = 0, eR = 0;
+      for (let q = 0; q < taps.length; q++) { const tp = taps[q]; const x = er[(ew - tp[0]) & 4095] * tp[1]; if (tp[2]) eR += x; else eL += x; }
+      const inp = er[(ew - pre) & 4095];
+      ew = (ew + 1) & 4095;
+      // 8-line FDN with a Householder mix
+      let sum = 0; const y = this._y;
+      for (let i = 0; i < 8; i++) { const v = fdn[i][(fw - len[i]) & 8191]; lpS[i] += (v - lpS[i]) * damp; y[i] = lpS[i] * G[i]; sum += y[i]; }
+      const hh = sum * 0.25;
+      for (let i = 0; i < 8; i++) fdn[i][fw] = y[i] - hh + inp * ((i & 1) ? 0.35 : -0.35);
+      fw = (fw + 1) & 8191;
+      const oL = y[0] + y[2] + y[4] + y[6], oR = y[1] + y[3] + y[5] + y[7];
+      l[j] += oL * wet * 0.5 + eL * erG; r[j] += oR * wet * 0.5 + eR * erG;
+    }
+    this.erW = ew; this.fdnW = fw;
+  }
+
+  process(inputs, outputs) {
+    const out = outputs[0];
+    const Lo = out[0], Ro = out[1] || out[0];
+    const n = Lo.length, sr = this.sr, p = this.p, s = this.s;
+    const keys = this.keys, bb = this.b;
+    for (let q = 0; q < keys.length; q++) { const k = keys[q]; const pv = p[k]; if (typeof pv === 'number') { bb[k] += (pv - bb[k]) * 0.2; s[k] = bb[k]; } }
+    this.pitchMod = 0;
+    const blockT = n / sr;
+    for (const L of this.lfos) {
+      if (!L.on) { L.val = 0; continue; }
+      L.ph += L.rate * blockT;
+      if (L.ph >= 1) { L.ph -= Math.floor(L.ph); L.held = L.next; L.next = rnd() * 2 - 1; }
+      let v;
+      if (L.shape === 0) v = Math.sin(2 * Math.PI * L.ph);
+      else if (L.shape === 1) v = L.ph < 0.5 ? L.ph * 4 - 1 : 3 - L.ph * 4;
+      else if (L.shape === 2) v = L.held;
+      else { const f = L.ph * L.ph * (3 - 2 * L.ph); v = L.held + (L.next - L.held) * f; }
+      L.val = v;
+      if (L.target === 'pitch') { this.pitchMod += v * L.amount * 1200; continue; }
+      const rg = LFO_RANGE[L.target]; if (!rg) continue;
+      s[L.target] += v * L.amount * (rg[1] - rg[0]) * 0.5;
+    }
+    for (const L of this.lfos) { if (!L.on) continue; const rg = LFO_RANGE[L.target]; if (rg) s[L.target] = clamp(s[L.target], rg[0], rg[1]); }
+    if (this.vl.length !== n) { this.vl = new Float32Array(n); this.vr = new Float32Array(n); this.sd = new Float32Array(n); this.bl = new Float32Array(n); this.br = new Float32Array(n); this.xl = new Float32Array(n); this.xr = new Float32Array(n); }
+    const l = this.bl, r = this.br, vl = this.vl, vr = this.vr, sd = this.sd, xl = this.xl, xr = this.xr;
+    l.fill(0); r.fill(0); vl.fill(0); vr.fill(0); sd.fill(0); xl.fill(0); xr.fill(0);
+    const src = p.source | 0;
+    const dt = blockT; this.t += dt;
+    if (this.running) this.beat += dt * this.bpm / 60;
+    this.sharedJ = gauss();
+    const R = this.R, F = this.F;
+    const bwMulBase = 1 + 0.5 * clamp(s.pharynx, 0, 1);
+    let activeN = 0, nThroats = 0; for (const v of this.voices) if (v.active) activeN++;
+
+    // ---- played voices ----
+    const nT = clamp(p.throats | 0, 1, MAXT);
+    const tLimit = p.poly ? Math.max(1, Math.min(nT, Math.floor(24 / Math.max(1, activeN)))) : nT;
+    const polyNorm = 1 / Math.pow(Math.max(1, activeN), 0.4);
+    const sp = looseSpread(s.looseness);
+    R.coup = sp.coup; R.own = Math.sqrt(1 - R.coup * R.coup);
+    const glideC = 1 - Math.exp(-1 / (Math.max(0.005, s.glide) * sr / n));
+    const sus = clamp(s.sustain, 0, 1);
+    const rCoef = 1 - Math.exp(-1 / (Math.max(0.01, s.release) * 0.4 * sr));
+    let visNext = null;
+    for (const v of this.voices) {
+      if (!v.active) continue;
+      if (!visNext) { visNext = v.th[0]; this.visEnv = v.th[0].lvl; this.visF0 = v.f0; }
+      v.age += dt; v.noteTime += dt;
+      v.f0 *= Math.pow(v.target / v.f0, glideC);
+      const envMean = v.th[0].lvl;
+      const effBase = clamp(s.effort * (0.55 + 0.45 * v.vel), 0, 1);
+      const eff0 = clamp(effBase * (1 - s.envEffort + s.envEffort * envMean), 0, 1);
+      const vibFade = clamp((v.noteTime - 0.35) / 0.7, 0, 1);
+      const gainBase = 0.3 / Math.sqrt(Math.min(nT, tLimit)) * polyNorm * Math.pow(10, s.trim / 20);
+      let alive = false;
+      const solo = nT === 1;
+      for (let i = 0; i < nT; i++) {
+        const th = v.th[i];
+        if (!th.stage) continue;
+        if (i >= tLimit) { th.stage = 0; th.lvl = 0; continue; }
+        alive = true; nThroats++;
+        this.motions(th, dt, s, solo);
+        th.tOn += th.wait > 0 ? 0 : dt;
+        const eff = clamp(eff0 * (1 + sp.eff * th.z[6] * (nT > 1 ? 1 : 0)), 0, 1);
+        this.character(R, eff, 0, 0, 0, src, s);
+        R.vo = 1;
+        R.afBase = (1 + s.tremor * 0.16 * th.tremA) * th.brkAmp * (nT > 1 ? Math.pow(10, sp.level * 0.05 * th.z[7] * 0.5) : 1);
+        const low = p.lowRows > 0.5 && i % 2 === 1 ? -1200 : 0;
+        const cents = s.vibrato * 65 * th.vibDepth * vibFade * Math.sin(2 * Math.PI * th.vibPh)
+          + s.tremor * 40 * th.tremP + s.wander * 14 * th.wan + th.brk + this.pitchMod + low
+          + (nT > 1 ? sp.det * th.z[8] + sp.wander * 0.6 * th.wan : 0)
+          + th.c0 * Math.exp(-th.tOn / sp.tau);
+        const vow = s.vowel + (nT > 1 ? sp.vowel * th.z[9] : 0);
+        this.formants(vow, clamp(s.pharynx, 0, 1), F);
+        const size = (1 / clamp(s.size, 0.6, 1.6)) / (1 + s.sizeVar * 0.22 * th.z[10]);
+        const pitchComp = clamp(Math.pow(v.f0 / 130, 0.25), 0.7, 1.8);
+        const dist = clamp(s.depth * (0.35 + 0.65 * th.depth) + (low ? 0.12 : 0), 0, 1);
+        const atk = Math.max(0.002, s.attack * th.atkMul);
+        this.prep(th, R, v.f0, cents, F, size, bwMulBase, gainBase * R.loud * pitchComp, nT > 1 ? th.panBase : 0, dist, s.width);
+        this.run(th, R, n, true, 1 / atk / sr, 1 / Math.max(0.005, s.decay) / sr, sus, rCoef, 0, 0);
+      }
+      if (!alive && !v.gate) v.active = false;
+    }
+
+    // ---- chant layers ----
+    const o = this.o, wo = this.w;
+    const bps = this.bpm / 60;
+    let audibleN = 0; for (const L of this.layers) if (L.on && L.audible) audibleN++;
+    const layerNorm = 1 / Math.pow(Math.max(1, audibleN), 0.45);
+    for (let li = 0; li < MAXL; li++) {
+      const L = this.layers[li];
+      const play = L.on && L.audible && this.running;
+      L.sm += ((play ? 1 : 0) - L.sm) * 0.15;
+      if (L.sm < 0.001 && !play) { L.th.forEach(t => { t.amp = 0; t.out = 0; }); continue; }
+      const nS = clamp(L.singers | 0, 1, MAXT);
+      if (L.nP !== nS) { L.th.forEach((t, i) => personality(t, L.seed, i, nS)); L.nP = nS; }
+      const pat = CHANT_PATTERNS[L.pat] || CHANT_PATTERNS[0];
+      const lsp = looseSpread(L.loose);
+      R.coup = lsp.coup; R.own = Math.sqrt(1 - R.coup * R.coup);
+      const lbps = bps * L.rate;
+      const pos = this.beat * L.rate - L.shift;
+      const f0 = this.root * Math.pow(2, L.pitch / 12);
+      const pitchComp = clamp(Math.pow(f0 / 130, 0.25), 0.7, 1.8);
+      const gainBase = 1.1 / Math.sqrt(nS) * layerNorm * L.level;
+      const sylB = lsp.syl * 0.001 * lbps;
+      for (let i = 0; i < nS; i++) {
+        const th = L.th[i];
+        nThroats++;
+        this.motions(th, dt, s, false);
+        th.lagDrift += (gauss() * 0.5 - th.lagDrift) * 0.004;
+        const lagMs = lsp.lag * th.lagK + lsp.lag * 0.25 * th.lagDrift;
+        const q = pos - lagMs * 0.001 * lbps;
+        const y = warpPos(pat, q, L.seed * 13 + i, i === 0 ? sylB * 0.4 : sylB, wo);
+        evalPattern(L.pat, y, o);
+        th.pos = y;
+        const sylKey = wo.rep * 64 + o.seg;
+        const sd0 = L.seed * 13 + i;
+        let dropped = 0;
+        if (!o.gap && i > 0 && pat.seq[o.seg].k !== 'clap' && hash3(sd0, wo.rep, o.seg, 5) < lsp.drop * Math.min(1, 2 / o.segLen)) dropped = 1;
+        const tSeg = (y - o.segStart) / lbps, segSec = o.segLen / lbps;
+        // a breath in the gaps and in skipped syllables
+        let inh = 0;
+        if ((o.gap || dropped) && this.breaths > 0 && o.segLen > 0 && segSec > 0.28 && hash3(sd0, wo.rep, o.seg, 9) < 0.35 + 0.45 * L.loose) {
+          const ln = Math.min(0.55, 0.6 * segSec), st = segSec - ln - 0.04;
+          const u = (tSeg - st) / ln;
+          if (u > 0 && u < 1) inh = Math.pow(Math.sin(Math.PI * u), 1.5) * this.breaths;
+        }
+        const lvlVar = Math.pow(10, (lsp.level * th.z[7] * 0.5 + lsp.level * 0.35 * hg(sd0, wo.rep, o.seg, 6)) / 20) * (i === 0 ? 1.12 : 1);
+        let target = (dropped ? 0 : o.amp) * lvlVar;
+        const a0 = th.amp; th.amp = target * L.sm;
+        th.out = th.amp;
+        if (a0 < 1e-4 && th.amp < 1e-4 && inh < 1e-3 && !(th.inhPrev > 0)) {
+          if (th.tail > 0) { th.tail--; if (th.tail === 0) this.clearThroat(th); else { this.run(th, R, n, false, 0, 0, 0, 0, 0, 0); continue; } }
+          th.inhPrev = 0; continue;
+        }
+        th.tail = 14;
+        const effI = clamp(s.effort * o.eff * 1.15 * (1 + lsp.eff * th.z[6]), 0, 1);
+        this.character(R, effI, L.growl + o.sub, o.cr, o.br, src, s);
+        R.vo = o.vo;
+        if (o.vo < 0.5) R.breathAmt *= 1 + 2 * (1 - o.vo);
+        let bwM = bwMulBase * (o.vo < 0.5 ? 1.5 : 1), vow = L.vowel * o.open + lsp.vowel * th.z[9] + lsp.vowel * 0.3 * hg(sd0, wo.rep, o.seg, 7);
+        let size = (1 / clamp(s.size * L.size, 0.5, 2)) / (1 + L.sizeVar * 0.25 * th.z[10]);
+        if (o.clap) { R.vo = 0; R.breathAmt = 1.6; R.gFloor = 1; R.air = 0.12; R.drv = 1; bwM = 3.2; vow = 2.2 + 0.6 * th.z[9]; size = 0.62 * (1 + 0.12 * th.z[10]); R.bw1 = 1; R.tiltC = 1; }
+        let a1 = th.amp;
+        if (inh > 0.001 && th.amp < 0.02) {
+          // inhale: unvoiced air through an open throat
+          R.vo = 0; R.breathAmt = 0.55; R.gFloor = 1; R.air = 0.09; R.drv = 1; bwM = 2.3; vow = 1.8; R.bw1 = 1.4;
+          a1 = inh * 0.16 * L.level;
+        }
+        const ia0 = th.inhPrev || 0; th.inhPrev = inh > 0.001 && th.amp < 0.02 ? a1 : 0;
+        const amp0 = Math.max(a0, ia0);
+        R.afBase = (1 + s.tremor * 0.16 * th.tremA) * th.brkAmp;
+        const low = L.lowRow && i % 2 === 1 ? -1200 : 0;
+        const onsetC = o.gap ? 0 : lsp.onset * (0.7 * -Math.abs(hg(sd0, wo.rep, o.seg, 8)) + 0.3 * hg(sd0, wo.rep, o.seg, 12)) * Math.exp(-tSeg / lsp.tau);
+        const cents = s.vibrato * 0.5 * 65 * th.vibDepth * Math.sin(2 * Math.PI * th.vibPh) + s.tremor * 40 * th.tremP
+          + s.wander * 10 * th.wan + lsp.wander * 0.6 * th.wan + lsp.det * th.z[8] + th.brk * 0.6 + o.pc + this.pitchMod + low + (i === 0 ? 0 : onsetC);
+        this.formants(vow, clamp(s.pharynx, 0, 1), F);
+        const dist = clamp(L.dist + s.depth * 0.3 + 0.18 * th.depth * (0.4 + L.loose) + (low ? 0.1 : 0), 0, 1);
+        this.prep(th, R, f0, cents, F, size, bwM, gainBase * R.loud * pitchComp * (o.clap ? 0.55 : 1), th.panBase, dist, s.width);
+        this.run(th, R, n, false, 0, 0, 0, 0, amp0, a1);
+      }
+    }
+    this.nThroats = nThroats;
+    this.visTh = visNext; if (!visNext) this.visEnv = 0;
+
+    // ---- mix, room, master ----
+    this.corr(vl, this.cS[0], n); this.corr(vr, this.cS[1], n); this.corr(sd, this.cS[2], n);
+    // tone: RBJ low shelf (body) at 240 Hz and high shelf (brightness) at 2.4 kHz
+    if (s.lowEnd !== this.toneLo || s.bright !== this.toneHi) { this.toneLo = s.lowEnd; this.toneHi = s.bright; this.shLo = shelf(240, s.lowEnd, false, sr); this.shHi = shelf(2400, s.bright, true, sr); }
+    const A = this.shLo, B = this.shHi, st = this.toneSt;
+    for (let j = 0; j < n; j++) {
+      l[j] = vl[j] + xl[j]; r[j] = vr[j] + xr[j];
+    }
+    if (Math.abs(s.lowEnd) > 0.05) { biq(l, A, st, 0, n); biq(r, A, st, 4, n); }
+    if (Math.abs(s.bright) > 0.05) { biq(l, B, st, 8, n); biq(r, B, st, 12, n); }
+    this.roomProcess(n, l, r);
+    const vol = s.volume, la = this.la, N = this.laN;
+    const abOn = p.ab > 0.5, abD = Math.max(1, s.abDrive), tanhD = Math.tanh(abD);
+    let lim = this.lim, w = this.laW, pk = this.peak, dcL = this.dcL, dcR = this.dcR;
+    const thr = 0.89, rel = 1 - Math.exp(-1 / (0.12 * sr)), att = 1 - Math.exp(-1 / (0.0012 * sr));
+    for (let j = 0; j < n; j++) {
+      let a = l[j], b = r[j];
+      if (abOn) { a = 0.3 * Math.tanh(abD * a) / tanhD; b = 0.3 * Math.tanh(abD * b) / tanhD; }
+      a *= vol; b *= vol;
+      dcL += (a - dcL) * 0.0013; dcR += (b - dcR) * 0.0013; a -= dcL; b -= dcR;
+      la[w * 2] = a; la[w * 2 + 1] = b;
+      const m = Math.max(a < 0 ? -a : a, b < 0 ? -b : b);
+      const want = m > thr ? thr / m : 1;
+      if (want < lim) lim += (want - lim) * att * 8; else lim += (want - lim) * rel;
+      const rd = (w - N + 128) & 127;
+      let oa = la[rd * 2] * lim, ob = la[rd * 2 + 1] * lim;
+      if (oa > 0.97) oa = 0.97 + 0.03 * soft((oa - 0.97) * 33); else if (oa < -0.97) oa = -0.97 + 0.03 * soft((oa + 0.97) * 33);
+      if (ob > 0.97) ob = 0.97 + 0.03 * soft((ob - 0.97) * 33); else if (ob < -0.97) ob = -0.97 + 0.03 * soft((ob + 0.97) * 33);
+      Lo[j] = oa; Ro[j] = ob;
+      w = (w + 1) & 127;
+      const ma = oa < 0 ? -oa : oa; if (ma > pk) pk = ma;
+    }
+    this.lim = lim; this.laW = w; this.dcL = dcL; this.dcR = dcR; this.peak = pk;
+
+    this.visTimer += n;
+    if (this.visTimer >= 1024) {
+      this.visTimer = 0;
+      const sv = {}; let anyL = false; for (const L of this.lfos) if (L.on && LFO_RANGE[L.target]) { sv[L.target] = s[L.target]; anyL = true; }
+      const lay = this.layers.map(L => L.th.slice(0, clamp(L.singers | 0, 1, MAXT)).map(t => [Math.round(t.out * 100) / 100, Math.round(t.pos * 100) / 100]));
+      this.port.postMessage({ type: 'vis', cycles: this.visQ.splice(0), env: Math.min(1, this.visEnv), f0: this.visF0, beat: this.beat, running: this.running, lv: this.lfos.map(L => L.on ? L.val : 0), sv: anyL ? sv : null, pm: this.pitchMod, peak: this.peak, lim: this.lim, n: this.nThroats, lay });
+      this.peak = 0;
+    }
+    return true;
+  }
+}
+registerProcessor('throat-processor', ThroatProcessor);
+
+</script>
+<script>
+var ThroatProcessorClass = null;
+if (typeof AudioWorkletProcessor === 'undefined') {
+  window.AudioWorkletProcessor = class { constructor() { this.port = { postMessage() {}, onmessage: null }; } };
+}
+window.registerProcessor = (name, cls) => { ThroatProcessorClass = cls; };
+</script>
+<script>
+// ===== Throat · voice engine (from Throat v.2) =====
+// Band-limited LF glottal source (per-pulse irregularity, double pulsing, creak)
+// -> 5-formant TPT state-variable tract with per-sample interpolation
+// -> presence shelf and air -> per-throat ADAA drive -> distance, pan, ITD
+// -> shared room (early reflections + 8-line FDN) -> lookahead limiter.
+// Every singer owns its vibrato, tremor, wander, cracks and timing.
+
+const NF = 7, MAXT = 8, MAXV = 6, MAXL = 4;
+// F6 and F7 stand in for the poles above F5: without them a cascade drops ~50 dB too much above 3 kHz.
+const HI = [4950, 6150];
+const VOWELS = [
+  [300, 870, 2240, 3300, 4000],  // u
+  [500, 840, 2410, 3300, 4000],  // o
+  [730, 1090, 2440, 3300, 4050], // a
+  [530, 1840, 2480, 3400, 4100], // e
+  [270, 2290, 3010, 3500, 4200]  // i
+];
+const AYN = [800, 1200, 2450, 3300, 4000];
+const BWS = [70, 85, 115, 170, 230, 420, 600];
+const LN2 = Math.LN2;
+
+let SEED = (Math.random() * 4294967295) >>> 0 || 1;
+function rnd() { SEED ^= SEED << 13; SEED ^= SEED >>> 17; SEED ^= SEED << 5; return (SEED >>> 0) / 4294967296; }
+function gauss() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.732; }
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function hash3(a, b, c, d) {
+  let h = (a * 374761393 + b * 668265263 + c * 2246822519 + d * 3266489917) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function hg(a, b, c, d) { return (hash3(a, b, c, d) + hash3(a, b, c, d + 101) + hash3(a, b, c, d + 202) - 1.5) * 2; }
+function soft(x) { return x / (1 + (x < 0 ? -x : x)); }
+function logcosh(u) { const a = u < 0 ? -u : u; return a + Math.log1p(Math.exp(-2 * a)) - LN2; }
+
+// ---------- band-limited source tables ----------
+const TL = 2048, MIP = [1000, 512, 256, 128, 64, 32, 16, 8];
+function fft(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+function bandlimit(w) {
+  const re = Float64Array.from(w), im = new Float64Array(TL); fft(re, im, false);
+  re[0] = 0; im[0] = 0;
+  return MIP.map(H => {
+    const r = Float64Array.from(re), m = Float64Array.from(im);
+    for (let k = H + 1; k <= TL - H - 1; k++) { r[k] = 0; m[k] = 0; }
+    // gentle taper on the top harmonics so mip changes are not audible
+    for (let k = Math.max(1, Math.floor(H * 0.8)); k <= H && k < TL / 2; k++) { const g = 0.5 + 0.5 * Math.cos(Math.PI * (k - H * 0.8) / (H * 0.2 + 1)); r[k] *= g; m[k] *= g; r[TL - k] *= g; m[TL - k] *= g; }
+    fft(r, m, true);
+    const out = new Float32Array(TL + 1); for (let i = 0; i < TL; i++) out[i] = r[i]; out[TL] = out[0];
+    return out;
+  });
+}
+function lfDeriv(Rd) {
+  Rd = clamp(Rd, 0.3, 2.9);
+  const Ra = -0.01 + 0.048 * Rd, Rk = 0.224 + 0.118 * Rd;
+  const Rg = (Rk / 4) * (0.5 + 1.2 * Rk) / (0.11 * Rd - Ra * (0.5 + 1.2 * Rk));
+  const Ta = Ra, Tp = 1 / (2 * Rg), Te = Tp + Tp * Rk;
+  const eps = 1 / Ta, shift = Math.exp(-eps * (1 - Te)), Delta = 1 - shift;
+  let rhs = (1 / eps) * (shift - 1) + (1 - Te) * shift; rhs /= Delta;
+  const lower = -(Te - Tp) / 2 + rhs, upper = -lower;
+  const omega = Math.PI / Tp, s = Math.sin(omega * Te);
+  const y = -Math.PI * s * upper / (Tp * 2), z = Math.log(y), alpha = z / (Tp / 2 - Te);
+  const E0 = -1 / (s * Math.exp(alpha * Te));
+  const w = new Float64Array(TL);
+  for (let i = 0; i < TL; i++) {
+    const t = i / TL;
+    w[i] = t > Te ? (-Math.exp(-eps * (t - Te)) + shift) / Delta : E0 * Math.exp(alpha * t) * Math.sin(omega * t);
+  }
+  return w;
+}
+function flowOf(d) {
+  const f = new Float32Array(TL + 1); let acc = 0, mx = 1e-9, mn = 0;
+  for (let i = 0; i < TL; i++) { acc += d[i]; f[i] = acc; if (acc > mx) mx = acc; if (acc < mn) mn = acc; }
+  for (let i = 0; i < TL; i++) f[i] = clamp((f[i] - mn) / (mx - mn), 0, 1);
+  f[TL] = f[0]; return f;
+}
+function derivOfFlow(fn) { const w = new Float64Array(TL); let prev = fn(-1 / TL); for (let i = 0; i < TL; i++) { const v = fn(i / TL); w[i] = (v - prev) * TL / (2 * Math.PI); prev = v; } return w; }
+const NRD = 24, RD_LO = 0.38, RD_HI = 2.9;
+let TABLES = null;
+function buildTables() {
+  if (TABLES) return TABLES;
+  const mk = (waves) => ({ n: waves.length, mips: waves.map(w => bandlimit(w)), flow: waves.map(w => flowOf(w)) });
+  const lf = []; for (let i = 0; i < NRD; i++) lf.push(lfDeriv(RD_LO * Math.pow(RD_HI / RD_LO, i / (NRD - 1))));
+  const reed = [], bow = [];
+  for (let i = 0; i < 8; i++) {
+    const oq = 0.43 + 0.42 * i / 7, k = 1.2 + 3 * (1 - oq), kn = 1 / Math.tanh(k);
+    reed.push(derivOfFlow(t => 0.5 + 0.5 * Math.tanh(k * Math.cos(2 * Math.PI * (t - 0.25))) * kn));
+    const br = 0.7 + 0.2 * oq;
+    bow.push(derivOfFlow(t => { t -= Math.floor(t); return t < br ? t / br : (1 - t) / (1 - br); }));
+  }
+  const saw = new Float64Array(TL); for (let i = 0; i < TL; i++) saw[i] = (i / TL) * 2 - 1;
+  // normalise each family to the same RMS as the modal LF pulse
+  const rms = w => { let s = 0; for (let i = 0; i < TL; i++) s += w[i] * w[i]; return Math.sqrt(s / TL); };
+  const ref = rms(lf[Math.round(NRD * 0.45)]);
+  const norm = (arr) => arr.forEach(w => { const g = ref / (rms(w) + 1e-9); for (let i = 0; i < TL; i++) w[i] *= g; });
+  norm(reed); norm(bow); norm([saw]);
+  TABLES = [mk(lf), mk(reed), mk(bow), null, mk([saw])];
+  TABLES[3] = TABLES[0];
+  return TABLES;
+}
+function rdIndex(rd) { return clamp(Math.log(rd / RD_LO) / Math.log(RD_HI / RD_LO) * (NRD - 1), 0, NRD - 1.0001); }
+
+// RBJ shelving biquad and a direct-form-1 runner
+function shelf(f0, dB, high, sr) {
+  const A = Math.pow(10, dB / 40), w = 2 * Math.PI * f0 / sr, cs = Math.cos(w), al = Math.sin(w) / 2 * Math.SQRT2, sa = 2 * Math.sqrt(A) * al;
+  let b0, b1, b2, a0, a1, a2;
+  if (high) { b0 = A * ((A + 1) + (A - 1) * cs + sa); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - sa); a0 = (A + 1) - (A - 1) * cs + sa; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - sa; }
+  else { b0 = A * ((A + 1) - (A - 1) * cs + sa); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - sa); a0 = (A + 1) + (A - 1) * cs + sa; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - sa; }
+  return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+}
+function biq(x, c, st, o, n) {
+  let x1 = st[o], x2 = st[o + 1], y1 = st[o + 2], y2 = st[o + 3];
+  const b0 = c[0], b1 = c[1], b2 = c[2], a1 = c[3], a2 = c[4];
+  for (let j = 0; j < n; j++) { const v = x[j], y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[j] = y; }
+  st[o] = x1; st[o + 1] = x2; st[o + 2] = y1; st[o + 3] = y2;
+}
+
+// ---------- chant gestures ----------
+const CHANT_PATTERNS = [
+  { id: 'growl', name: 'Growl pulse', desc: 'A growl swells on every beat.', seq: [{ k: 'growl', d: 1, pk: 1 }, { k: 'growl', d: 1, pk: 0.7 }] },
+  { id: 'grunt', name: 'Grunt rows', desc: 'Low “hm-ha” grunts on the beat.', seq: [{ k: 'grunt', d: 0.75, pk: 1 }, { k: 'grunt', d: 0.25, pk: 0.55 }, { k: 'grunt', d: 0.75, pk: 0.9 }, { k: 'grunt', d: 0.25, pk: 0.5 }] },
+  { id: 'shout', name: 'Shout accents', desc: 'Syncopated shouted hits.', seq: [{ k: 'shout', d: 1, pk: 1 }, { gap: 0.5 }, { k: 'shout', d: 0.5, pk: 0.8 }, { k: 'shout', d: 1, pk: 1 }, { gap: 1 }] },
+  { id: 'pulse', name: 'Chant pulse', desc: 'Short accented syllables.', seq: [{ k: 'hit', d: 1, pk: 1 }, { k: 'hit', d: 1, pk: 0.6 }, { k: 'hit', d: 0.5, pk: 0.8 }, { k: 'hit', d: 0.5, pk: 0.7 }, { k: 'hit', d: 1, pk: 0.9 }] },
+  { id: 'swell', name: 'Drone swell', desc: 'One long breath that rises and falls.', seq: [{ k: 'swell', d: 8, pk: 0.9 }] },
+  { id: 'hum', name: 'Hum bed', desc: 'A closed, steady hum that breathes.', seq: [{ k: 'hum', d: 4, pk: 0.6 }] },
+  { id: 'split', name: 'Split tone', desc: 'A held tone whose growl rises and falls.', seq: [{ k: 'split', d: 4, pk: 0.85 }] },
+  { id: 'call', name: 'Call', desc: 'One long cry, then silence.', seq: [{ k: 'waa', d: 3, pk: 0.9 }, { gap: 5 }] },
+  { id: 'answer', name: 'Answer', desc: 'Silence, then the group replies.', seq: [{ gap: 4 }, { k: 'hit', d: 1, pk: 1 }, { k: 'hit', d: 1, pk: 0.8 }, { k: 'wow', d: 2, pk: 0.9 }] },
+  { id: 'wow', name: 'Wow', desc: 'One slow open and close.', seq: [{ k: 'wow', d: 2.5, pk: 0.9 }, { gap: 0.5 }] },
+  { id: 'phrase', name: 'Wow phrase', desc: 'wow, wowwow, wowwaa.', seq: [{ k: 'wow', d: 1.6, pk: 0.55 }, { gap: 0.4 }, { k: 'wow', d: 0.75, pk: 0.65 }, { k: 'wow', d: 0.75, pk: 0.75 }, { gap: 0.2 }, { k: 'wow', d: 0.8, pk: 0.85 }, { k: 'waa', d: 3.5, pk: 1 }, { gap: 1 }] },
+  { id: 'daha', name: 'Daha step', desc: 'A heavy growled “dah” on the beat, a breathy “ha” after it.', seq: [{ k: 'dah', d: 0.5, pk: 1 }, { k: 'ha', d: 0.5, pk: 0.6 }, { k: 'dah', d: 0.5, pk: 0.9 }, { k: 'ha', d: 0.5, pk: 0.55 }] },
+  { id: 'breath', name: 'Breath pulse', desc: 'Hard exhales with little voice in them.', seq: [{ k: 'huh', d: 1, pk: 1 }, { k: 'huh', d: 1, pk: 0.75 }] },
+  { id: 'claps', name: 'Claps', desc: 'Hand claps on the beat.', seq: [{ k: 'clap', d: 1, pk: 1 }, { k: 'clap', d: 1, pk: 0.8 }] }
+];
+for (const p of CHANT_PATTERNS) { let s = 0; for (const g of p.seq) { g.start = s; g.len = g.d || g.gap; s += g.len; } p.len = s; }
+
+function chantCurve(k, t, pk, o) {
+  const S = Math.sin(Math.PI * t);
+  o.pc = 0; o.cr = 0; o.sub = 0; o.br = 0; o.vo = 1; o.clap = 0;
+  switch (k) {
+    case 'wow': o.amp = Math.pow(S, 0.9); o.eff = pk * Math.pow(S, 1.1); o.open = Math.pow(S, 1.3);
+      o.pc = t < 0.2 ? -90 * (1 - t / 0.2) : t > 0.7 ? -160 * (t - 0.7) / 0.3 : 0; o.cr = t > 0.8 ? (t - 0.8) / 0.2 * 0.5 : 0; break;
+    case 'waa': { let a = t < 0.12 ? t / 0.12 : 1 - 0.45 * Math.pow((t - 0.12) / 0.88, 1.5); if (t > 0.9) a *= 1 - (t - 0.9) / 0.1;
+      o.amp = a; o.eff = pk * a; o.open = t < 0.12 ? t / 0.12 : 1; o.pc = t < 0.12 ? -100 * (1 - t / 0.12) : t > 0.72 ? -220 * (t - 0.72) / 0.28 : 0; o.cr = t > 0.68 ? (t - 0.68) / 0.32 * 0.8 : 0; break; }
+    case 'swell': { const a = Math.pow(S, 1.5); o.amp = a; o.eff = pk * a; o.open = 0.25 + 0.75 * S; o.br = 0.1; break; }
+    case 'hit': { const a = t < 0.06 ? t / 0.06 : Math.exp(-(t - 0.06) * 5); o.amp = a; o.eff = pk * a; o.open = 0.55 + 0.45 * a; o.pc = -60 * t; o.cr = t > 0.6 ? 0.3 : 0; break; }
+    case 'growl': { const a = t < 0.15 ? t / 0.15 : Math.exp(-(t - 0.15) * 2.5); o.amp = a; o.eff = pk * a; o.open = 0.5 + 0.5 * a; o.sub = 0.8 * a; break; }
+    case 'grunt': { const a = t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) * 6); o.amp = a; o.eff = pk * (0.4 + 0.6 * a); o.open = 0.2 + 0.35 * a; o.sub = 0.5 * a; o.pc = -120 * t; o.cr = t > 0.5 ? 0.4 : 0; break; }
+    case 'shout': { const a = t < 0.03 ? t / 0.03 : Math.exp(-(t - 0.03) * 3.2); o.amp = a; o.eff = pk * Math.min(1, a * 1.2); o.open = 0.7 + 0.3 * a;
+      o.pc = t < 0.08 ? 150 * t / 0.08 : 150 - 300 * (t - 0.08); o.br = 0.15; break; }
+    case 'hum': { const e = t < 0.05 ? t / 0.05 : t > 0.95 ? (1 - t) / 0.05 : 1; const a = e * (0.75 + 0.25 * S); o.amp = a; o.eff = pk * a; o.open = 0.15; o.br = 0.05; break; }
+    case 'split': { const a = t < 0.1 ? t / 0.1 : t > 0.9 ? (1 - t) / 0.1 : 1; o.amp = a; o.eff = pk * a; o.open = 0.6; o.sub = 0.3 + 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2 * t)); break; }
+    case 'dah': { const a = t < 0.09 ? t / 0.09 : Math.exp(-(t - 0.09) * 3.4); o.amp = a; o.eff = pk * (0.5 + 0.5 * a); o.open = 0.4 + 0.45 * a; o.sub = 0.65 * a; o.br = 0.2; o.pc = -70 * t; o.cr = t > 0.6 ? 0.35 : 0; break; }
+    case 'ha': { const a = t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4.5); o.amp = a * 1.2; o.eff = pk * 0.6 * a; o.open = 0.75; o.vo = 0.35; o.br = 0.75; o.pc = -40 * t; break; }
+    case 'huh': { const a = t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) * 3.2); o.amp = a * 1.7; o.eff = pk * 0.7 * a; o.open = 0.55; o.vo = 0.15; o.br = 1; break; }
+    case 'clap': { const a = t < 0.004 ? t / 0.004 : Math.exp(-(t - 0.004) * 26); o.amp = a; o.eff = pk; o.open = 0.6; o.vo = 0; o.br = 1; o.clap = 1; break; }
+    default: o.amp = 0; o.eff = 0; o.open = 0;
+  }
+  // every gesture closes to silence, so syllables never cut off mid-sound
+  if (t > 0.86 && k !== 'clap') o.amp *= (1 - t) / 0.14;
+}
+function evalPattern(pi, pos, o) {
+  const pat = CHANT_PATTERNS[pi] || CHANT_PATTERNS[0];
+  const L = pat.len; let p = pos % L; if (p < 0) p += L;
+  const seq = pat.seq;
+  let i = seq.length - 1;
+  for (let j = 0; j < seq.length; j++) { const g = seq[j]; if (p < g.start + g.len) { i = j; break; } }
+  const g = seq[i]; o.seg = i; o.segStart = g.start; o.segLen = g.len; o.p = p; o.gap = g.gap ? 1 : 0;
+  if (g.gap) { o.amp = 0; o.eff = 0; o.open = 0; o.pc = 0; o.cr = 0; o.sub = 0; o.br = 0; o.vo = 1; o.clap = 0; return; }
+  chantCurve(g.k, Math.min(1, (p - g.start) / g.len), g.pk, o);
+}
+// per-singer, per-repetition time warp: syllable boundaries move a little every time round
+function warpKnot(pat, sd, rep, k, sig) {
+  const seq = pat.seq, n = seq.length;
+  const kk = ((k % n) + n) % n;
+  const prev = seq[(kk - 1 + n) % n].len, cur = seq[kk].len;
+  const lim = 0.3 * Math.min(prev, cur);
+  return clamp(sig * hg(sd, rep, kk, 11), -lim, lim);
+}
+function warpPos(pat, q, sd, sig, out) {
+  const L = pat.len; let rep = Math.floor(q / L); const x = q - rep * L;
+  const seq = pat.seq; let k = seq.length - 1;
+  for (let j = 0; j < seq.length; j++) if (x < seq[j].start + seq[j].len) { k = j; break; }
+  let y = x;
+  if (sig > 0) {
+    const oK = warpKnot(pat, sd, rep, k, sig);
+    const oN = k + 1 < seq.length ? warpKnot(pat, sd, rep, k + 1, sig) : warpKnot(pat, sd, rep + 1, 0, sig);
+    const f = (x - seq[k].start) / seq[k].len;
+    y = x - (oK + (oN - oK) * f);
+  }
+  if (y < 0) { y += L; rep--; } else if (y >= L) { y -= L; rep++; }
+  out.rep = rep; return y;
+}
+
+// ---------- looseness: how one value spreads a group ----------
+function looseSpread(l) {
+  return {
+    det: 2 + 20 * l,              // steady pitch differences, cents
+    wander: 1.5 + 9 * l,           // slow pitch wander, cents
+    lag: 6 + 110 * l,              // personal lag behind the leader, ms
+    syl: 2 + 45 * l,               // fresh timing slip per syllable, ms
+    onset: 6 + 70 * l,             // pitch scatter at each onset, cents
+    tau: 0.06 + 0.22 * l,          // how long singers take to find the pitch, s
+    vowel: 0.04 + 0.35 * l,        // vowel differences
+    level: 0.8 + 4 * l,            // loudness differences, dB
+    eff: 0.05 + 0.25 * l,          // effort differences
+    drop: 0.12 * Math.pow(l, 1.5), // chance a singer skips a syllable to breathe
+    vibRate: 0.2 + 0.6 * l,        // vibrato rate spread, Hz
+    coup: 0.5 * (1 - l) * (1 - l)  // shared jitter: the group wavers as one
+  };
+}
+
+function makeThroat(i) {
+  const th = {
+    i, phase: rnd(), cyc: 0, pf: 1, af: 1, afT: 1, altPh: rnd() * 6.28,
+    tA: null, tB: null, fA: null, fB: null, shW: 0, inc: 0, lp: 0, nzp: 0, air: 0,
+    s1: new Float64Array(NF), s2: new Float64Array(NF), C: new Float64Array(NF * 3), CT: new Float64Array(NF * 3), gT: new Float64Array(NF), kT: new Float64Array(NF), cInit: 0,
+    fy1: 0, fy2: 0, dl: 0, dc: 0, dcx: 0, uP: 0, FP: 0,
+    itd: new Float32Array(64), w: 0,
+    stage: 0, lvl: 0, wait: 0, amp: 0, ampT: 0, tOn: 0, c0: 0, atkMul: 1,
+    vibPh: rnd(), tremT: 0, tremA: 0, tremP: 0, tremAT: 0, tremPT: 0, tremCount: 0,
+    wan: 0, wanV: 0, brk: 0, brkT: 0, brkLeft: 0, brkAmp: 1, brkRd: 1, brkAmpT: 1, brkRdT: 1, inhPrev: 0, tail: 0, raw: 0, lagK: 0, panBase: 0,
+    seg: -1, segKey: -1, inh: 0, lag: 0, lagDrift: 0, lastQ: 0, pos: 0, out: 0,
+    z: new Float64Array(12), vibRate: 5.3, vibDepth: 1, pan: 0, depth: 0
+  };
+  return th;
+}
+function personality(th, seed, i, n) {
+  for (let q = 0; q < th.z.length; q++) th.z[q] = hg(seed, i, q, 3);
+  th.vibRate = 5.3 + 0.55 * th.z[0];
+  th.vibDepth = clamp(1 + 0.3 * th.z[1], 0.4, 1.6);
+  th.vibPh = hash3(seed, i, 7, 1);
+  th.phase = hash3(seed, i, 8, 1);
+  th.depth = i === 0 ? 0 : hash3(seed, i, 9, 1);
+  th.lagK = i === 0 ? 0 : Math.abs(th.z[2]) * 0.75 + 0.25 * th.z[3];
+  const base = n > 1 ? -1 + 2 * (i + 0.5) / n : 0;
+  th.panBase = clamp(base + 0.25 * (hash3(seed, i, 10, 1) - 0.5) * (n > 1 ? 2 / n : 0), -1, 1);
+}
+
+const LFO_RANGE = { vowel: [0, 4], size: [0.65, 1.5], pharynx: [0, 1], effort: [0, 1], tense: [0, 1], jitter: [0, 1], shimmer: [0, 1], breath: [0, 1], creak: [0, 1], sub: [0, 1], drift: [0, 1], flutter: [0, 1], drive: [0, 1], tremor: [0, 1], looseness: [0, 1], room: [0, 1] };
+const INT_KEYS = { source: 1, throats: 1, lowRows: 1, poly: 1, link: 1, ab: 1 };
+
+class ThroatProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.sr = sampleRate; const sr = this.sr;
+    this.T = buildTables();
+    this.p = {
+      f0: 130, source: 0, effort: 0.6, link: 1, volume: 0.8,
+      tense: 0.5, jitter: 0.1, shimmer: 0.1, breath: 0.2, creak: 0,
+      sub: 0, drift: 0, tremor: 0, vibrato: 0.2, wander: 0.15, breaks: 0,
+      vowel: 2, pharynx: 0, size: 1,
+      throats: 1, looseness: 0.35, sizeVar: 0.3, lowRows: 0, width: 0.6, depth: 0.2,
+      room: 0.25, roomSize: 0.45, airFloor: 1, trim: 0, lowEnd: 0, bright: 0,
+      drive: 0, flutter: 0, flutterRate: 60,
+      attack: 0.05, decay: 0.3, sustain: 0.8, release: 0.4, envEffort: 0.5,
+      poly: 0, glide: 0.08, ab: 0, abDrive: 4
+    };
+    this.s = Object.assign({}, this.p); this.b = Object.assign({}, this.p);
+    this.keys = Object.keys(this.p).filter(k => !INT_KEYS[k]);
+    this.pitchMod = 0;
+    this.lfos = [0, 1, 2, 3].map(() => ({ on: 0, target: 'vowel', shape: 0, rate: 0.25, amount: 0.5, ph: rnd(), held: 0, next: rnd() * 2 - 1, val: 0 }));
+    this.vseed = (rnd() * 1e6) | 0;
+    this.voices = [];
+    for (let v = 0; v < MAXV; v++) {
+      const th = []; for (let i = 0; i < MAXT; i++) { const t = makeThroat(i); personality(t, this.vseed + v * 31, i, MAXT); th.push(t); }
+      this.voices.push({ id: null, f0: 130, target: 130, vel: 1, gate: 0, active: false, age: 0, noteTime: 0, th, nT: 0 });
+    }
+    this.layers = [];
+    for (let l = 0; l < MAXL; l++) {
+      const th = []; for (let i = 0; i < MAXT; i++) th.push(makeThroat(i));
+      const L = { rate: 1, on: 0, audible: 0, pat: 0, pitch: 0, singers: 4, size: 1, sizeVar: 0.3, loose: 0.35, vowel: 1.5, growl: 0, shift: 0, level: 0.8, lowRow: 0, dist: 0, seed: 1 + l * 977, th, sm: 0, nP: -1 };
+      th.forEach((t, i) => personality(t, L.seed, i, 4));
+      this.layers.push(L);
+    }
+    this.bpm = 84; this.root = 98; this.running = false; this.beat = 0; this.breaths = 0.5;
+    this.t = 0; this.sharedJ = 0;
+    this.o = {}; this.w = {};
+    this.vl = new Float32Array(128); this.vr = new Float32Array(128); this.sd = new Float32Array(128); this.xl = new Float32Array(128); this.xr = new Float32Array(128);
+    // per-throat render settings, reused (all fields declared up front for a stable shape)
+    this.R = { coup: 0, own: 1, jit: 0, shim: 0, shimRaw: 0, sub: 0, creak: 0, flut: 0, slip: 0, rd: 1.2, shape: 3, tiltC: 0.5, breathAmt: 0, gFloor: 0.2, voiced: 1, vo: 1, air: 0, bw1: 1, loud: 1, drv: 1, src: 0, afBase: 1,
+      f: 100, inc: 0.002, gain: 0, dC: 1, dG: 1, send: 0, gl: 1, gr: 1, itd: 0, right: false, fa1: 0, fa2: 0, fb0: 0 };
+    this.F = new Float64Array(NF); this.bl = new Float32Array(128); this.br = new Float32Array(128); this._y = new Float64Array(8);
+    this.setCorr();
+    this.toneLo = 0; this.toneHi = 0; this.shLo = shelf(240, 0, false, sampleRate); this.shHi = shelf(2400, 0, true, sampleRate); this.toneSt = new Float64Array(16);
+    this.nThroats = 0; this.fdnG = new Float64Array(8); this.fdnDamp = 0.5; this.lim = 1;
+    // ---- room ----
+    const ms = [29.7, 37.1, 41.1, 43.7, 53.3, 59.9, 67.1, 73.9];
+    this.fdnBase = ms.map(m => m * sr / 1000);
+    this.fdn = ms.map(() => new Float32Array(8192)); this.fdnW = 0; this.fdnLp = new Float64Array(8); this.fdnLen = new Int32Array(8);
+    this.er = new Float32Array(4096); this.erW = 0;
+    this.erTaps = [[7.1, 0.82, 0], [11.3, 0.74, 1], [16.9, 0.66, 0], [22.7, 0.58, 1], [29.3, 0.5, 0], [37.9, 0.42, 1]].map(([m, g, s]) => [Math.round(m * sr / 1000), g, s]);
+    this.roomSet = -1;
+    // ---- master ----
+    this.la = new Float32Array(2 * 128); this.laN = 64; this.laW = 0; this.dcL = 0; this.dcR = 0; this.dcxL = 0; this.dcxR = 0;
+    this.visTimer = 0; this.peak = 0;
+    this.visQ = []; this.visTh = null; this.visEnv = 0; this.visF0 = 0;
+    this.port.onmessage = (e) => this.msg(e.data);
+  }
+
+  msg(d) {
+    if (d.type === 'params') Object.assign(this.p, d.p);
+    else if (d.type === 'noteOn') this.noteOn(d.id, d.f, d.vel ?? 1, !!d.retrig);
+    else if (d.type === 'noteOff') { for (const v of this.voices) if (v.gate && v.id === d.id) this.release(v); }
+    else if (d.type === 'allOff') this.voices.forEach(v => { if (v.gate) this.release(v); });
+    else if (d.type === 'lfos') d.lfos.forEach((L, i) => { const me = this.lfos[i]; if (me) for (const k of ['on', 'target', 'shape', 'rate', 'amount']) if (L[k] !== undefined) me[k] = L[k]; });
+    else if (d.type === 'reseed') { this.vseed = (rnd() * 1e6) | 0; this.voices.forEach((v, j) => v.th.forEach((t, i) => personality(t, this.vseed + j * 31, i, Math.max(1, v.nT || MAXT)))); }
+    else if (d.type === 'chant') {
+      if (d.bpm) this.bpm = d.bpm;
+      if (d.root) this.root = d.root;
+      if (d.breaths !== undefined) this.breaths = d.breaths;
+      if (d.layers) d.layers.forEach((L, i) => {
+        const me = this.layers[i]; if (!me) return;
+        for (const k of ['rate', 'on', 'audible', 'pat', 'pitch', 'singers', 'size', 'sizeVar', 'loose', 'vowel', 'growl', 'shift', 'level', 'lowRow', 'dist', 'seed']) if (L[k] !== undefined) me[k] = L[k];
+        me.nP = -1;
+      });
+      if (d.run !== undefined) { if (d.run && !this.running) this.beat = -0.02; this.running = d.run; }
+    }
+  }
+
+  startThroats(v, retrigger) {
+    const sp = looseSpread(this.s.looseness), sr = this.sr, n = clamp(this.p.throats | 0, 1, MAXT);
+    if (v.nT !== n) { v.th.forEach((t, i) => personality(t, this.vseed + this.voices.indexOf(v) * 31, i, n)); v.nT = n; }
+    v.th.forEach((t, i) => {
+      t.wait = i === 0 ? 0 : Math.round(Math.max(0, (sp.lag * t.lagK + sp.syl * gauss()) * 0.001 * sr));
+      t.stage = 1; t.tOn = 0;
+      t.c0 = i === 0 ? -sp.onset * 0.4 * Math.abs(gauss()) : -sp.onset * (0.7 * Math.abs(gauss()) - 0.3 * gauss());
+      t.atkMul = clamp(1 + this.s.looseness * 0.5 * t.z[4], 0.5, 2);
+      if (retrigger) { t.phase = rnd(); t.lvl = 0; }
+    });
+  }
+  noteOn(id, f, vel, retrig) {
+    if (!this.p.poly) {
+      const v = this.voices[0];
+      const legato = v.gate && v.active;
+      v.id = id; v.target = f; v.vel = vel; v.gate = 1;
+      if (!legato) { v.f0 = f; v.noteTime = 0; this.startThroats(v, !v.active); }
+      v.active = true;
+      for (let k = 1; k < MAXV; k++) if (this.voices[k].gate) this.release(this.voices[k]);
+      return;
+    }
+    const same = this.voices.find(x => x.id === id && x.gate);
+    if (same && !retrig) { same.target = f; return; }
+    let v = same || this.voices.find(x => !x.active);
+    if (!v) v = this.voices.reduce((a, b) => (a.age > b.age ? a : b));
+    v.id = id; v.f0 = v.target = f; v.vel = vel; v.gate = 1; v.active = true; v.age = 0; v.noteTime = 0;
+    this.startThroats(v, true);
+  }
+  release(v) { v.gate = 0; v.th.forEach(t => { if (t.stage) { t.stage = 4; t.wait = 0; } }); }
+
+  formants(vow, ph, F) {
+    vow = clamp(vow, 0, 4);
+    const i0 = Math.min(3, Math.floor(vow)), fr = vow - i0;
+    for (let k = 0; k < 5; k++) F[k] = (VOWELS[i0][k] * (1 - fr) + VOWELS[i0 + 1][k] * fr) * (1 - ph) + AYN[k] * ph;
+    F[5] = HI[0]; F[6] = HI[1];
+    return F;
+  }
+
+  // slow motions owned by one singer, once per block
+  motions(th, dt, s, solo) {
+    th.vibPh += th.vibRate * dt; if (th.vibPh > 1) th.vibPh -= 1;
+    if (--th.tremCount <= 0) { th.tremPT = gauss(); th.tremAT = gauss(); th.tremCount = Math.round((0.12 + rnd() * 0.1) / dt); }
+    th.tremP += (th.tremPT - th.tremP) * 0.12; th.tremA += (th.tremAT - th.tremA) * 0.12;
+    // wander: smoothed brownian pitch drift, pulled back toward zero
+    th.wanV += (gauss() * 0.9 - th.wanV) * 0.02; th.wan += th.wanV * dt * 2.2 - th.wan * dt * 0.35;
+    // cracks
+    if (th.brkLeft > 0) { th.brkLeft -= dt; if (th.brkLeft <= 0) { th.brkT = 0; th.brkAmpT = 1; th.brkRdT = 1; } }
+    else if (s.breaks > 0 && rnd() < s.breaks * (solo ? 1.1 : 0.45) * dt) {
+      const up = rnd() < 0.55;
+      th.brkT = up ? 550 + 300 * rnd() : -1200; th.brkLeft = 0.05 + rnd() * 0.12;
+      th.brkAmpT = up ? 0.75 : 0.6; th.brkRdT = up ? 1.6 : 0.7;
+    }
+    th.brk += (th.brkT - th.brk) * 0.35;
+    th.brkAmp += (th.brkAmpT - th.brkAmp) * 0.35; th.brkRd += (th.brkRdT - th.brkRd) * 0.35;
+  }
+
+  // voice character for one throat this block
+  character(R, eff, extraSub, extraCreak, extraBreath, src, s) {
+    const linkOn = this.p.link > 0.5;
+    const link = linkOn ? 0.15 + eff * 1.15 : 1;
+    R.jit = s.jitter * link * 0.03;
+    R.shim = s.shimmer * link * 0.12;
+    R.shimRaw = s.shimmer;
+    R.sub = clamp((s.sub + extraSub) * (linkOn ? 0.3 + eff : 1), 0, 1);
+    R.creak = clamp(s.creak + extraCreak, 0, 1);
+    const breath = s.breath + extraBreath;
+    R.flut = s.flutter * (linkOn ? 0.3 + eff : 1);
+    R.slip = s.drift * 0.35;
+    const tense = clamp(s.tense + (linkOn ? (eff - 0.5) * 0.4 : 0), 0, 1);
+    R.rd = 0.42 + 1.9 * Math.pow(1 - tense, 1.6) + breath * 0.7;
+    R.shape = clamp(1 - tense, 0, 1) * 7; // reed and bow
+    R.tiltC = 1 - Math.exp(-2 * Math.PI * (2200 + 6000 * tense * tense + 3500 * eff) / this.sr);
+    const whisper = src === 3;
+    R.breathAmt = (0.015 + breath * 1.5 + (whisper ? 1.6 : 0)) * (1.15 - 0.3 * tense);
+    R.gFloor = whisper ? 1 : 0.15 + 0.5 * breath;
+    R.voiced = whisper ? 0.06 : 1;
+    R.air = (0.0004 * s.airFloor + breath * 0.004 + (whisper ? 0.005 : 0));
+    R.bw1 = 1 + 1.4 * breath + (whisper ? 0.8 : 0);
+    R.loud = 0.12 + 0.88 * eff;
+    R.drv = 1 + s.drive * 18 * (0.25 + eff);
+    R.src = src;
+    if (this.p.ab > 0.5) { R.jit = 0; R.shim = 0; R.shimRaw = 0; R.sub = 0; R.creak = 0; R.flut = 0; R.slip = 0; R.drv = 1; R.breathAmt = 0.06; R.gFloor = 0.15; R.air = 0.0004; }
+  }
+
+  // per block: compute targets for one throat
+  prep(th, R, f0, cents, F, size, bwMul, gain, pan, dist, width) {
+    const sr = this.sr;
+    const f = f0 * Math.pow(2, cents / 1200);
+    R.f = f; R.inc = f / sr;
+    for (let k = 0; k < NF; k++) {
+      const fk = Math.min(F[k] * size, sr * 0.44);
+      const bw = BWS[k] * (k < 5 ? bwMul : 1) * (k === 0 ? R.bw1 : 1) * (1 + fk / 9000);
+      th.gT[k] = Math.tan(Math.PI * fk / sr); th.kT[k] = bw / fk;
+    }
+    R.gain = gain;
+    // distance: quieter, darker, wetter, narrower
+    R.dC = 1 - Math.exp(-2 * Math.PI * (15000 - 12500 * Math.sqrt(dist)) / sr);
+    R.dG = 1 / (1 + 1.6 * dist);
+    R.send = 0.18 + 0.82 * dist;
+    const pw = clamp(pan * width * (1 - 0.45 * dist), -1, 1);
+    const a = (pw + 1) * Math.PI / 4; R.gl = Math.cos(a) * 1.41; R.gr = Math.sin(a) * 1.41;
+    R.itd = Math.round(Math.abs(pw) * 0.00062 * sr); R.right = pw > 0;
+    // flutter resonator: irregular amplitude rattle around the flutter rate
+    const fr = clamp(this.s.flutterRate * (1 + 0.15 * th.z[5]), 15, 300);
+    const rr = Math.exp(-Math.PI * fr * 0.55 / sr);
+    R.fa1 = -2 * rr * Math.cos(2 * Math.PI * fr / sr); R.fa2 = rr * rr; R.fb0 = Math.sqrt(1 - rr) * 2.2;
+  }
+
+  // per pulse: jitter, shimmer, double pulsing, creak, table choice
+  cycle(th, R) {
+    const T = this.T[R.src];
+    const gg = R.coup * this.sharedJ + R.own * gauss();
+    let pf = 1 + R.jit * gg;
+    th.altPh += R.slip * (1 + 0.6 * gauss());
+    const alt = Math.cos(Math.PI * th.cyc + th.altPh);
+    let af = 1 + R.shim * gauss();
+    af *= 1 - R.sub * 0.72 * (0.5 - 0.5 * alt);
+    pf *= 1 + R.sub * 0.045 * alt;
+    let rd = R.rd * th.brkRd * (1 + 0.05 * R.shimRaw * gauss()) * (1 + R.sub * 0.3 * (0.5 - 0.5 * alt));
+    let shp = R.shape;
+    if (R.creak > 0 && rnd() < R.creak * 0.35) { pf *= 1 + R.creak * (0.4 + rnd() * 1.6); af *= 0.45 + rnd() * 0.5; rd *= 0.8; shp *= 0.7; }
+    if (R.flut > 0.001) af *= 1 - R.flut * 0.3 * rnd();
+    th.pf = clamp(pf, 0.6, 3.5); th.afT = clamp(af * R.afBase, 0.02, 2.2); th.cyc++;
+    if (th === this.visTh && this.visQ.length < 64) this.visQ.push([th.afT, th.pf]);
+    // table and mip for this pulse
+    let ix;
+    if (R.src === 0 || R.src === 3) ix = rdIndex(rd); else if (T.n > 1) ix = clamp(shp, 0, T.n - 1.0001); else ix = 0;
+    const i0 = ix | 0, i1 = Math.min(T.n - 1, i0 + 1);
+    const lim = 0.45 / (R.inc * th.pf * 1.06 + 1e-9);
+    let m = 0; while (m < MIP.length - 1 && MIP[m] > lim) m++;
+    th.tA = T.mips[i0][m]; th.tB = T.mips[i1][m]; th.fA = T.flow[i0]; th.fB = T.flow[i1]; th.shW = ix - i0;
+  }
+
+  // synthesize one throat for one block into vl/vr/sd
+  run(th, R, n, envMode, aRate, dRate, sus, rCoef, a0, a1) {
+    const raw = R.drv > 1.05, vl = raw ? this.xl : this.vl, vr = raw ? this.xr : this.vr, sd = this.sd;
+    if (!th.tA) this.cycle(th, R);
+    let phase = th.phase, inc = th.inc || R.inc; const dinc = (R.inc - inc) / n;
+    const s1 = th.s1, s2 = th.s2, C = th.C, CT = th.CT;
+    // endpoint coefficients for this block; linear ramps between them
+    for (let q = 0; q < NF; q++) { const g = th.gT[q], k = th.kT[q], a1 = 1 / (1 + g * (g + k)); CT[q * 3] = a1; CT[q * 3 + 1] = g * a1; CT[q * 3 + 2] = g * g * a1; }
+    if (!th.cInit) { C.set(CT); th.cInit = 1; }
+    const inv = 1 / n;
+    let c00 = C[0], c01 = C[1], c02 = C[2], c10 = C[3], c11 = C[4], c12 = C[5], c20 = C[6], c21 = C[7], c22 = C[8], c30 = C[9], c31 = C[10], c32 = C[11], c40 = C[12], c41 = C[13], c42 = C[14], c50 = C[15], c51 = C[16], c52 = C[17], c60 = C[18], c61 = C[19], c62 = C[20];
+    const d00 = (CT[0] - c00) * inv, d01 = (CT[1] - c01) * inv, d02 = (CT[2] - c02) * inv, d10 = (CT[3] - c10) * inv, d11 = (CT[4] - c11) * inv, d12 = (CT[5] - c12) * inv, d20 = (CT[6] - c20) * inv, d21 = (CT[7] - c21) * inv, d22 = (CT[8] - c22) * inv, d30 = (CT[9] - c30) * inv, d31 = (CT[10] - c31) * inv, d32 = (CT[11] - c32) * inv, d40 = (CT[12] - c40) * inv, d41 = (CT[13] - c41) * inv, d42 = (CT[14] - c42) * inv, d50 = (CT[15] - c50) * inv, d51 = (CT[16] - c51) * inv, d52 = (CT[17] - c52) * inv, d60 = (CT[18] - c60) * inv, d61 = (CT[19] - c61) * inv, d62 = (CT[20] - c62) * inv;
+    let a10 = s1[0], a11 = s1[1], a12 = s1[2], a13 = s1[3], a14 = s1[4], a15 = s1[5], a16 = s1[6], b20 = s2[0], b21 = s2[1], b22 = s2[2], b23 = s2[3], b24 = s2[4], b25 = s2[5], b26 = s2[6];
+    let lp = th.lp, nzp = th.nzp, af = th.af, fy1 = th.fy1, fy2 = th.fy2, dl = th.dl, dc = th.dc, dcx = th.dcx, air = th.air;
+    let uP = th.uP, FP = th.FP;
+    const tiltC = R.tiltC, voiced = R.voiced * R.vo, breathAmt = R.breathAmt, gFloor = R.gFloor, gScale = 1 - gFloor;
+    const airAmt = R.air, fDepth = R.flut * 0.75, fa1 = R.fa1, fa2 = R.fa2, fb0 = R.fb0;
+    const drv = R.drv, useDrv = drv > 1.05, dn = useDrv ? 0.6 / Math.pow(drv, 0.75) : 1, bias = 0.18, tb = Math.tanh(bias);
+    const gain = R.gain, dC = R.dC, dG = R.dG, gl = R.gl, gr = R.gr, send = R.send, right = R.right;
+    const itd = th.itd, dly = R.itd; let w = th.w;
+    let amp = a0; const da = (a1 - a0) / n;
+    let tA = th.tA, tB = th.tB, fA = th.fA, fB = th.fB, w2 = th.shW, pf = th.pf, afT = th.afT;
+    let j0 = 0, stage = th.stage, lvl = th.lvl;
+    if (envMode && th.wait > 0) { j0 = Math.min(n, Math.ceil(th.wait)) | 0; th.wait = Math.max(0, th.wait - j0); }
+    for (let j = j0; j < n; j++) {
+      let env;
+      if (envMode) {
+        if (stage === 1) { lvl += aRate; if (lvl >= 1) { lvl = 1; stage = 2; } }
+        else if (stage === 2) { lvl -= dRate * (1 - sus + 0.001); if (lvl <= sus) { lvl = sus; stage = 3; } }
+        else if (stage === 3) lvl = sus;
+        else if (stage === 4) { lvl -= lvl * rCoef; if (lvl < 1e-4) { lvl = 0; stage = 0; break; } }
+        else break;
+        env = lvl;
+      } else { amp += da; env = amp; }
+      inc += dinc;
+      phase += inc / pf;
+      if (phase >= 1) { phase -= 1; th.phase = phase; th.inc = inc; this.cycle(th, R); tA = th.tA; tB = th.tB; fA = th.fA; fB = th.fB; w2 = th.shW; pf = th.pf; afT = th.afT; }
+      const x = phase * TL, i0 = x | 0, fr = x - i0;
+      const ea = tA[i0] + (tA[i0 + 1] - tA[i0]) * fr, eb = tB[i0] + (tB[i0 + 1] - tB[i0]) * fr;
+      const fl = fA[i0] + (fB[i0] - fA[i0]) * w2;
+      af += (afT - af) * 0.2;
+      // irregular flutter: band-limited noise around the flutter rate
+      let fm = 1;
+      if (fDepth > 0.001) { const y = fb0 * (rnd() * 2 - 1) - fa1 * fy1 - fa2 * fy2; fy2 = fy1; fy1 = y; fm = 1 - fDepth * (0.5 + 0.5 * soft(y * 1.6)); }
+      const ex = (ea + (eb - ea) * w2) * af * fm * voiced;
+      lp += (ex - lp) * tiltC;
+      const nz = rnd() * 2 - 1, nh = nz - nzp * 0.82; nzp = nz;
+      const gate = gFloor + gScale * fl;
+      let v = (lp + nh * breathAmt * gate) * env;
+      // seven formants: TPT state-variable low-pass, cascaded
+      c00 += d00; c01 += d01; c02 += d02; let v3 = v - b20, v1 = c00 * a10 + c01 * v3, v2 = b20 + c01 * a10 + c02 * v3; a10 = 2 * v1 - a10; b20 = 2 * v2 - b20; v = v2;
+      c10 += d10; c11 += d11; c12 += d12; v3 = v - b21; v1 = c10 * a11 + c11 * v3; v2 = b21 + c11 * a11 + c12 * v3; a11 = 2 * v1 - a11; b21 = 2 * v2 - b21; v = v2;
+      c20 += d20; c21 += d21; c22 += d22; v3 = v - b22; v1 = c20 * a12 + c21 * v3; v2 = b22 + c21 * a12 + c22 * v3; a12 = 2 * v1 - a12; b22 = 2 * v2 - b22; v = v2;
+      c30 += d30; c31 += d31; c32 += d32; v3 = v - b23; v1 = c30 * a13 + c31 * v3; v2 = b23 + c31 * a13 + c32 * v3; a13 = 2 * v1 - a13; b23 = 2 * v2 - b23; v = v2;
+      c40 += d40; c41 += d41; c42 += d42; v3 = v - b24; v1 = c40 * a14 + c41 * v3; v2 = b24 + c41 * a14 + c42 * v3; a14 = 2 * v1 - a14; b24 = 2 * v2 - b24; v = v2;
+      c50 += d50; c51 += d51; c52 += d52; v3 = v - b25; v1 = c50 * a15 + c51 * v3; v2 = b25 + c51 * a15 + c52 * v3; a15 = 2 * v1 - a15; b25 = 2 * v2 - b25; v = v2;
+      c60 += d60; c61 += d61; c62 += d62; v3 = v - b26; v1 = c60 * a16 + c61 * v3; v2 = b26 + c61 * a16 + c62 * v3; a16 = 2 * v1 - a16; b26 = 2 * v2 - b26; v = v2;
+      // air: breath turbulence above the formants
+      air += (nz - air) * 0.55; v += (nz - air) * airAmt * gate * env;
+      v *= gain;
+      if (useDrv) {
+        const u = v * drv + bias, du = u - uP, F = logcosh(u);
+        let y = (du > 1e-5 || du < -1e-5) ? (F - FP) / du : Math.tanh((u + uP) * 0.5);
+        uP = u; FP = F; y = (y - tb) * dn;
+        dcx += (y - dcx) * 0.0026; v = y - dcx;
+      }
+      dl += (v - dl) * dC; const o = dl * dG;
+      itd[w] = o; const od = itd[(w - dly) & 63]; w = (w + 1) & 63;
+      if (right) { vl[j] += od * gl; vr[j] += o * gr; } else { vl[j] += o * gl; vr[j] += od * gr; }
+      sd[j] += o * send;
+    }
+    if (envMode) { th.stage = stage; th.lvl = lvl; }
+    th.phase = phase; th.inc = R.inc; th.lp = lp; th.nzp = nzp; th.af = af; th.fy1 = fy1; th.fy2 = fy2; th.dl = dl; th.dc = dc; th.dcx = dcx; th.air = air; th.uP = uP; th.FP = FP; th.w = w;
+    C.set(CT);
+    s1[0] = a10; s1[1] = a11; s1[2] = a12; s1[3] = a13; s1[4] = a14; s1[5] = a15; s1[6] = a16; s2[0] = b20; s2[1] = b21; s2[2] = b22; s2[3] = b23; s2[4] = b24; s2[5] = b25; s2[6] = b26;
+    if (!(a10 === a10) || !(b26 === b26)) { s1.fill(0); s2.fill(0); th.lp = 0; th.dl = 0; th.uP = 0; th.FP = 0; }
+  }
+
+  // higher-pole correction: what the poles above F7 would add (fitted to a uniform tube),
+  // applied once to the summed buses since it is the same for every throat
+  setCorr() {
+    const sr = this.sr, T = 2 * sr;
+    const w0 = 2 * Math.PI * 1665, w1 = 2 * Math.PI * Math.min(19000, sr * 0.42);
+    // first order (1 + s/w0) / (1 + s/w1), bilinear
+    const a = T / w0, b = T / w1;
+    this.c1 = { b0: (1 + a) / (1 + b), b1: (1 - a) / (1 + b), a1: (1 - b) / (1 + b) };
+    const svf = (f, q) => { const g = Math.tan(Math.PI * Math.min(f, sr * 0.45) / sr), k = 1 / q, a1 = 1 / (1 + g * (g + k)); return [a1, g * a1, g * g * a1]; };
+    this.cR1 = svf(6600, 2.2); this.cR2 = svf(10500, 1.1);
+    this.cS = new Float64Array(3 * 5); // per bus: x1,y1, r1a,r1b, r2a,r2b -> use 5 + 1
+    this.cS = [0, 1, 2].map(() => new Float64Array(6));
+  }
+  corr(buf, st, n) {
+    const c = this.c1, R1 = this.cR1, R2 = this.cR2;
+    let x1 = st[0], y1 = st[1], p1 = st[2], q1 = st[3], p2 = st[4], q2 = st[5];
+    for (let j = 0; j < n; j++) {
+      const x = buf[j];
+      const y = c.b0 * x + c.b1 * x1 - c.a1 * y1; x1 = x; y1 = y;
+      let v3 = y - q1, v1 = R1[0] * p1 + R1[1] * v3, v2 = q1 + R1[1] * p1 + R1[2] * v3; p1 = 2 * v1 - p1; q1 = 2 * v2 - q1;
+      const u = v2;
+      v3 = u - q2; v1 = R2[0] * p2 + R2[1] * v3; v2 = q2 + R2[1] * p2 + R2[2] * v3; p2 = 2 * v1 - p2; q2 = 2 * v2 - q2;
+      buf[j] = v2;
+    }
+    st[0] = x1; st[1] = y1; st[2] = p1; st[3] = q1; st[4] = p2; st[5] = q2;
+  }
+  clearThroat(th) { th.s1.fill(0); th.s2.fill(0); th.lp = 0; th.dl = 0; th.dcx = 0; th.uP = 0; th.FP = 0; th.fy1 = 0; th.fy2 = 0; th.air = 0; th.itd.fill(0); }
+  setRoom() {
+    const s = this.s, key = Math.round(s.roomSize * 100);
+    if (key === this.roomSet) return;
+    this.roomSet = key;
+    const sc = 0.55 + 1.05 * s.roomSize, t60 = 0.6 + 3.2 * s.roomSize * s.roomSize + 0.4 * s.roomSize;
+    for (let i = 0; i < 8; i++) { const L = Math.min(8100, Math.round(this.fdnBase[i] * sc)); this.fdnLen[i] = L; this.fdnG[i] = Math.pow(10, -3 * L / (t60 * this.sr)); }
+    this.fdnDamp = 1 - Math.exp(-2 * Math.PI * (3200 + 4000 * (1 - s.roomSize)) / this.sr);
+  }
+  roomProcess(n, l, r) {
+    const sd = this.sd, sr = this.sr, room = this.s.room;
+    if (room < 0.002) return;
+    this.setRoom();
+    const er = this.er, taps = this.erTaps, fdn = this.fdn, len = this.fdnLen, G = this.fdnG, lpS = this.fdnLp, damp = this.fdnDamp;
+    const wet = room * 0.9, erG = room * 0.55;
+    let ew = this.erW, fw = this.fdnW;
+    const pre = Math.round(0.012 * sr);
+    for (let j = 0; j < n; j++) {
+      er[ew] = sd[j];
+      let eL = 0, eR = 0;
+      for (let q = 0; q < taps.length; q++) { const tp = taps[q]; const x = er[(ew - tp[0]) & 4095] * tp[1]; if (tp[2]) eR += x; else eL += x; }
+      const inp = er[(ew - pre) & 4095];
+      ew = (ew + 1) & 4095;
+      // 8-line FDN with a Householder mix
+      let sum = 0; const y = this._y;
+      for (let i = 0; i < 8; i++) { const v = fdn[i][(fw - len[i]) & 8191]; lpS[i] += (v - lpS[i]) * damp; y[i] = lpS[i] * G[i]; sum += y[i]; }
+      const hh = sum * 0.25;
+      for (let i = 0; i < 8; i++) fdn[i][fw] = y[i] - hh + inp * ((i & 1) ? 0.35 : -0.35);
+      fw = (fw + 1) & 8191;
+      const oL = y[0] + y[2] + y[4] + y[6], oR = y[1] + y[3] + y[5] + y[7];
+      l[j] += oL * wet * 0.5 + eL * erG; r[j] += oR * wet * 0.5 + eR * erG;
+    }
+    this.erW = ew; this.fdnW = fw;
+  }
+
+  process(inputs, outputs) {
+    const out = outputs[0];
+    const Lo = out[0], Ro = out[1] || out[0];
+    const n = Lo.length, sr = this.sr, p = this.p, s = this.s;
+    const keys = this.keys, bb = this.b;
+    for (let q = 0; q < keys.length; q++) { const k = keys[q]; const pv = p[k]; if (typeof pv === 'number') { bb[k] += (pv - bb[k]) * 0.2; s[k] = bb[k]; } }
+    this.pitchMod = 0;
+    const blockT = n / sr;
+    for (const L of this.lfos) {
+      if (!L.on) { L.val = 0; continue; }
+      L.ph += L.rate * blockT;
+      if (L.ph >= 1) { L.ph -= Math.floor(L.ph); L.held = L.next; L.next = rnd() * 2 - 1; }
+      let v;
+      if (L.shape === 0) v = Math.sin(2 * Math.PI * L.ph);
+      else if (L.shape === 1) v = L.ph < 0.5 ? L.ph * 4 - 1 : 3 - L.ph * 4;
+      else if (L.shape === 2) v = L.held;
+      else { const f = L.ph * L.ph * (3 - 2 * L.ph); v = L.held + (L.next - L.held) * f; }
+      L.val = v;
+      if (L.target === 'pitch') { this.pitchMod += v * L.amount * 1200; continue; }
+      const rg = LFO_RANGE[L.target]; if (!rg) continue;
+      s[L.target] += v * L.amount * (rg[1] - rg[0]) * 0.5;
+    }
+    for (const L of this.lfos) { if (!L.on) continue; const rg = LFO_RANGE[L.target]; if (rg) s[L.target] = clamp(s[L.target], rg[0], rg[1]); }
+    if (this.vl.length !== n) { this.vl = new Float32Array(n); this.vr = new Float32Array(n); this.sd = new Float32Array(n); this.bl = new Float32Array(n); this.br = new Float32Array(n); this.xl = new Float32Array(n); this.xr = new Float32Array(n); }
+    const l = this.bl, r = this.br, vl = this.vl, vr = this.vr, sd = this.sd, xl = this.xl, xr = this.xr;
+    l.fill(0); r.fill(0); vl.fill(0); vr.fill(0); sd.fill(0); xl.fill(0); xr.fill(0);
+    const src = p.source | 0;
+    const dt = blockT; this.t += dt;
+    if (this.running) this.beat += dt * this.bpm / 60;
+    this.sharedJ = gauss();
+    const R = this.R, F = this.F;
+    const bwMulBase = 1 + 0.5 * clamp(s.pharynx, 0, 1);
+    let activeN = 0, nThroats = 0; for (const v of this.voices) if (v.active) activeN++;
+
+    // ---- played voices ----
+    const nT = clamp(p.throats | 0, 1, MAXT);
+    const tLimit = p.poly ? Math.max(1, Math.min(nT, Math.floor(24 / Math.max(1, activeN)))) : nT;
+    const polyNorm = 1 / Math.pow(Math.max(1, activeN), 0.4);
+    const sp = looseSpread(s.looseness);
+    R.coup = sp.coup; R.own = Math.sqrt(1 - R.coup * R.coup);
+    const glideC = 1 - Math.exp(-1 / (Math.max(0.005, s.glide) * sr / n));
+    const sus = clamp(s.sustain, 0, 1);
+    const rCoef = 1 - Math.exp(-1 / (Math.max(0.01, s.release) * 0.4 * sr));
+    let visNext = null;
+    for (const v of this.voices) {
+      if (!v.active) continue;
+      if (!visNext) { visNext = v.th[0]; this.visEnv = v.th[0].lvl; this.visF0 = v.f0; }
+      v.age += dt; v.noteTime += dt;
+      v.f0 *= Math.pow(v.target / v.f0, glideC);
+      const envMean = v.th[0].lvl;
+      const effBase = clamp(s.effort * (0.55 + 0.45 * v.vel), 0, 1);
+      const eff0 = clamp(effBase * (1 - s.envEffort + s.envEffort * envMean), 0, 1);
+      const vibFade = clamp((v.noteTime - 0.35) / 0.7, 0, 1);
+      const gainBase = 0.3 / Math.sqrt(Math.min(nT, tLimit)) * polyNorm * Math.pow(10, s.trim / 20);
+      let alive = false;
+      const solo = nT === 1;
+      for (let i = 0; i < nT; i++) {
+        const th = v.th[i];
+        if (!th.stage) continue;
+        if (i >= tLimit) { th.stage = 0; th.lvl = 0; continue; }
+        alive = true; nThroats++;
+        this.motions(th, dt, s, solo);
+        th.tOn += th.wait > 0 ? 0 : dt;
+        const eff = clamp(eff0 * (1 + sp.eff * th.z[6] * (nT > 1 ? 1 : 0)), 0, 1);
+        this.character(R, eff, 0, 0, 0, src, s);
+        R.vo = 1;
+        R.afBase = (1 + s.tremor * 0.16 * th.tremA) * th.brkAmp * (nT > 1 ? Math.pow(10, sp.level * 0.05 * th.z[7] * 0.5) : 1);
+        const low = p.lowRows > 0.5 && i % 2 === 1 ? -1200 : 0;
+        const cents = s.vibrato * 65 * th.vibDepth * vibFade * Math.sin(2 * Math.PI * th.vibPh)
+          + s.tremor * 40 * th.tremP + s.wander * 14 * th.wan + th.brk + this.pitchMod + low
+          + (nT > 1 ? sp.det * th.z[8] + sp.wander * 0.6 * th.wan : 0)
+          + th.c0 * Math.exp(-th.tOn / sp.tau);
+        const vow = s.vowel + (nT > 1 ? sp.vowel * th.z[9] : 0);
+        this.formants(vow, clamp(s.pharynx, 0, 1), F);
+        const size = (1 / clamp(s.size, 0.6, 1.6)) / (1 + s.sizeVar * 0.22 * th.z[10]);
+        const pitchComp = clamp(Math.pow(v.f0 / 130, 0.25), 0.7, 1.8);
+        const dist = clamp(s.depth * (0.35 + 0.65 * th.depth) + (low ? 0.12 : 0), 0, 1);
+        const atk = Math.max(0.002, s.attack * th.atkMul);
+        this.prep(th, R, v.f0, cents, F, size, bwMulBase, gainBase * R.loud * pitchComp, nT > 1 ? th.panBase : 0, dist, s.width);
+        this.run(th, R, n, true, 1 / atk / sr, 1 / Math.max(0.005, s.decay) / sr, sus, rCoef, 0, 0);
+      }
+      if (!alive && !v.gate) v.active = false;
+    }
+
+    // ---- chant layers ----
+    const o = this.o, wo = this.w;
+    const bps = this.bpm / 60;
+    let audibleN = 0; for (const L of this.layers) if (L.on && L.audible) audibleN++;
+    const layerNorm = 1 / Math.pow(Math.max(1, audibleN), 0.45);
+    for (let li = 0; li < MAXL; li++) {
+      const L = this.layers[li];
+      const play = L.on && L.audible && this.running;
+      L.sm += ((play ? 1 : 0) - L.sm) * 0.15;
+      if (L.sm < 0.001 && !play) { L.th.forEach(t => { t.amp = 0; t.out = 0; }); continue; }
+      const nS = clamp(L.singers | 0, 1, MAXT);
+      if (L.nP !== nS) { L.th.forEach((t, i) => personality(t, L.seed, i, nS)); L.nP = nS; }
+      const pat = CHANT_PATTERNS[L.pat] || CHANT_PATTERNS[0];
+      const lsp = looseSpread(L.loose);
+      R.coup = lsp.coup; R.own = Math.sqrt(1 - R.coup * R.coup);
+      const lbps = bps * L.rate;
+      const pos = this.beat * L.rate - L.shift;
+      const f0 = this.root * Math.pow(2, L.pitch / 12);
+      const pitchComp = clamp(Math.pow(f0 / 130, 0.25), 0.7, 1.8);
+      const gainBase = 1.1 / Math.sqrt(nS) * layerNorm * L.level;
+      const sylB = lsp.syl * 0.001 * lbps;
+      for (let i = 0; i < nS; i++) {
+        const th = L.th[i];
+        nThroats++;
+        this.motions(th, dt, s, false);
+        th.lagDrift += (gauss() * 0.5 - th.lagDrift) * 0.004;
+        const lagMs = lsp.lag * th.lagK + lsp.lag * 0.25 * th.lagDrift;
+        const q = pos - lagMs * 0.001 * lbps;
+        const y = warpPos(pat, q, L.seed * 13 + i, i === 0 ? sylB * 0.4 : sylB, wo);
+        evalPattern(L.pat, y, o);
+        th.pos = y;
+        const sylKey = wo.rep * 64 + o.seg;
+        const sd0 = L.seed * 13 + i;
+        let dropped = 0;
+        if (!o.gap && i > 0 && pat.seq[o.seg].k !== 'clap' && hash3(sd0, wo.rep, o.seg, 5) < lsp.drop * Math.min(1, 2 / o.segLen)) dropped = 1;
+        const tSeg = (y - o.segStart) / lbps, segSec = o.segLen / lbps;
+        // a breath in the gaps and in skipped syllables
+        let inh = 0;
+        if ((o.gap || dropped) && this.breaths > 0 && o.segLen > 0 && segSec > 0.28 && hash3(sd0, wo.rep, o.seg, 9) < 0.35 + 0.45 * L.loose) {
+          const ln = Math.min(0.55, 0.6 * segSec), st = segSec - ln - 0.04;
+          const u = (tSeg - st) / ln;
+          if (u > 0 && u < 1) inh = Math.pow(Math.sin(Math.PI * u), 1.5) * this.breaths;
+        }
+        const lvlVar = Math.pow(10, (lsp.level * th.z[7] * 0.5 + lsp.level * 0.35 * hg(sd0, wo.rep, o.seg, 6)) / 20) * (i === 0 ? 1.12 : 1);
+        let target = (dropped ? 0 : o.amp) * lvlVar;
+        const a0 = th.amp; th.amp = target * L.sm;
+        th.out = th.amp;
+        if (a0 < 1e-4 && th.amp < 1e-4 && inh < 1e-3 && !(th.inhPrev > 0)) {
+          if (th.tail > 0) { th.tail--; if (th.tail === 0) this.clearThroat(th); else { this.run(th, R, n, false, 0, 0, 0, 0, 0, 0); continue; } }
+          th.inhPrev = 0; continue;
+        }
+        th.tail = 14;
+        const effI = clamp(s.effort * o.eff * 1.15 * (1 + lsp.eff * th.z[6]), 0, 1);
+        this.character(R, effI, L.growl + o.sub, o.cr, o.br, src, s);
+        R.vo = o.vo;
+        if (o.vo < 0.5) R.breathAmt *= 1 + 2 * (1 - o.vo);
+        let bwM = bwMulBase * (o.vo < 0.5 ? 1.5 : 1), vow = L.vowel * o.open + lsp.vowel * th.z[9] + lsp.vowel * 0.3 * hg(sd0, wo.rep, o.seg, 7);
+        let size = (1 / clamp(s.size * L.size, 0.5, 2)) / (1 + L.sizeVar * 0.25 * th.z[10]);
+        if (o.clap) { R.vo = 0; R.breathAmt = 1.6; R.gFloor = 1; R.air = 0.12; R.drv = 1; bwM = 3.2; vow = 2.2 + 0.6 * th.z[9]; size = 0.62 * (1 + 0.12 * th.z[10]); R.bw1 = 1; R.tiltC = 1; }
+        let a1 = th.amp;
+        if (inh > 0.001 && th.amp < 0.02) {
+          // inhale: unvoiced air through an open throat
+          R.vo = 0; R.breathAmt = 0.55; R.gFloor = 1; R.air = 0.09; R.drv = 1; bwM = 2.3; vow = 1.8; R.bw1 = 1.4;
+          a1 = inh * 0.16 * L.level;
+        }
+        const ia0 = th.inhPrev || 0; th.inhPrev = inh > 0.001 && th.amp < 0.02 ? a1 : 0;
+        const amp0 = Math.max(a0, ia0);
+        R.afBase = (1 + s.tremor * 0.16 * th.tremA) * th.brkAmp;
+        const low = L.lowRow && i % 2 === 1 ? -1200 : 0;
+        const onsetC = o.gap ? 0 : lsp.onset * (0.7 * -Math.abs(hg(sd0, wo.rep, o.seg, 8)) + 0.3 * hg(sd0, wo.rep, o.seg, 12)) * Math.exp(-tSeg / lsp.tau);
+        const cents = s.vibrato * 0.5 * 65 * th.vibDepth * Math.sin(2 * Math.PI * th.vibPh) + s.tremor * 40 * th.tremP
+          + s.wander * 10 * th.wan + lsp.wander * 0.6 * th.wan + lsp.det * th.z[8] + th.brk * 0.6 + o.pc + this.pitchMod + low + (i === 0 ? 0 : onsetC);
+        this.formants(vow, clamp(s.pharynx, 0, 1), F);
+        const dist = clamp(L.dist + s.depth * 0.3 + 0.18 * th.depth * (0.4 + L.loose) + (low ? 0.1 : 0), 0, 1);
+        this.prep(th, R, f0, cents, F, size, bwM, gainBase * R.loud * pitchComp * (o.clap ? 0.55 : 1), th.panBase, dist, s.width);
+        this.run(th, R, n, false, 0, 0, 0, 0, amp0, a1);
+      }
+    }
+    this.nThroats = nThroats;
+    this.visTh = visNext; if (!visNext) this.visEnv = 0;
+
+    // ---- mix, room, master ----
+    this.corr(vl, this.cS[0], n); this.corr(vr, this.cS[1], n); this.corr(sd, this.cS[2], n);
+    // tone: RBJ low shelf (body) at 240 Hz and high shelf (brightness) at 2.4 kHz
+    if (s.lowEnd !== this.toneLo || s.bright !== this.toneHi) { this.toneLo = s.lowEnd; this.toneHi = s.bright; this.shLo = shelf(240, s.lowEnd, false, sr); this.shHi = shelf(2400, s.bright, true, sr); }
+    const A = this.shLo, B = this.shHi, st = this.toneSt;
+    for (let j = 0; j < n; j++) {
+      l[j] = vl[j] + xl[j]; r[j] = vr[j] + xr[j];
+    }
+    if (Math.abs(s.lowEnd) > 0.05) { biq(l, A, st, 0, n); biq(r, A, st, 4, n); }
+    if (Math.abs(s.bright) > 0.05) { biq(l, B, st, 8, n); biq(r, B, st, 12, n); }
+    this.roomProcess(n, l, r);
+    const vol = s.volume, la = this.la, N = this.laN;
+    const abOn = p.ab > 0.5, abD = Math.max(1, s.abDrive), tanhD = Math.tanh(abD);
+    let lim = this.lim, w = this.laW, pk = this.peak, dcL = this.dcL, dcR = this.dcR;
+    const thr = 0.89, rel = 1 - Math.exp(-1 / (0.12 * sr)), att = 1 - Math.exp(-1 / (0.0012 * sr));
+    for (let j = 0; j < n; j++) {
+      let a = l[j], b = r[j];
+      if (abOn) { a = 0.3 * Math.tanh(abD * a) / tanhD; b = 0.3 * Math.tanh(abD * b) / tanhD; }
+      a *= vol; b *= vol;
+      dcL += (a - dcL) * 0.0013; dcR += (b - dcR) * 0.0013; a -= dcL; b -= dcR;
+      la[w * 2] = a; la[w * 2 + 1] = b;
+      const m = Math.max(a < 0 ? -a : a, b < 0 ? -b : b);
+      const want = m > thr ? thr / m : 1;
+      if (want < lim) lim += (want - lim) * att * 8; else lim += (want - lim) * rel;
+      const rd = (w - N + 128) & 127;
+      let oa = la[rd * 2] * lim, ob = la[rd * 2 + 1] * lim;
+      if (oa > 0.97) oa = 0.97 + 0.03 * soft((oa - 0.97) * 33); else if (oa < -0.97) oa = -0.97 + 0.03 * soft((oa + 0.97) * 33);
+      if (ob > 0.97) ob = 0.97 + 0.03 * soft((ob - 0.97) * 33); else if (ob < -0.97) ob = -0.97 + 0.03 * soft((ob + 0.97) * 33);
+      Lo[j] = oa; Ro[j] = ob;
+      w = (w + 1) & 127;
+      const ma = oa < 0 ? -oa : oa; if (ma > pk) pk = ma;
+    }
+    this.lim = lim; this.laW = w; this.dcL = dcL; this.dcR = dcR; this.peak = pk;
+
+    this.visTimer += n;
+    if (this.visTimer >= 1024) {
+      this.visTimer = 0;
+      const sv = {}; let anyL = false; for (const L of this.lfos) if (L.on && LFO_RANGE[L.target]) { sv[L.target] = s[L.target]; anyL = true; }
+      const lay = this.layers.map(L => L.th.slice(0, clamp(L.singers | 0, 1, MAXT)).map(t => [Math.round(t.out * 100) / 100, Math.round(t.pos * 100) / 100]));
+      this.port.postMessage({ type: 'vis', cycles: this.visQ.splice(0), env: Math.min(1, this.visEnv), f0: this.visF0, beat: this.beat, running: this.running, lv: this.lfos.map(L => L.on ? L.val : 0), sv: anyL ? sv : null, pm: this.pitchMod, peak: this.peak, lim: this.lim, n: this.nThroats, lay });
+      this.peak = 0;
+    }
+    return true;
+  }
+}
+registerProcessor('throat-processor', ThroatProcessor);
+
+</script>
+<script>
+'use strict';
+// ================= data =================
+const SOURCES = [
+  { name: 'Vocal folds', desc: 'Puffs of air through closing folds' },
+  { name: 'Soft reed', desc: 'A rounded, clarinet-like buzz' },
+  { name: 'Bowed string', desc: 'Stick and slip, like a bow' },
+  { name: 'Whisper', desc: 'Air through the throat, almost no tone' },
+  { name: 'Raw saw', desc: 'The void-machine source' }
+];
+const VOWEL_NAMES = ['u', 'o', 'a', 'e', 'i'];
+const NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const noteName = f => { const m = Math.round(69 + 12 * Math.log2(f / 440)); return NN[(m % 12 + 12) % 12] + (Math.floor(m / 12) - 1); };
+const pct = v => Math.round(v * 100) + '%';
+const db = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+const sec = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
+const hz = v => Math.round(v) + ' Hz, ' + noteName(v);
+const clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+
+const DEFAULTS = {
+  f0: 130, source: 0, effort: 0.6, link: 1, volume: 0.8,
+  tense: 0.5, jitter: 0.1, shimmer: 0.1, breath: 0.2, creak: 0,
+  sub: 0, drift: 0, tremor: 0, vibrato: 0.2, wander: 0.15, breaks: 0,
+  vowel: 2, pharynx: 0, size: 1,
+  throats: 1, looseness: 0.35, sizeVar: 0.3, lowRows: 0, width: 0.6, depth: 0.2,
+  room: 0.25, roomSize: 0.45, airFloor: 1, trim: 0, lowEnd: 0, bright: 0,
+  drive: 0, flutter: 0, flutterRate: 60,
+  attack: 0.05, decay: 0.3, sustain: 0.8, release: 0.4, envEffort: 0.5,
+  poly: 0, glide: 0.08, ab: 0, abDrive: 4
+};
+const P = Object.assign({}, DEFAULTS);
+
+const PRESETS = {"voices": [{"group": "Solo voices", "items": {"Clean voice": {"f0": 165, "effort": 0.55, "tense": 0.5, "jitter": 0.14, "shimmer": 0.18, "breath": 0.18, "vibrato": 0.35, "wander": 0.12, "attack": 0.08, "release": 0.5, "room": 0.2, "roomSize": 0.35, "trim": -4}, "Weathered baritone": {"f0": 104, "effort": 0.4, "tense": 0.28, "jitter": 0.35, "shimmer": 0.45, "breath": 0.65, "creak": 0.22, "sub": 0.04, "tremor": 0.55, "vibrato": 0.04, "wander": 0.35, "breaks": 0.02, "vowel": 1.1, "size": 1.18, "attack": 0.14, "release": 0.7, "envEffort": 0.4, "room": 0.12, "roomSize": 0.25, "trim": 3.5}, "Raspy belt": {"f0": 220, "effort": 0.8, "tense": 0.6, "jitter": 0.38, "shimmer": 0.3, "breath": 0.3, "creak": 0.05, "sub": 0.15, "drift": 0.15, "vibrato": 0.3, "wander": 0.15, "breaks": 0.04, "size": 0.95, "envEffort": 0.6, "flutter": 0.06, "flutterRate": 70, "room": 0.2, "roomSize": 0.35, "trim": -7}, "Chest growl": {"f0": 110, "effort": 0.85, "tense": 0.7, "jitter": 0.25, "shimmer": 0.25, "breath": 0.25, "creak": 0.08, "sub": 0.8, "drift": 0.1, "vibrato": 0, "wander": 0.1, "vowel": 1.6, "pharynx": 0.2, "size": 1.1, "flutter": 0.12, "flutterRate": 40, "room": 0.2, "roomSize": 0.4, "trim": 0}, "Kargyraa drone": {"f0": 110, "effort": 0.8, "tense": 0.72, "jitter": 0.1, "shimmer": 0.12, "breath": 0.15, "sub": 1, "drift": 0.02, "vibrato": 0, "wander": 0.05, "vowel": 0.8, "size": 1.25, "attack": 0.3, "release": 0.9, "room": 0.3, "roomSize": 0.55, "trim": 1}, "Chant voice": {"f0": 98, "effort": 0.75, "tense": 0.6, "jitter": 0.3, "shimmer": 0.3, "breath": 0.3, "creak": 0.1, "sub": 0.15, "drift": 0.15, "tremor": 0.1, "vibrato": 0, "wander": 0.15, "pharynx": 0.2, "size": 1.05, "flutter": 0.1, "flutterRate": 45, "room": 0.3, "roomSize": 0.5, "trim": 1}}}, {"group": "Breath", "items": {"Breath tone": {"f0": 147, "effort": 0.35, "tense": 0.08, "breath": 0.95, "jitter": 0.15, "shimmer": 0.2, "vibrato": 0.1, "wander": 0.2, "vowel": 1.2, "size": 1.05, "attack": 0.25, "release": 0.9, "room": 0.25, "roomSize": 0.4, "trim": 2.5}, "Whisper": {"source": 3, "f0": 130, "effort": 0.5, "tense": 0.4, "breath": 0.5, "jitter": 0.1, "shimmer": 0.1, "vibrato": 0, "vowel": 2, "attack": 0.1, "release": 0.5, "room": 0.2, "roomSize": 0.3, "trim": 3}, "Breath choir": {"f0": 147, "effort": 0.4, "tense": 0.2, "breath": 0.65, "jitter": 0.15, "shimmer": 0.2, "vibrato": 0.15, "wander": 0.2, "vowel": 1, "throats": 5, "looseness": 0.6, "sizeVar": 0.5, "attack": 0.6, "release": 1.5, "depth": 0.35, "room": 0.4, "roomSize": 0.6, "trim": 4}}}, {"group": "Rows", "items": {"Daha rows": {"f0": 98, "effort": 0.8, "tense": 0.56, "jitter": 0.35, "shimmer": 0.55, "breath": 0.35, "creak": 0.15, "sub": 0.5, "drift": 0.15, "tremor": 0.1, "vibrato": 0, "wander": 0.15, "breaks": 0.05, "vowel": 1.4, "pharynx": 0.3, "size": 1.1, "throats": 8, "looseness": 0.55, "sizeVar": 0.6, "lowRows": 1, "flutter": 0.15, "flutterRate": 45, "width": 0.7, "depth": 0.2, "room": 0.3, "roomSize": 0.5, "trim": 8.5, "lowEnd": -10, "bright": -9}, "Daha, war line": {"f0": 98, "effort": 0.95, "tense": 0.68, "jitter": 0.35, "shimmer": 0.55, "breath": 0.3, "creak": 0.2, "sub": 0.65, "drift": 0.12, "tremor": 0.08, "vibrato": 0, "wander": 0.1, "breaks": 0.05, "vowel": 1.6, "pharynx": 0.35, "size": 1.15, "throats": 8, "looseness": 0.3, "sizeVar": 0.55, "lowRows": 1, "flutter": 0.25, "flutterRate": 50, "drive": 0.12, "width": 0.65, "depth": 0.1, "room": 0.25, "roomSize": 0.45, "trim": 9.5, "lowEnd": -10, "bright": -9}, "Daha, far line": {"f0": 98, "effort": 0.7, "tense": 0.55, "jitter": 0.35, "shimmer": 0.5, "breath": 0.45, "creak": 0.12, "sub": 0.45, "drift": 0.18, "tremor": 0.12, "vibrato": 0, "wander": 0.2, "breaks": 0.04, "vowel": 1.3, "pharynx": 0.3, "size": 1.12, "throats": 8, "looseness": 0.75, "sizeVar": 0.65, "lowRows": 1, "flutter": 0.1, "flutterRate": 42, "width": 0.85, "depth": 0.7, "room": 0.55, "roomSize": 0.8, "trim": 8.5, "lowEnd": -10, "bright": -9}, "Daha, low murmur": {"f0": 87, "effort": 0.5, "tense": 0.45, "jitter": 0.3, "shimmer": 0.45, "breath": 0.4, "creak": 0.12, "sub": 0.35, "drift": 0.15, "tremor": 0.12, "vibrato": 0, "wander": 0.18, "vowel": 0.7, "pharynx": 0.25, "size": 1.15, "throats": 8, "looseness": 0.6, "sizeVar": 0.6, "lowRows": 1, "flutter": 0.06, "flutterRate": 40, "width": 0.75, "depth": 0.35, "room": 0.4, "roomSize": 0.6, "trim": 9.5, "lowEnd": -10, "bright": -9}}}, {"group": "Pads", "items": {"Hum choir": {"f0": 147, "effort": 0.45, "tense": 0.4, "breath": 0.3, "jitter": 0.12, "shimmer": 0.15, "vibrato": 0.25, "wander": 0.15, "vowel": 0.2, "size": 1.05, "throats": 6, "looseness": 0.5, "sizeVar": 0.5, "attack": 0.7, "release": 1.6, "width": 0.8, "depth": 0.3, "room": 0.5, "roomSize": 0.65, "trim": 3}, "Bowed pad": {"source": 2, "f0": 110, "effort": 0.5, "tense": 0.4, "jitter": 0.15, "shimmer": 0.15, "sub": 0.1, "drift": 0.2, "tremor": 0.15, "vibrato": 0.15, "vowel": 1, "size": 1.2, "throats": 5, "looseness": 0.6, "sizeVar": 0.5, "attack": 0.6, "release": 1.4, "width": 0.8, "depth": 0.3, "room": 0.45, "roomSize": 0.6, "trim": 0}}}, {"group": "Screams", "items": {"Void growl": {"source": 4, "f0": 65, "effort": 0.7, "tense": 0.6, "breath": 0.35, "jitter": 0.3, "shimmer": 0.3, "sub": 0.55, "drift": 0.1, "vowel": 1.5, "size": 1.15, "drive": 0.4, "flutter": 0.35, "flutterRate": 40, "throats": 3, "looseness": 0.25, "attack": 0.4, "decay": 0.3, "sustain": 0.85, "release": 1.2, "envEffort": 0.8, "vibrato": 0, "room": 0.25, "roomSize": 0.5, "trim": 6}, "Void gut": {"source": 4, "f0": 90, "effort": 0.75, "tense": 0.65, "breath": 0.4, "jitter": 0.35, "shimmer": 0.35, "sub": 0.4, "drift": 0.12, "vowel": 1.8, "size": 1.08, "drive": 0.5, "flutter": 0.4, "flutterRate": 55, "throats": 3, "looseness": 0.25, "attack": 0.35, "decay": 0.25, "sustain": 0.85, "release": 1, "envEffort": 0.8, "vibrato": 0, "room": 0.25, "roomSize": 0.5, "trim": 4}, "Void bark": {"source": 4, "f0": 120, "effort": 0.85, "tense": 0.7, "breath": 0.45, "jitter": 0.4, "shimmer": 0.4, "sub": 0.28, "drift": 0.15, "vowel": 2, "size": 1, "drive": 0.6, "flutter": 0.45, "flutterRate": 70, "throats": 3, "looseness": 0.2, "attack": 0.3, "decay": 0.2, "sustain": 0.85, "release": 0.8, "envEffort": 0.8, "vibrato": 0, "room": 0.25, "roomSize": 0.45, "trim": 3}, "Void scream": {"source": 4, "f0": 155, "effort": 0.95, "tense": 0.8, "breath": 0.5, "jitter": 0.4, "shimmer": 0.4, "sub": 0.18, "drift": 0.2, "vowel": 2.2, "size": 0.92, "drive": 0.7, "flutter": 0.45, "flutterRate": 90, "throats": 3, "looseness": 0.2, "attack": 0.25, "decay": 0.2, "sustain": 0.85, "release": 0.7, "envEffort": 0.8, "vibrato": 0.05, "breaks": 0.08, "room": 0.25, "roomSize": 0.45, "trim": 3}}}]};
+const VOICES = {};
+PRESETS.voices.forEach(g => Object.assign(VOICES, g.items));
+
+const CTL = {
+  effort: { label: 'Effort', desc: 'Breath pressure. Raises loudness and brightness together.', min: 0, max: 1, step: 0.01, fmt: pct },
+  link: { toggle: true, label: 'Effort drives grit', desc: 'Jitter, shimmer, growl, flutter and cracks rise with effort, as in a real voice.' },
+  f0: { label: 'Base pitch', desc: 'Used by the drone and the pad. Keys set their own.', min: 40, max: 600, log: true, fmt: hz },
+  tense: { label: 'Fold pressure', desc: 'Low: breathy and dark, the folds barely close. High: pressed and bright, a sharp closure.', min: 0, max: 1, step: 0.01, fmt: pct },
+  jitter: { label: 'Jitter', desc: 'Each cycle’s length varies. The core of rasp.', min: 0, max: 1, step: 0.01, fmt: pct },
+  shimmer: { label: 'Shimmer', desc: 'Each cycle’s strength varies. A crackly surface.', min: 0, max: 1, step: 0.01, fmt: pct },
+  breath: { label: 'Air leak', desc: 'Folds that never fully close let breath through; the noise pulses with each cycle.', min: 0, max: 1, step: 0.01, fmt: pct },
+  creak: { label: 'Creak', desc: 'Long, uneven gaps between closures, as at the end of a tired phrase.', min: 0, max: 1, step: 0.01, fmt: pct },
+  tremor: { label: 'Tremor', desc: 'Irregular shaking of pitch and strength, heard in older voices.', min: 0, max: 1, step: 0.01, fmt: pct },
+  vibrato: { label: 'Vibrato', desc: 'A singer’s wave that fades in after the note starts. Every singer has their own rate.', min: 0, max: 1, step: 0.01, fmt: pct },
+  wander: { label: 'Pitch wander', desc: 'Slow drift around the note, different for every singer.', min: 0, max: 1, step: 0.01, fmt: pct },
+  breaks: { label: 'Voice cracks', desc: 'Short, sudden jumps in pitch, as when a strained voice breaks.', min: 0, max: 1, step: 0.01, fmt: pct },
+  sub: { label: 'Growl', desc: 'How much every other cycle weakens. Creates a tone an octave down.', min: 0, max: 1, step: 0.01, fmt: pct },
+  drift: { label: 'Growl misalignment', desc: 'Lets the false folds slip out of step, so the growl wobbles and strains.', min: 0, max: 1, step: 0.01, fmt: pct },
+  flutter: { label: 'Flutter', desc: 'Fast, uneven pulsing of strength, like tissue rattling in the airflow.', min: 0, max: 1, step: 0.01, fmt: pct },
+  flutterRate: { label: 'Flutter rate', desc: 'Around 30 to 150 per second is the band screams use.', min: 20, max: 160, step: 1, fmt: v => Math.round(v) + ' per second' },
+  drive: { label: 'Scream drive', desc: 'Saturation inside each throat, after the envelope and scaled by effort: soft notes stay clean, strong ones tear.', min: 0, max: 1, step: 0.01, fmt: pct },
+  ab: { toggle: true, label: 'Distort afterwards instead', desc: 'Makes the folds perfectly regular and adds plain saturation to the output, the way most distortion works. Compare by ear.' },
+  abDrive: { label: 'Saturation amount', desc: 'Used only while “Distort afterwards instead” is on.', min: 1, max: 12, step: 0.1, fmt: v => v.toFixed(1) + '×' },
+  vowel: { label: 'Vowel', desc: 'Moves the throat through u, o, a, e and i.', min: 0, max: 4, step: 0.01, fmt: v => VOWEL_NAMES[Math.round(v)] },
+  pharynx: { label: 'Pharynx squeeze (ع)', desc: 'Narrows the throat low down, near the folds. An approximation.', min: 0, max: 1, step: 0.01, fmt: pct },
+  size: { label: 'Throat length', desc: 'Longer sounds bigger and lower; shorter sounds smaller and higher.', min: 0.65, max: 1.5, step: 0.01, fmt: v => v === 1 ? 'average' : (v > 1 ? Math.round((v - 1) * 100) + '% longer' : Math.round((1 - v) * 100) + '% shorter') },
+  attack: { label: 'Attack', desc: 'How long a note takes to swell in.', min: 0.002, max: 2, curve: 3, fmt: sec },
+  decay: { label: 'Decay', desc: 'How long it takes to settle after the peak.', min: 0.01, max: 2, curve: 2, fmt: sec },
+  sustain: { label: 'Sustain', desc: 'The level held while the key is down.', min: 0, max: 1, step: 0.01, fmt: pct },
+  release: { label: 'Release', desc: 'The fade after the key lifts.', min: 0.02, max: 3, curve: 2, fmt: sec },
+  envEffort: { label: 'Envelope drives effort', desc: 'The swell raises effort too, so grit builds with the note.', min: 0, max: 1, step: 0.01, fmt: pct },
+  glide: { label: 'Glide', desc: 'Pitch slide between notes when playing one note at a time.', min: 0.005, max: 0.6, curve: 2, fmt: sec },
+  looseness: { label: 'Looseness', desc: '0 is one drilled body. 1 is a loose crowd: late entries, scooped pitches, different vowels.', min: 0, max: 1, step: 0.01, fmt: pct },
+  width: { label: 'Width', desc: 'Stereo spread, with real left and right arrival times.', min: 0, max: 1, step: 0.01, fmt: pct },
+  depth: { label: 'Distance', desc: 'Further singers are quieter, darker and wetter.', min: 0, max: 1, step: 0.01, fmt: pct },
+  room: { label: 'Room', desc: 'How much of the space you hear.', min: 0, max: 1, step: 0.01, fmt: pct },
+  roomSize: { label: 'Room size', desc: 'Small room to stone hall.', min: 0, max: 1, step: 0.01, fmt: pct },
+  lowEnd: { label: 'Low end', desc: 'Body below 240 Hz.', min: -15, max: 6, step: 0.5, fmt: db },
+  bright: { label: 'Brightness', desc: 'Presence above 2.4 kHz.', min: -15, max: 6, step: 0.5, fmt: db },
+  throats: { label: 'Singers per note', desc: 'Each played note is sung by this many throats.', min: 1, max: 8, step: 1, fmt: v => v + (v == 1 ? ' singer' : ' singers') },
+  sizeVar: { label: 'Body variety', desc: 'Gives each singer a different throat length.', min: 0, max: 1, step: 0.01, fmt: pct },
+  lowRows: { toggle: true, label: 'Low row', desc: 'Every other singer drops an octave.' },
+  reseed: { action: true, label: 'Shuffle singers', desc: 'New people: new throats, timing and rates.' }
+};
+
+// ================= helpers =================
+const $ = id => document.getElementById(id);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+const LOG = { min: 40, max: 600 };
+function toSlider(c, v) {
+  if (c.log) return 1000 * Math.log(v / c.min) / Math.log(c.max / c.min);
+  if (c.curve) return 1000 * Math.pow((v - c.min) / (c.max - c.min), 1 / c.curve);
+  return v;
+}
+function fromSlider(c, x) {
+  if (c.log) return c.min * Math.pow(c.max / c.min, x / 1000);
+  if (c.curve) return c.min + (c.max - c.min) * Math.pow(x / 1000, c.curve);
+  return parseFloat(x);
+}
+function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// generic slider bound to getter/setter
+let uid = 0;
+function makeSlider(parent, c, get, set) {
+  const box = document.createElement('div'); box.className = 'ctl';
+  const id = 'c' + (uid++);
+  box.innerHTML = `<label for="${id}">${c.label}</label><output for="${id}"></output>${c.desc ? `<div class="desc">${c.desc}</div>` : ''}`;
+  const inp = document.createElement('input'); inp.type = 'range'; inp.id = id;
+  if (c.log || c.curve) { inp.min = 0; inp.max = 1000; inp.step = 1; } else { inp.min = c.min; inp.max = c.max; inp.step = c.step || 0.01; }
+  const out = box.querySelector('output');
+  inp.addEventListener('input', () => { const v = fromSlider(c, inp.value); set(v); out.textContent = c.fmt(v); });
+  box.appendChild(inp); parent.appendChild(box);
+  const refresh = () => { const v = get(); inp.value = toSlider(c, v); out.textContent = c.fmt(v); };
+  refresh();
+  return { box, refresh };
+}
+function makeToggle(parent, c, get, set) {
+  const box = document.createElement('div'); box.className = 'tg';
+  const b = document.createElement('button'); b.textContent = c.label;
+  const sp = document.createElement('span'); sp.textContent = c.desc;
+  b.addEventListener('click', () => { set(get() ? 0 : 1); refresh(); });
+  box.append(b, sp); parent.appendChild(box);
+  const refresh = () => b.setAttribute('aria-pressed', String(!!get()));
+  refresh();
+  return { box, refresh };
+}
+
+// ================= audio =================
+let ctx = null, node = null, analyser = null, starting = null;
+const visQueue = [];
+let vis = { env: 0, f0: 0, beat: 0, running: false, at: 0 };
+function post(m) { if (node) node.port.postMessage(m); }
+function sendParams() { post({ type: 'params', p: P }); }
+function handleVis(d) {
+  if (d.type !== 'vis') return;
+  vis = { env: d.env, f0: d.f0, beat: d.beat, running: d.running, at: performance.now() };
+  for (const c of d.cycles) visQueue.push(c);
+  while (visQueue.length > 48) visQueue.shift();
+}
+async function startWorklet() {
+  const src = $('worklet-src').textContent;
+  try { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'application/javascript' }))); }
+  catch (e) { await ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,' + encodeURIComponent(src)); }
+  const w = new AudioWorkletNode(ctx, 'throat-processor', { outputChannelCount: [2] });
+  w.port.onmessage = e => handleVis(e.data);
+  return w;
+}
+function startFallback() {
+  window.sampleRate = ctx.sampleRate;
+  const proc = new ThroatProcessorClass();
+  proc.port.postMessage = handleVis;
+  const sp = ctx.createScriptProcessor(1024, 1, 2);
+  sp.onaudioprocess = e => {
+    const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
+    for (let o = 0; o < L.length; o += 128) proc.process([], [[L.subarray(o, o + 128), R.subarray(o, o + 128)]]);
+  };
+  return { port: { postMessage: d => proc.msg(d) }, connect: x => sp.connect(x) };
+}
+function ensureAudio() {
+  if (node) { if (ctx.state === 'suspended') ctx.resume(); return Promise.resolve(true); }
+  if (starting) return starting;
+  starting = (async () => {
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const resumed = ctx.resume();
+      try { if (!ctx.audioWorklet) throw 0; node = await startWorklet(); } catch (e) { node = startFallback(); }
+      analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.75;
+      node.connect(analyser); analyser.connect(ctx.destination);
+      await resumed;
+      sendParams();
+      updateSoundBtn();
+      return true;
+    } catch (err) {
+      starting = null; toast('Sound could not start. Reload the page and try again.'); return false;
+    }
+  })();
+  return starting;
+}
+const soundBtn = $('soundBtn');
+function updateSoundBtn() {
+  if (!ctx) { soundBtn.textContent = 'Start sound'; soundBtn.setAttribute('aria-pressed', 'false'); return; }
+  const on = ctx.state === 'running';
+  soundBtn.textContent = on ? 'Sound on' : 'Sound paused';
+  soundBtn.setAttribute('aria-pressed', String(on));
+}
+soundBtn.addEventListener('click', async () => {
+  if (!ctx) { await ensureAudio(); return; }
+  if (ctx.state === 'running') await ctx.suspend(); else await ctx.resume();
+  updateSoundBtn();
+});
+
+// ================= notes =================
+const userNotes = new Map();
+const monoStack = [];
+const sustained = new Set();
+const pressed = new Set();
+let sustainOn = false, droneOn = false, padOn = false;
+async function playNote(id, f, vel = 1) {
+  if (!(await ensureAudio())) return;
+  userNotes.set(id, f);
+  post({ type: 'noteOn', id, f, vel, retrig: true });
+  if (!P.poly) { const i = monoStack.indexOf(id); if (i >= 0) monoStack.splice(i, 1); monoStack.push(id); }
+}
+function stopNote(id) {
+  if (!userNotes.has(id)) return;
+  if (sustainOn && id[0] === 'k') { sustained.add(id); return; }
+  userNotes.delete(id);
+  if (!P.poly) {
+    const i = monoStack.indexOf(id); if (i >= 0) monoStack.splice(i, 1);
+    const top = monoStack[monoStack.length - 1];
+    if (top && userNotes.has(top)) { post({ type: 'noteOn', id: top, f: userNotes.get(top), vel: 1 }); return; }
+  }
+  post({ type: 'noteOff', id });
+}
+function baseNoteChanged() {
+  if (droneOn) { userNotes.set('drone', P.f0); post({ type: 'noteOn', id: 'drone', f: P.f0, vel: 1 }); }
+  if (padOn) { userNotes.set('pad', P.f0); post({ type: 'noteOn', id: 'pad', f: P.f0, vel: 1 }); }
+}
+const droneBtn = $('droneBtn');
+droneBtn.addEventListener('click', async () => {
+  droneOn = !droneOn; droneBtn.setAttribute('aria-pressed', String(droneOn));
+  if (droneOn) await playNote('drone', P.f0); else stopNote('drone');
+});
+function silenceAll() {
+  post({ type: 'allOff' });
+  userNotes.clear(); monoStack.length = 0; sustained.clear(); pressed.clear();
+  droneOn = false; droneBtn.setAttribute('aria-pressed', 'false');
+  padOn = false; padLatch = false; $('latchBtn').setAttribute('aria-pressed', 'false'); $('dot').classList.remove('live');
+  pianoKeys.forEach(k => k.el.classList.remove('on'));
+}
+$('silenceBtn').addEventListener('click', silenceAll);
+
+// ================= control panels =================
+const refreshers = {};
+let presetName = 'Starting voice';
+function markEdited() { if (!presetName.endsWith('(edited)')) { presetName = presetName.replace(/ \(edited\)$/, '') + ' (edited)'; } updateVoiceState(); }
+function updateVoiceState() {
+  $('voiceState').textContent = presetName;
+  document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.name === presetName)));
+}
+function bindP(parent, k) {
+  const c = CTL[k];
+  if (c.action) {
+    const box = document.createElement('div'); box.className = 'tg';
+    const b = document.createElement('button'); b.className = 'quiet'; b.textContent = c.label;
+    b.addEventListener('click', () => { post({ type: 'reseed' }); toast('Singers shuffled'); });
+    const sp = document.createElement('span'); sp.textContent = c.desc; box.append(b, sp); parent.appendChild(box);
+    return;
+  }
+  const set = v => { P[k] = v; sendParams(); markEdited(); onParam(k); };
+  const r = c.toggle ? makeToggle(parent, c, () => P[k], set) : makeSlider(parent, c, () => P[k], set);
+  (refreshers[k] = refreshers[k] || []).push(r.refresh);
+}
+function onParam(k) {
+  if (k === 'f0') baseNoteChanged();
+  if (k === padX || k === padY) syncDot();
+  if (k === 'source') refreshSources();
+  if (k === 'volume') $('vol').value = P.volume;
+  dirtyFigs();
+}
+function group(parent, title, text, keys, extra) {
+  const g = document.createElement('div'); g.className = 'ctl-group';
+  g.innerHTML = `<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}`;
+  if (extra) extra(g);
+  keys.forEach(k => bindP(g, k));
+  parent.appendChild(g);
+  return g;
+}
+let sourceBtns = [];
+function refreshSources() { sourceBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(P.source === i))); }
+function refreshAllP() {
+  for (const k in refreshers) refreshers[k].forEach(f => f());
+  refreshSources(); syncDot(); $('vol').value = P.volume;
+  $('polyBtn').setAttribute('aria-pressed', String(!!P.poly));
+  dirtyFigs();
+}
+
+group($('ctlFolds'), 'Breath', 'How hard the lungs push.', ['effort', 'link']);
+group($('ctlFolds'), 'Source', 'What vibrates. The vocal folds are the most voice-like; the raw saw is the void-machine source.', [], g => {
+  const wrap = document.createElement('div'); wrap.className = 'sources';
+  SOURCES.forEach((s, i) => {
+    const b = document.createElement('button'); b.innerHTML = `${s.name}<small>${s.desc}</small>`;
+    b.addEventListener('click', () => { P.source = i; refreshSources(); sendParams(); markEdited(); dirtyFigs(); });
+    wrap.appendChild(b); sourceBtns.push(b);
+  });
+  g.appendChild(wrap);
+});
+group($('ctlFolds'), 'The folds', null, ['f0', 'tense', 'jitter', 'shimmer', 'breath', 'creak']);
+group($('ctlFolds'), 'Over time', 'Slow changes that keep a held note alive.', ['tremor', 'vibrato', 'wander', 'breaks']);
+group($('ctlGrowl'), 'False folds', 'The second pair of folds, just above the first.', ['sub', 'drift']);
+group($('ctlGrowl'), 'Flutter', 'The roughness band that makes screams alarming.', ['flutter', 'flutterRate']);
+group($('ctlGrowl'), 'Scream', 'Saturation, placed where a voice would put it.', ['drive', 'ab', 'abDrive']);
+group($('ctlShape'), 'Vowel and size', null, ['vowel', 'pharynx', 'size'], g => {
+  const row = document.createElement('div'); row.className = 'chips'; row.style.margin = '4px 0 10px';
+  [['u', 0, 0], ['o', 1, 0], ['a', 2, 0], ['e', 3, 0], ['i', 4, 0], ['ع', 2, 1]].forEach(([n, v, ph]) => {
+    const b = document.createElement('button'); b.textContent = n; b.style.minWidth = '42px'; b.style.fontSize = '1.05rem';
+    b.title = n === 'ع' ? 'Open vowel with the pharynx squeezed' : 'Vowel ' + n;
+    b.addEventListener('click', () => { P.vowel = v; P.pharynx = ph; sendParams(); markEdited(); refreshAllP(); });
+    row.appendChild(b);
+  });
+  g.appendChild(row);
+});
+group($('ctlKeys'), 'Envelope', null, ['attack', 'decay', 'sustain', 'release', 'envEffort', 'glide']);
+group($('ctlKeys'), 'Singers per note', 'Played notes, the drone and the pad can be sung by a small group. One looseness setting decides how together they are.', ['throats', 'looseness', 'sizeVar', 'lowRows', 'reseed']);
+group($('ctlPlace'), 'Where they stand', 'Each singer has a place: left or right, near or far.', ['width', 'depth']);
+group($('ctlRoom'), 'Room', 'Early reflections and an eight-line reverb around everyone.', ['room', 'roomSize']);
+group($('ctlRoom'), 'Tone', 'Shelves on the whole sound.', ['lowEnd', 'bright']);
+group($('ctlKeys'), 'Playing', null, [], g => {
+  const row = document.createElement('div'); row.className = 'chips';
+  const open = document.createElement('button'); open.textContent = 'Open the keyboard'; open.addEventListener('click', () => setDock(true));
+  row.appendChild(open); g.appendChild(row);
+  const p = document.createElement('p'); p.className = 'note';
+  p.textContent = 'Chords plays several notes at once; with it off, notes glide into each other. Sustain holds notes after you let go. Both are on the keyboard bar.';
+  g.appendChild(p);
+});
+
+$('vol').value = P.volume;
+$('vol').addEventListener('input', e => { P.volume = parseFloat(e.target.value); sendParams(); });
+
+function applyVoice(name, preset) {
+  const keep = { volume: P.volume, poly: P.poly };
+  Object.assign(P, DEFAULTS, preset, keep);
+  presetName = name; updateVoiceState(); refreshAllP(); sendParams();
+}
+(() => {
+  const host = $('voiceGroups');
+  PRESETS.voices.forEach(g => {
+    const row = document.createElement('div'); row.className = 'vgroup';
+    const b0 = document.createElement('b'); b0.textContent = g.group; row.appendChild(b0);
+    const chips = document.createElement('div'); chips.className = 'chips';
+    for (const name in g.items) {
+      const b = document.createElement('button'); b.textContent = name; b.dataset.name = name;
+      b.addEventListener('click', async () => { applyVoice(name, g.items[name]); await ensureAudio(); });
+      chips.appendChild(b);
+    }
+    row.appendChild(chips); host.appendChild(row);
+  });
+})();
+
+// ================= keyboard dock =================
+const dock = $('dock'), keysBtn = $('keysBtn');
+function setDock(open) {
+  dock.classList.toggle('open', open); dock.setAttribute('aria-hidden', String(!open));
+  keysBtn.setAttribute('aria-pressed', String(open)); document.body.classList.toggle('dock-open', open);
+}
+keysBtn.addEventListener('click', () => setDock(!dock.classList.contains('open')));
+$('dockClose').addEventListener('click', () => setDock(false));
+const pianoEl = $('piano');
+let octave = 3;
+const pianoKeys = [];
+const KEYS_LOW = ['z', 's', 'x', 'd', 'c', 'v', 'g', 'b', 'h', 'n', 'j', 'm', ','];
+const KEYS_HIGH = ['q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i'];
+const BLACK = [1, 3, 6, 8, 10];
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function buildPiano() {
+  pianoEl.innerHTML = ''; pianoKeys.length = 0;
+  const whites = []; for (let i = 0; i <= 24; i++) if (!BLACK.includes(i % 12)) whites.push(i);
+  const ww = 100 / whites.length;
+  for (let i = 0; i <= 24; i++) {
+    const black = BLACK.includes(i % 12);
+    const el = document.createElement('div'); el.className = 'k ' + (black ? 'b' : 'w');
+    const midi = 12 * (octave + 1) + i;
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', noteName(mtof(midi)));
+    if (!black) { const wi = whites.indexOf(i); el.style.left = (wi * ww) + '%'; el.style.width = ww + '%'; if (i % 12 === 0) el.textContent = 'C' + (octave + i / 12); }
+    else { const wi = whites.indexOf(i - 1); el.style.left = ((wi + 1) * ww - ww * 0.32) + '%'; el.style.width = (ww * 0.64) + '%'; }
+    const key = { el, midi, id: 'k' + midi };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const r = el.getBoundingClientRect(); keyDown(key, 0.35 + 0.65 * (e.clientY - r.top) / r.height); });
+    el.addEventListener('pointerup', () => keyUp(key));
+    el.addEventListener('pointercancel', () => keyUp(key));
+    pianoEl.appendChild(el); pianoKeys.push(key);
+  }
+  $('octLabel').textContent = 'C' + octave + ' to C' + (octave + 2);
+}
+function keyDown(key, vel = 0.8) {
+  if (pressed.has(key.id)) return;
+  pressed.add(key.id); key.el.classList.add('on'); sustained.delete(key.id);
+  const f = mtof(key.midi);
+  playNote(key.id, f, vel);
+}
+function keyUp(key) {
+  if (!pressed.has(key.id)) return;
+  pressed.delete(key.id); key.el.classList.remove('on'); stopNote(key.id);
+}
+buildPiano();
+$('octDown').addEventListener('click', () => { if (octave > 1) { octave--; buildPiano(); } });
+$('octUp').addEventListener('click', () => { if (octave < 5) { octave++; buildPiano(); } });
+$('sustainBtn').addEventListener('click', e => {
+  sustainOn = !sustainOn; e.currentTarget.setAttribute('aria-pressed', String(sustainOn));
+  if (!sustainOn) { const ids = [...sustained]; sustained.clear(); ids.forEach(id => { if (!pressed.has(id)) stopNote(id); }); }
+});
+$('polyBtn').addEventListener('click', e => {
+  P.poly = P.poly ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', String(!!P.poly));
+  post({ type: 'allOff' }); userNotes.clear(); monoStack.length = 0; sustained.clear();
+  pressed.clear(); pianoKeys.forEach(k => k.el.classList.remove('on'));
+  droneOn = false; droneBtn.setAttribute('aria-pressed', 'false');
+  sendParams();
+});
+function keyFor(e) {
+  const k = e.key.toLowerCase();
+  let i = KEYS_LOW.indexOf(k), off = 0;
+  if (i < 0) { i = KEYS_HIGH.indexOf(k); off = 12; }
+  return i >= 0 ? pianoKeys[i + off] : null;
+}
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  const key = keyFor(e); if (key) { e.preventDefault(); keyDown(key); }
+});
+window.addEventListener('keyup', e => { const key = keyFor(e); if (key) keyUp(key); });
+window.addEventListener('blur', () => { [...pressed].forEach(id => { const k = pianoKeys.find(x => x.id === id); if (k) keyUp(k); }); });
+
+// ================= mouth pad =================
+const AXES = {
+  effort: { label: 'Effort', lo: 'soft', hi: 'strong', min: 0, max: 1 },
+  vowel: { label: 'Vowel', lo: 'u', hi: 'i', min: 0, max: 4 },
+  pharynx: { label: 'Pharynx squeeze (ع)', lo: 'open', hi: 'squeezed', min: 0, max: 1 },
+  sub: { label: 'Growl', lo: 'none', hi: 'full', min: 0, max: 1 },
+  jitter: { label: 'Jitter', lo: 'steady', hi: 'rough', min: 0, max: 1 },
+  breath: { label: 'Air leak', lo: 'closed', hi: 'breathy', min: 0, max: 1 },
+  drive: { label: 'Scream drive', lo: 'clean', hi: 'torn', min: 0, max: 1 },
+  flutter: { label: 'Flutter', lo: 'still', hi: 'rattling', min: 0, max: 1 },
+  size: { label: 'Throat length', lo: 'short', hi: 'long', min: 0.65, max: 1.5 },
+  looseness: { label: 'Looseness', lo: 'drilled', hi: 'loose', min: 0, max: 1 },
+  room: { label: 'Room', lo: 'dry', hi: 'hall', min: 0, max: 1 },
+  f0: { label: 'Pitch', lo: '40 Hz', hi: '600 Hz', min: 40, max: 600, log: true }
+};
+let padX = 'vowel', padY = 'effort', padLatch = false, padDown = false;
+const xSel = $('xSel'), ySel = $('ySel'), pad = $('pad'), dot = $('dot');
+for (const k in AXES) { xSel.add(new Option(AXES[k].label, k)); ySel.add(new Option(AXES[k].label, k)); }
+const axVal = (a, f) => a.log ? a.min * Math.pow(a.max / a.min, f) : a.min + (a.max - a.min) * f;
+const axFrac = (a, v) => a.log ? Math.log(v / a.min) / Math.log(a.max / a.min) : (v - a.min) / (a.max - a.min);
+function padLabels() {
+  xSel.value = padX; ySel.value = padY;
+  const X = AXES[padX], Y = AXES[padY];
+  $('axXl').textContent = X.lo; $('axXr').textContent = X.hi; $('axX').textContent = X.label.toLowerCase();
+  $('axY').textContent = Y.label.toLowerCase() + ', up is ' + Y.hi;
+  syncDot();
+}
+function syncDot() {
+  dot.style.left = clampN(axFrac(AXES[padX], P[padX]), 0, 1) * 100 + '%';
+  dot.style.top = (1 - clampN(axFrac(AXES[padY], P[padY]), 0, 1)) * 100 + '%';
+}
+xSel.addEventListener('change', () => { padX = xSel.value; padLabels(); });
+ySel.addEventListener('change', () => { padY = ySel.value; padLabels(); });
+function padMove(e) {
+  const r = pad.getBoundingClientRect();
+  P[padX] = axVal(AXES[padX], clampN((e.clientX - r.left) / r.width, 0, 1));
+  P[padY] = axVal(AXES[padY], clampN(1 - (e.clientY - r.top) / r.height, 0, 1));
+  (refreshers[padX] || []).forEach(f => f()); (refreshers[padY] || []).forEach(f => f());
+  syncDot(); sendParams(); markEdited(); dirtyFigs();
+  if (padX === 'f0' || padY === 'f0') baseNoteChanged();
+}
+pad.addEventListener('pointerdown', async e => {
+  e.preventDefault(); pad.setPointerCapture(e.pointerId); padDown = true;
+  $('padHint').style.display = 'none';
+  padMove(e);
+  if (!padOn) { padOn = true; dot.classList.add('live'); await playNote('pad', P.f0); }
+});
+pad.addEventListener('pointermove', e => { if (padDown) padMove(e); });
+const padUp = () => { padDown = false; if (padOn && !padLatch) { padOn = false; dot.classList.remove('live'); stopNote('pad'); } };
+pad.addEventListener('pointerup', padUp); pad.addEventListener('pointercancel', padUp);
+$('latchBtn').addEventListener('click', e => {
+  padLatch = !padLatch; e.currentTarget.setAttribute('aria-pressed', String(padLatch));
+  if (!padLatch && padOn && !padDown) { padOn = false; dot.classList.remove('live'); stopNote('pad'); }
+});
+padLabels();
+
+// ================= drawing helpers =================
+const INK = '#23211E', GRAPH = '#57524B', FAINT = '#8C857A', RULE = '#B5AD9F', OX = '#7C2B22';
+const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Atkinson Hyperlegible", Verdana, sans-serif';
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+function fit(cv, aspect) {
+  const w = cv.clientWidth || cv.parentElement.clientWidth; if (!w) return null;
+  const h = aspect ? w * aspect : cv.clientHeight; const d = DPR();
+  if (aspect) cv.style.height = h + 'px';
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w, h };
+}
+function dots(g, n, fn) { for (let i = 0; i < n; i++) { const p = fn(i); if (p) g.fillRect(p[0], p[1], p[2], p[2]); } }
+function label(g, text, x, y, opt = {}) {
+  g.font = (opt.italic ? 'italic ' : '') + (opt.size || 15) + 'px ' + (opt.sans ? SANS : SERIF);
+  g.fillStyle = opt.color || GRAPH; g.textAlign = opt.align || 'left'; g.textBaseline = opt.base || 'alphabetic';
+  g.fillText(text, x, y);
+}
+// a faithful, small model of the engine's per-cycle behaviour, for figures
+function characterFor(eff) {
+  const link = P.link ? 0.15 + eff * 1.15 : 1;
+  const c = { jit: P.jitter * link, shim: P.shimmer * link, sub: clampN(P.sub * (P.link ? 0.3 + eff : 1), 0, 1), creak: P.creak, breath: P.breath, flut: P.flutter * (P.link ? 0.3 + eff : 1) };
+  if (P.ab) { c.jit = 0; c.shim = 0; c.sub = 0; c.creak = 0; c.breath = 0.05; c.flut = 0; }
+  const tense = clampN(P.tense + (P.link ? (eff - 0.5) * 0.4 : 0), 0, 1);
+  c.oq = 0.85 - 0.42 * tense; c.skew = 0.55 + 0.3 * tense;
+  return c;
+}
+function simCycles(n, seed) {
+  const r = mulberry(seed), gs = () => (r() + r() + r() - 1.5) * 1.41;
+  const c = characterFor(P.effort);
+  let driftPh = 0, flPh = 0; const out = [];
+  for (let i = 0; i < n; i++) {
+    let pf = 1 + c.jit * 0.07 * gs();
+    const alt = Math.cos(Math.PI * i + driftPh); driftPh += P.drift * 0.35;
+    let af = (1 + c.shim * 0.4 * gs()) * (1 - c.sub * 0.7 * (0.5 - 0.5 * alt));
+    pf *= 1 + c.sub * 0.03 * alt;
+    if (r() < c.creak * 0.35) { pf *= 1 + c.creak * (0.4 + r() * 1.6); af *= 0.45 + r() * 0.5; }
+    flPh += P.flutterRate / 130 * (1 + 0.3 * gs() * 0.3);
+    const fl = 1 - c.flut * 0.75 * (0.5 + 0.5 * Math.cos(2 * Math.PI * flPh));
+    out.push({ pf: clampN(pf, 0.6, 3.5), af: clampN(af, 0.05, 1.8), fl, alt });
+  }
+  return { cycles: out, c };
+}
+function flowShape(t, src, c) {
+  if (src === 0 || src === 3) { const te = c.oq, tp = te * c.skew; return t < tp ? 0.5 * (1 - Math.cos(Math.PI * t / tp)) : t < te ? Math.cos(0.5 * Math.PI * (t - tp) / (te - tp)) : 0; }
+  if (src === 1) { const k = 1.2 + 3 * (1 - c.oq); return 0.5 + 0.5 * Math.tanh(k * Math.sin(2 * Math.PI * t)) / Math.tanh(k); }
+  if (src === 2) { const rr = 0.7 + 0.2 * c.oq; return t < rr ? t / rr : (1 - t) / (1 - rr); }
+  return t;
+}
+let figSeed = 1;
+const FIGS = ['pulseFig', 'barsFig', 'vowelFig', 'adsrFig'];
+const figDirty = new Set(FIGS);
+function dirtyFigs() { FIGS.forEach(f => figDirty.add(f)); }
+setInterval(() => { if (!P.ab && P.jitter + P.shimmer + P.creak + P.flutter + P.drift > 0.02) { figSeed++; figDirty.add('pulseFig'); figDirty.add('barsFig'); } }, 1400);
+
+// ---------- Fig 2: air through the folds ----------
+function drawPulse() {
+  const F = fit($('pulseFig'), 0.55); if (!F) return; const { g, w, h } = F;
+  g.clearRect(0, 0, w, h);
+  const L = 34, R = w - 10, T = 26, B = h - 34;
+  const { cycles, c } = simCycles(8, figSeed);
+  const totalW = cycles.reduce((s, x) => s + x.pf, 0);
+  const avail = R - L;
+  const unit = avail / Math.max(6.3, Math.min(totalW, 8));
+  const floor = c.breath * 0.22;
+  const nz = mulberry(figSeed * 7 + 3);
+  const pts = []; let x = L;
+  const marks = [];
+  for (let i = 0; i < cycles.length && x < R; i++) {
+    const cy = cycles[i], cw = unit * cy.pf;
+    marks.push({ x0: x, x1: x + cw, i, cy });
+    for (let k = 0; k <= 60; k++) {
+      const t = k / 60; const xx = x + cw * t; if (xx > R) break;
+      let v = flowShape(t * cy.pf > 1 ? 1 : t * cy.pf, P.source, c);
+      if (t * cy.pf >= 1) v = P.source === 4 ? flowShape(0, P.source, c) : 0;
+      v = v * cy.af * cy.fl * 0.82;
+      const air = floor * (0.6 + 0.4 * nz()) + c.breath * 0.05 * (nz() - 0.5);
+      pts.push([xx, B - (B - T) * Math.max(0, v + air)]);
+    }
+    x += cw;
+  }
+  // stipple under the curve
+  g.fillStyle = 'rgba(35,33,30,0.55)';
+  const sr = mulberry(figSeed * 13 + 1);
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1] = pts[i];
+    const hgt = B - y0; const n = Math.round(hgt * (x1 - x0) * 0.09);
+    for (let k = 0; k < n; k++) { const yy = y0 + Math.pow(sr(), 0.7) * hgt; g.fillRect(x0 + sr() * (x1 - x0), yy, 1.1, 1.1); }
+  }
+  g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(L, B + 0.5); g.lineTo(R, B + 0.5); g.stroke();
+  // annotations
+  if (marks.length > 2) {
+    const m = marks[1];
+    g.strokeStyle = GRAPH; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(m.x0, T - 6); g.lineTo(m.x0, T - 12); g.lineTo(m.x1, T - 12); g.lineTo(m.x1, T - 6); g.stroke();
+    label(g, 'one cycle', (m.x0 + m.x1) / 2, T - 16, { align: 'center', italic: true, size: 14 });
+    if ((P.source === 0 || P.source === 3) && m.x1 - m.x0 > 70) {
+      const xo = m.x0 + (m.x1 - m.x0) * Math.min(1, c.oq / m.cy.pf);
+      label(g, 'open', (m.x0 + xo) / 2, B + 18, { align: 'center', italic: true, size: 14 });
+      label(g, 'closed', (xo + m.x1) / 2, B + 18, { align: 'center', italic: true, size: 14 });
+      g.beginPath(); g.moveTo(xo, B + 2); g.lineTo(xo, B + 7); g.stroke();
+    }
+  }
+  if (P.ab) label(g, 'folds made perfectly regular', R, T + 4, { align: 'right', italic: true, size: 14, color: OX });
+  g.save(); g.translate(14, (T + B) / 2); g.rotate(-Math.PI / 2); label(g, 'air through the folds', 0, 0, { align: 'center', italic: true, size: 14 }); g.restore();
+  label(g, 'time', R, B + 18, { align: 'right', italic: true, size: 14 });
+}
+
+// ---------- Fig 3: cycle strengths ----------
+function drawBars() {
+  const F = fit($('barsFig'), 0.55); if (!F) return; const { g, w, h } = F;
+  g.clearRect(0, 0, w, h);
+  const L = 14, R = w - 14, T = 30, B = h - 30;
+  const N = 40; const { cycles, c } = simCycles(N, figSeed + 99);
+  const bw = (R - L) / N;
+  const eff = P.effort;
+  const drv = 1 + P.drive * 18 * (0.25 + eff);
+  const clip = P.drive > 0.02 && !P.ab ? 1 / Math.pow(drv, 0.35) : null;
+  const H = B - T;
+  for (let i = 0; i < N; i++) {
+    const cy = cycles[i];
+    const v = Math.min(1.25, cy.af * cy.fl) / 1.25;
+    const x = L + i * bw + bw * 0.18, bwid = bw * 0.64;
+    const top = B - H * v;
+    const cTop = clip !== null ? Math.max(top, B - H * clip) : top;
+    g.fillStyle = INK; g.fillRect(x, cTop, bwid, B - cTop);
+    if (clip !== null && top < cTop) {
+      g.strokeStyle = 'rgba(35,33,30,0.5)'; g.lineWidth = 1; g.strokeRect(x + 0.5, top + 0.5, bwid - 1, cTop - top);
+      g.beginPath(); for (let yy = top + 3; yy < cTop; yy += 4) { g.moveTo(x + 1, yy); g.lineTo(x + bwid - 1, yy - 2); } g.stroke();
+    }
+  }
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(L, B + 0.5); g.lineTo(R, B + 0.5); g.stroke();
+  if (clip !== null) {
+    const yc = B - H * clip; g.strokeStyle = OX; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, yc); g.lineTo(R, yc); g.stroke(); g.setLineDash([]);
+    label(g, 'drive flattens what rises above this line', R, yc - 6, { align: 'right', italic: true, size: 14, color: OX });
+  }
+  if (c.flut > 0.02) {
+    g.strokeStyle = GRAPH; g.setLineDash([2, 3]); g.beginPath();
+    cycles.forEach((cy, i) => { const x = L + (i + 0.5) * bw, y = B - H * cy.fl / 1.25 - 6; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke(); g.setLineDash([]);
+  }
+  let note = 'every cycle about the same strength';
+  if (P.ab) note = 'folds made perfectly regular';
+  else if (c.sub > 0.12) note = P.drift > 0.15 ? 'strong, weak, strong: the pattern slips' : 'strong, weak, strong, weak: a growl';
+  else if (c.flut > 0.1) note = 'flutter rolls across the cycles in waves';
+  else if (c.shim > 0.2) note = 'shimmer: strengths scatter';
+  label(g, note, L, T - 12, { italic: true, size: 15, color: INK });
+  label(g, 'forty cycles, one after another', R, B + 20, { align: 'right', italic: true, size: 14 });
+}
+
+// ---------- Fig 4: vowel chart ----------
+const VOWEL_PTS = [[300, 870], [500, 840], [730, 1090], [530, 1840], [270, 2290]]; // F1, F2
+const AYN_PT = [800, 1200];
+const VC = { f2a: 2600, f2b: 650, f1a: 220, f1b: 950 };
+function vcGeom(w, h) { return { L: 54, R: w - 18, T: 46, B: h - 22 }; }
+function vcXY(G, f1, f2) { return [G.L + (VC.f2a - f2) / (VC.f2a - VC.f2b) * (G.R - G.L), G.T + (f1 - VC.f1a) / (VC.f1b - VC.f1a) * (G.B - G.T)]; }
+function currentFormants() {
+  const v = clampN(P.vowel, 0, 4), i0 = Math.min(3, Math.floor(v)), fr = v - i0, ph = P.pharynx;
+  const f1 = (VOWEL_PTS[i0][0] * (1 - fr) + VOWEL_PTS[i0 + 1][0] * fr) * (1 - ph) + AYN_PT[0] * ph;
+  const f2 = (VOWEL_PTS[i0][1] * (1 - fr) + VOWEL_PTS[i0 + 1][1] * fr) * (1 - ph) + AYN_PT[1] * ph;
+  return [f1 / P.size, f2 / P.size];
+}
+function drawVowel() {
+  const cv = $('vowelFig'); const F = fit(cv, 0.72); if (!F) return; const { g, w, h } = F;
+  g.clearRect(0, 0, w, h);
+  const G = vcGeom(w, h);
+  g.strokeStyle = RULE; g.lineWidth = 1;
+  [2500, 2000, 1500, 1000].forEach(f => { const [x] = vcXY(G, 500, f); g.beginPath(); g.moveTo(x, G.T); g.lineTo(x, G.B); g.stroke(); label(g, f + '', x, G.T - 8, { align: 'center', size: 12, sans: true }); });
+  [300, 500, 700, 900].forEach(f => { const [, y] = vcXY(G, f, 1000); g.beginPath(); g.moveTo(G.L, y); g.lineTo(G.R, y); g.stroke(); label(g, f + '', G.L - 8, y + 4, { align: 'right', size: 12, sans: true }); });
+  label(g, 'second formant, Hz', G.R, G.T - 26, { align: 'right', italic: true, size: 14 });
+  g.save(); g.translate(14, (G.T + G.B) / 2); g.rotate(-Math.PI / 2); label(g, 'first formant, Hz', 0, 0, { align: 'center', italic: true, size: 14 }); g.restore();
+  // stipple clouds
+  const r = mulberry(7);
+  g.fillStyle = 'rgba(35,33,30,0.45)';
+  [...VOWEL_PTS, AYN_PT].forEach(([f1, f2]) => { const [x, y] = vcXY(G, f1, f2); dots(g, 260, () => { const a = r() * 6.283, d = Math.pow(r(), 1.8) * 28; return [x + Math.cos(a) * d * 1.3, y + Math.sin(a) * d, 1.1]; }); });
+  // path
+  g.strokeStyle = INK; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath();
+  VOWEL_PTS.forEach(([f1, f2], i) => { const [x, y] = vcXY(G, f1, f2); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+  VOWEL_PTS.forEach(([f1, f2], i) => { const [x, y] = vcXY(G, f1, f2); label(g, VOWEL_NAMES[i], x + 14, y - 10, { size: 26, color: INK }); });
+  const [ax, ay] = vcXY(G, AYN_PT[0], AYN_PT[1]); label(g, 'ع', ax - 34, ay + 10, { size: 28, color: INK });
+  label(g, 'pharynx squeezed', ax - 14, ay + 30, { italic: true, size: 13, align: 'right' });
+  // current
+  const [f1, f2] = currentFormants(); const [cx, cy] = vcXY(G, clampN(f1, VC.f1a, VC.f1b), clampN(f2, VC.f2b, VC.f2a));
+  g.strokeStyle = OX; g.lineWidth = 1; g.setLineDash([2, 3]);
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, G.T); g.moveTo(cx, cy); g.lineTo(G.L, cy); g.stroke(); g.setLineDash([]);
+  g.fillStyle = OX; g.beginPath(); g.arc(cx, cy, 7, 0, 6.283); g.fill();
+  g.strokeStyle = '#E5E1D8'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 3, 0, 6.283); g.stroke();
+  label(g, `F1 ${Math.round(f1)} Hz, F2 ${Math.round(f2)} Hz`, G.R, G.B - 8, { align: 'right', size: 13, sans: true, color: OX });
+}
+(() => {
+  const cv = $('vowelFig'); let drag = false;
+  const pick = e => {
+    const r = cv.getBoundingClientRect(), G = vcGeom(r.width, r.height);
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    let best = null;
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0] = vcXY(G, ...VOWEL_PTS[i]), [x1, y1] = vcXY(G, ...VOWEL_PTS[i + 1]);
+      const dx = x1 - x0, dy = y1 - y0; const t = clampN(((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy), 0, 1);
+      const d = Math.hypot(px - (x0 + t * dx), py - (y0 + t * dy));
+      if (!best || d < best.d) best = { d, v: i + t };
+    }
+    P.vowel = best.v; (refreshers.vowel || []).forEach(f => f()); sendParams(); markEdited(); dirtyFigs(); syncDot();
+  };
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); pick(e); });
+  cv.addEventListener('pointermove', e => { if (drag) pick(e); });
+  cv.addEventListener('pointerup', () => { drag = false; });
+})();
+
+// ---------- Fig 6: envelope ----------
+function drawADSR() {
+  const F = fit($('adsrFig'), 0.5); if (!F) return; const { g, w, h } = F;
+  g.clearRect(0, 0, w, h);
+  const L = 20, R = w - 16, T = 30, B = h - 40;
+  const A = P.attack, D = P.decay, S = P.sustain, hold = Math.max(0.6, (A + D) * 0.7), Rl = P.release;
+  const tot = A + D + hold + Rl, X = t => L + (R - L) * t / tot, Y = v => B - (B - T) * v;
+  const env = t => t < A ? t / A : t < A + D ? 1 - (1 - S) * (t - A) / D : t < A + D + hold ? S : S * Math.exp(-(t - A - D - hold) / (Rl * 0.4));
+  const pts = []; for (let i = 0; i <= 300; i++) { const t = tot * i / 300; pts.push([X(t), Y(env(t))]); }
+  const r = mulberry(11); g.fillStyle = 'rgba(35,33,30,0.45)';
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1] = pts[i]; const n = Math.round((B - y0) * (x1 - x0) * 0.08); for (let k = 0; k < n; k++) g.fillRect(x0 + r() * (x1 - x0), y0 + Math.pow(r(), 0.7) * (B - y0), 1.1, 1.1); }
+  g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke();
+  g.strokeStyle = OX; g.lineWidth = 1.3; g.setLineDash([5, 4]); g.beginPath();
+  pts.forEach(([x], i) => { const t = tot * i / 300; const e = P.effort * (1 - P.envEffort + P.envEffort * env(t)); const y = Y(e); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke(); g.setLineDash([]);
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(L, B + 0.5); g.lineTo(R, B + 0.5); g.stroke();
+  const seg = [['attack', 0, A], ['decay', A, A + D], ['sustain', A + D, A + D + hold], ['release', A + D + hold, tot]];
+  seg.forEach(([n, a, b]) => { g.strokeStyle = GRAPH; g.beginPath(); g.moveTo(X(a), B + 2); g.lineTo(X(a), B + 8); g.stroke(); label(g, n, (X(a) + X(b)) / 2, B + 22, { align: 'center', italic: true, size: 14 }); });
+  label(g, 'key down', X(0), T - 12, { size: 13, sans: true }); label(g, 'key up', X(A + D + hold), T - 12, { size: 13, sans: true, align: 'center' });
+  g.strokeStyle = RULE; g.beginPath(); g.moveTo(X(A + D + hold), T - 6); g.lineTo(X(A + D + hold), B); g.stroke();
+  label(g, 'effort and grit', R, Y(P.effort * (1 - P.envEffort + P.envEffort * S)) - 8, { align: 'right', italic: true, size: 14, color: OX });
+}
+
+// ---------- spectrum ----------
+let fbuf = null;
+function drawSpectrum() {
+  const cv = $('spectrum'); const F = fit(cv); if (!F) return; const { g, w, h } = F;
+  g.clearRect(0, 0, w, h);
+  const fmin = 30, fmax = 5000, xOf = f => w * Math.log(f / fmin) / Math.log(fmax / fmin), B = h - 16;
+  g.strokeStyle = RULE; g.lineWidth = 1;
+  [100, 300, 1000, 3000].forEach(f => { const x = xOf(f); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, B); g.stroke(); label(g, f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', x + 3, h - 3, { size: 11, sans: true, color: FAINT }); });
+  if (analyser) {
+    if (!fbuf) fbuf = new Float32Array(analyser.frequencyBinCount);
+    analyser.getFloatFrequencyData(fbuf);
+    const binHz = ctx.sampleRate / analyser.fftSize;
+    g.strokeStyle = 'rgba(35,33,30,0.38)'; g.beginPath();
+    const ys = [];
+    for (let x = 0; x <= w; x += 2) {
+      const f = fmin * Math.pow(fmax / fmin, x / w); const db = Math.max(-110, fbuf[Math.round(f / binHz)] ?? -110);
+      const y = B * (1 - (db + 110) / 85); ys.push([x, y]); g.moveTo(x, B); g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); ys.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+  }
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(0, B + 0.5); g.lineTo(w, B + 0.5); g.stroke();
+  const f0 = vis.f0 || P.f0;
+  if (vis.env > 0.01) {
+    g.strokeStyle = OX; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xOf(f0), 0); g.lineTo(xOf(f0), B); g.stroke();
+    g.setLineDash([4, 4]); g.beginPath(); g.moveTo(xOf(f0 / 2), 0); g.lineTo(xOf(f0 / 2), B); g.stroke(); g.setLineDash([]);
+  }
+}
+
+// ---------- Fig 1: the glottis specimen ----------
+const SPEC = (() => {
+  const r = mulberry(2024), gs = () => (r() + r() + r() - 1.5) * 1.41;
+  const fold = [], ff = [], ary = [], wall = [], speck = [], epi = [];
+  for (let i = 0; i < 5200; i++) { const w = Math.min(1, Math.abs(gs()) * 0.3 + (r() < 0.35 ? r() : 0)); fold.push([r(), w, 0.55 + r() * 0.85, r()]); }
+  for (let i = 0; i < 3200; i++) ff.push([r(), Math.pow(r(), 0.7), 0.5 + r() * 0.8, r()]);
+  for (let i = 0; i < 900; i++) { const a = r() * 6.283, d = Math.sqrt(r()); ary.push([Math.cos(a) * d, Math.sin(a) * d, 0.6 + r() * 0.8]); }
+  for (let i = 0; i < 5200; i++) wall.push([r() * 6.283, Math.pow(r(), 0.55), 0.5 + r() * 0.9]);
+  for (let i = 0; i < 1600; i++) { const a = r() * 6.283, d = Math.sqrt(r()); speck.push([Math.cos(a) * d, Math.sin(a) * d, 0.5 + r() * 0.6]); }
+  for (let i = 0; i < 1400; i++) epi.push([r() * 2 - 1, Math.pow(r(), 0.8), 0.5 + r() * 0.8]);
+  return { fold, ff, ary, wall, speck, epi };
+})();
+let showLabels = true;
+$('labelsBtn').addEventListener('click', e => { showLabels = !showLabels; e.currentTarget.setAttribute('aria-pressed', String(showLabels)); });
+let cur = [1, 1], curStart = performance.now(), cycleN = 0;
+const airP = [];
+function drawSpecimen(now) {
+  const F = fit($('throat'), 1); if (!F) return; const { g, w } = F;
+  g.clearRect(0, 0, w, w);
+  const cx = w / 2, cy = w / 2 + w * 0.01, R = w * 0.42;
+  const env = Math.min(1, vis.env || 0);
+  let t = (now - curStart) / (950 * cur[1]);
+  if (t >= 1) { cur = visQueue.length ? visQueue.shift() : cur; curStart = now; t = 0; cycleN++; }
+  const c = characterFor(P.effort);
+  const tt = t * cur[1];
+  let open = tt < c.oq ? Math.sin(Math.PI * tt / c.oq) : 0;
+  open = Math.pow(open, 0.8) * Math.min(1.4, cur[0]) * env;
+  const leak = c.breath * 0.45 * env;
+  const ph = P.pharynx, sub = c.sub, k = w / 600;
+  const dpx = s => s * Math.max(0.8, k);
+  // dial
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * 1.1, 0, 6.283); g.stroke();
+  for (let i = 0; i < 120; i++) { const a = i / 120 * 6.283, l = i % 10 === 0 ? 9 : 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 1.1, cy + Math.sin(a) * R * 1.1); g.lineTo(cx + Math.cos(a) * (R * 1.1 + l), cy + Math.sin(a) * (R * 1.1 + l)); g.stroke(); }
+  // faint tissue field
+  g.fillStyle = 'rgba(35,33,30,0.22)';
+  for (const [x, y, s] of SPEC.speck) g.fillRect(cx + x * R * 1.05, cy + y * R * 1.05, dpx(s), dpx(s));
+  // pharyngeal wall: a dense ring that closes in with the squeeze
+  const wallIn = R * (0.86 - 0.26 * ph), wallOut = R * 1.06;
+  g.fillStyle = 'rgba(35,33,30,0.5)';
+  for (const [a, d, s] of SPEC.wall) { const rad = wallOut - (wallOut - wallIn) * d; g.fillRect(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.98, dpx(s), dpx(s)); }
+  const top = cy - R * 0.6, bot = cy + R * 0.48, span = bot - top;
+  // epiglottis, the leaf at the front
+  g.fillStyle = 'rgba(35,33,30,0.55)';
+  for (const [u, d, s] of SPEC.epi) { const x = cx + u * R * 0.42 * (1 - 0.15 * ph); const y = top - R * 0.1 - (1 - u * u) * R * 0.12 - d * R * 0.1 * (1 - u * u); g.fillRect(x, y, dpx(s), dpx(s)); }
+  // false folds
+  const vfShake = sub > 0.15 ? (cycleN % 2 ? 1 : 0.25) * Math.sin(Math.PI * t) * sub : 0;
+  g.fillStyle = 'rgba(35,33,30,0.4)';
+  for (const [u, wv, s, q] of SPEC.ff) {
+    const side = q < 0.5 ? -1 : 1; const S = Math.sin(Math.PI * u);
+    const innerX = R * (0.36 - 0.12 * sub - 0.06 * ph) * (0.3 + 0.7 * S) - vfShake * R * 0.08 * S + R * 0.05;
+    g.fillRect(cx + side * (innerX + wv * R * 0.18 * (0.35 + 0.65 * S)), top + u * span, dpx(s), dpx(s));
+  }
+  // the airway between the folds
+  const gap = (S, u) => open * R * 0.17 * S * (0.5 + 0.65 * u) + leak * R * 0.06 * u + 0.6;
+  g.fillStyle = 'rgba(35,33,30,0.92)'; g.beginPath();
+  for (let q = 0; q <= 40; q++) { const u = q / 40, S = Math.sin(Math.PI * u); g.lineTo(cx - gap(S, u), top + u * span); }
+  for (let q = 40; q >= 0; q--) { const u = q / 40, S = Math.sin(Math.PI * u); g.lineTo(cx + gap(S, u), top + u * span); }
+  g.closePath(); g.fill();
+  // vocal folds, densest at the vibrating edge, with a travelling surface wave
+  for (const [u, wv, s, q] of SPEC.fold) {
+    const side = q < 0.5 ? -1 : 1; const S = Math.sin(Math.PI * u);
+    const wave = open * R * 0.022 * Math.sin(Math.PI * (wv * 2.2 - t * 2)) * (1 - wv);
+    const x = cx + side * (gap(S, u) + wv * R * 0.2 * (0.3 + 0.7 * S) + wave);
+    g.fillStyle = wv < 0.1 ? 'rgba(35,33,30,0.95)' : 'rgba(35,33,30,0.6)';
+    g.fillRect(x, top + u * span, dpx(s), dpx(s));
+  }
+  // arytenoids
+  g.fillStyle = 'rgba(35,33,30,0.62)';
+  [-1, 1].forEach(sd => { for (const [x, y, s] of SPEC.ary) g.fillRect(cx + sd * R * 0.14 + x * R * 0.1, bot + R * 0.08 + y * R * 0.07, dpx(s), dpx(s)); });
+  // breath escaping through the gap
+  if (env > 0.05 && open > 0.15) {
+    const n = Math.round(c.breath * 5 + open * 1.5);
+    for (let q = 0; q < n; q++) airP.push({ x: cx + (Math.random() - 0.5) * gap(1, 0.6) * 1.4, y: top + span * (0.2 + Math.random() * 0.65), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, life: 1 });
+  }
+  g.fillStyle = OX;
+  for (let i = airP.length - 1; i >= 0; i--) {
+    const p = airP[i]; p.x += p.vx * k + (p.x - cx) * 0.014; p.y += p.vy * k + (p.y - cy) * 0.01; p.life -= 0.014;
+    if (p.life <= 0) { airP.splice(i, 1); continue; }
+    g.globalAlpha = p.life * 0.75; g.fillRect(p.x, p.y, dpx(1.6), dpx(1.6));
+  }
+  g.globalAlpha = 1; if (airP.length > 500) airP.splice(0, airP.length - 500);
+  label(g, 'front', cx, cy - R * 1.1 - 16, { align: 'center', italic: true, size: 13, color: FAINT });
+  label(g, 'back', cx, cy + R * 1.1 + 28, { align: 'center', italic: true, size: 13, color: FAINT });
+  if (showLabels) {
+    g.strokeStyle = GRAPH; g.lineWidth = 0.8;
+    const fs = Math.max(13, Math.min(16, w / 38));
+    const lead = (x0, y0, x1, y1, text, al) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(x0, y0, 2, 0, 6.283); g.fill(); label(g, text, x1 + (al === 'right' ? -5 : 5), y1 + 5, { align: al, italic: true, size: fs, color: INK }); };
+    lead(cx + R * 0.1, top + span * 0.42, cx + R * 0.72, top - R * 0.18, 'vocal fold', 'left');
+    lead(cx - R * 0.45, top + span * 0.32, cx - R * 0.8, top - R * 0.18, 'false fold', 'right');
+    lead(cx, top + span * 0.7, cx + R * 0.66, cy + R * 0.62, 'glottis, the gap', 'left');
+    lead(cx - R * 0.16, bot + R * 0.1, cx - R * 0.66, cy + R * 0.7, 'arytenoid', 'right');
+    lead(cx, top - R * 0.2, cx - R * 0.42, cy - R * 0.98, 'epiglottis', 'right');
+    lead(cx + Math.cos(0.45) * R * (0.93 - 0.2 * ph), cy + Math.sin(0.45) * R * (0.93 - 0.2 * ph), cx + R * 0.5, cy + R * 0.22, 'pharynx wall', 'right');
+  }
+}
+
+// ================= reset =================
+$('resetBtn').addEventListener('click', () => {
+  silenceAll();
+  Object.assign(P, DEFAULTS); presetName = 'Starting voice'; updateVoiceState();
+  padX = 'vowel'; padY = 'effort'; padLabels();
+  sustainOn = false; $('sustainBtn').setAttribute('aria-pressed', 'false');
+  octave = 3; buildPiano();
+  refreshAllP(); sendParams();
+  toast('Every control is back where it started');
+});
+
+// ================= nav highlighting =================
+(() => {
+  const links = [...document.querySelectorAll('#nav a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { const i = secs.indexOf(e.target); links.forEach((l, j) => l.classList.toggle('on', j === i)); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  secs.forEach(s => s && io.observe(s));
+})();
+
+// ================= render loop =================
+const visible = new Set();
+(() => {
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+  ['throat', 'spectrum', 'pulseFig', 'barsFig', 'vowelFig', 'adsrFig'].forEach(id => io.observe($(id)));
+})();
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastFig = 0, lastFrame = 0;
+window.addEventListener('resize', () => { dirtyFigs(); });
+function frame(now) {
+  if (!reduce || now - lastFrame > 300) {
+    lastFrame = now;
+    if (visible.has('throat')) drawSpecimen(now);
+    if (visible.has('spectrum')) drawSpectrum();
+    if (figDirty.size && now - lastFig > 50) {
+      lastFig = now;
+      const draw = { pulseFig: drawPulse, barsFig: drawBars, vowelFig: drawVowel, adsrFig: drawADSR };
+      for (const id of [...figDirty]) if (visible.has(id)) { draw[id](); figDirty.delete(id); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+refreshAllP(); updateVoiceState();
+document.fonts && document.fonts.ready.then(() => { dirtyFigs(); });
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

@@ -4,13 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Wirescape Gallery</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <div id="view"></div>
+  <dl id="help">
+    <div class="keys"><dt>W A S D</dt><dd>walk</dd></div>
+    <div class="keys"><dt>Mouse</dt><dd>look around</dd></div>
+    <div class="keys"><dt>Click</dt><dd>open a work</dd></div>
+    <div class="keys"><dt>Esc</dt><dd>free the mouse</dd></div>
+    <div class="fingers"><dt>Stick</dt><dd>walk</dd></div>
+    <div class="fingers"><dt>Drag</dt><dd>look around</dd></div>
+    <div class="fingers"><dt>Tap</dt><dd>open a work</dd></div>
+  </dl>
+  <div id="hint" hidden><i></i><span></span></div>
   <div id="intro">
     <button id="enter" type="button" disabled>Loading…</button>
-    <p>Mouse to look, WASD or arrow keys to walk, Shift to go faster. On a phone, drag to look</p>
   </div>
   <pre id="debug" hidden></pre>
   <script type="module" src="/src/main.js"></script>

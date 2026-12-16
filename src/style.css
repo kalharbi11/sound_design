@@ -1,10 +1,54 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1f22; font-family: system-ui, sans-serif; }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url('/fonts/barlow-500.woff2') format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url('/fonts/barlow-600.woff2') format('woff2'); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1f22; font: 500 15px Barlow, system-ui, sans-serif; }
 #view { position: fixed; inset: 0; }
 #view canvas { display: block; }
-#intro { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+
+#intro { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
   background: rgba(20, 22, 25, .45); transition: opacity .6s; z-index: 10000; }
 #intro.gone { opacity: 0; pointer-events: none; }
-#intro p { margin: 0; color: #c9ccd1; text-align: center; padding: 0 24px; font-size: 14px; }
 #enter { font: inherit; font-size: 18px; padding: 12px 32px; border: 0; background: #e4e6e9; color: #17191c; cursor: pointer; }
 #enter:disabled { opacity: .5; cursor: default; }
-#debug { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; z-index: 10001; }
+
+/* How to move: large under the button at the start, then small and grey in the corner */
+#help { position: fixed; z-index: 10001; margin: 0; left: 50%; top: calc(50% + 56px); display: grid; gap: 8px; width: max-content;
+  transform: translateX(-50%); color: #dfe2e6; font-size: 18px; pointer-events: none; }
+#help div { display: grid; grid-template-columns: 5em auto; gap: 14px; }
+#help dt { text-align: right; font-weight: 600; }
+#help dd { margin: 0; color: #b4b9c0; }
+#help .fingers, .touch #help .keys { display: none; }
+.touch #help .fingers { display: grid; }
+#help.in { left: max(18px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); transform: none; gap: 3px; font-size: 13px;
+  z-index: 1; opacity: .42; animation: settle 9s; }
+#help.in div { grid-template-columns: 4.6em auto; gap: 8px; }
+#help.in dt { text-align: left; }
+@keyframes settle { 0% { opacity: 0; } 6%, 75% { opacity: 1; } }
+
+/* The dot in the middle, and what a click opens */
+#hint { position: fixed; left: 50%; top: 50%; z-index: 1; pointer-events: none; }
+#hint i { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #e4e6e9; opacity: .45; transition: transform .15s, opacity .15s; }
+#hint.on i { transform: scale(2); opacity: 1; }
+#hint span { position: absolute; top: 18px; transform: translateX(-50%); white-space: nowrap; padding: 5px 10px;
+  background: rgba(18, 20, 22, .8); color: #eceef0; opacity: 0; transition: opacity .15s; }
+#hint.on span { opacity: 1; }
+
+/* A work's page over the gallery */
+#viewer { box-sizing: border-box; width: min(1180px, 84vw); height: min(780px, 82vh); max-width: none; max-height: none; margin: auto; padding: 0;
+  border: 1px solid #53585e; background: #17191c; color: #eceef0; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); overflow: hidden; }
+#viewer[open] { display: flex; flex-direction: column; }
+#viewer::backdrop { background: rgba(10, 12, 14, .35); }
+#viewer header { flex: none; display: flex; align-items: center; gap: 16px; height: 48px; padding-left: 18px; }
+#viewer h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewer a { color: #c4c9cf; text-underline-offset: 3px; }
+#viewer a[hidden] { display: none; }
+#viewer button { flex: none; width: 64px; height: 48px; padding: 0; border: 0; background: #e4e6e9; color: #17191c; cursor: pointer; }
+#viewer button:hover { background: #c6262e; color: #fff; }
+#viewer button:focus-visible { outline: 3px solid #17191c; outline-offset: -6px; }
+#viewer svg { display: block; width: 24px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+#viewer .page { position: relative; flex: 1; min-height: 0; }
+#viewer .page p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: #a9aeb5; }
+#viewer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .3s; }
+#viewer iframe.loaded { opacity: 1; background: #fff; }
+@media (max-width: 700px) { #viewer { width: 92vw; height: 78vh; height: 78dvh; } }
+
+#debug { position: fixed; right: 8px; top: 8px; margin: 0; padding: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; z-index: 10001; }

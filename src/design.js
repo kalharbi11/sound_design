@@ -20,8 +20,8 @@ export const exhibit = {
 export const person = {
   file: 'models/person.glb',
   scale: 0.01,
-  walkSpeed: 130, // cm per second
-  runSpeed: 330,
+  walkSpeed: 330, // cm per second
+  runSpeed: 330, // with Shift, and with a phone's stick pushed all the way
   // Clip names inside the file. Quaternius characters share this rig and these names.
   clips: { idle: 'Idle_Loop', walk: 'Walk_Loop', run: 'Jog_Fwd_Loop', jump: ['Jump_Start', 'Jump_Loop', 'Jump_Land'] },
   tint: { M_Main: 0x3d5a80, M_Joints: 0x1f2a36 }, // material name -> colour; {} keeps the file's own colours

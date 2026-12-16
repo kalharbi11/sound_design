@@ -3,6 +3,9 @@
 The space is in `src/space.js`, with its numbers at the top: size, fog, strip lights and their flicker, the small rooms in the right wall (`NICHE`) and their lights, pointed lamps,
 pipes and cables. The cables and pipes are drawn by `src/overhead.js`. Eye height, lens, mouse speed, walking speed and the work are in `src/design.js`.
 
+The panels, their pages and the metal signs: [ROOMS.md](ROOMS.md). Their sizes, brightness and the sign style (dark or light metal) are at
+the top of `src/panels.js`. The pop-up and the help text are in `src/viewer.js`, `index.html` and `src/style.css`.
+
 ## References
 Photos go in `design/refs/`. The useful ones: 1-2 of the overall mood, 1 of the floor and walls, 1 of the lighting,
 1 of the work itself with its real height, 1 of the person's style. Write in `design/refs/NOTES.md` what to take from each.
