@@ -3,13 +3,15 @@
 `npm run build` makes plain files in `dist/`. The visitor's computer does the 3D and the sound; the server only sends files.
 
 ## Where it stands (2026-12-16)
-Waiting for the owner to create a new GitHub repository (account `kalharbi11`) and send its link. The owner has approved, for
-that repository: pushing everything, adding and changing files, and turning on GitHub Pages. From then on the work happens
-directly in that repository, and every push to `main` publishes.
+The repository is https://github.com/kalharbi11/sound_design (public, empty). The owner has approved, for that repository: pushing
+everything, adding and changing files, and turning on GitHub Pages. From then on the work happens directly in that repository,
+and every push to `main` publishes. The address will be https://kalharbi11.github.io/sound_design/.
+
+Waiting for a GitHub sign-in on khalid-pc: a test push was refused because git has no login there. Being signed in to GitHub in
+the browser doesn't cover git. Ask the owner; don't look for saved logins.
 
 ## Steps
-1. Push `main` from `C:\Users\khalid\wirescape-gallery` to the new repository. This PC isn't signed in to GitHub (checked 2026-12-16):
-   either the session gets push access to the repository, or the owner runs `gh auth login` on the PC once.
+1. Push `main` from `C:\Users\khalid\wirescape-gallery` to the repository, once the owner has approved a sign-in (`gh auth login`).
 2. In the repository, Settings > Pages > Source: "GitHub Actions". The workflow `.github/workflows/pages.yml` then builds and
    publishes on every push to `main`; it can also be started by hand under Actions.
 3. Open the published address and walk through it: sound starts at Enter, each panel opens, plays and closes, no errors in the
@@ -17,11 +19,12 @@ directly in that repository, and every push to `main` publishes.
 4. Update `AGENTS.md` (work in the repository, pushing is allowed there), `README.md` (the address) and `docs/PLAN.md`.
 
 ## To settle before it is public
-- **Engine source.** The sound engine, `public/sound/wirescape.wasm`, is GPL-3.0-only, so the site must offer the source it was
-  built from. The commit named in `CREDITS.md` is not in the public `wirescape` or `wirescape-lab` repositories (checked 2026-12-16).
-  Push that commit to one of them as a tag and link it from `CREDITS.md` and the site, or rebuild the wasm from a public commit.
-- **Email address.** Every commit carries the owner's personal email. In a public repository anyone can read it. Using GitHub's
-  no-reply address means rewriting the history before the first push, so ask the owner first.
+- **Engine source.** The sound engine, `public/sound/wirescape.wasm`, is GPL-3.0-only, so the site should offer the source it was
+  built from. Compared file by file on 2026-12-16: `engine`, `sdk`, `targets` and `modules` at workshop commit `1ad4b63` are the same
+  as in the public https://github.com/kalharbi11/wirescape-lab at `8f36ef4`, except for two of the owner's own modules that are
+  not public yet, `modules/ember` and `modules/glue`. The C minor patch uses Ember. Publishing those two folders settles it; the owner decides.
+- **Email address.** Every commit carries the owner's personal email. It is already public in the commits of `kalharbi11/wirescape`,
+  so this adds nothing new; the newer `wirescape-lab` uses GitHub's private address.
 
 ## Facts
 GitHub Pages limits (checked 2026-12-15): 1 GB site, about 100 GB of traffic a month, not for running an online business.
