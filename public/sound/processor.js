@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Runs one Wirescape engine (wirescape.wasm) with one patch, on the browser's audio thread.
 // src/sound/index.js makes one of these per patch and talks to it through the port:
-//   { load: bytes }   the loadGraph command, as UTF-8 -> { loaded: true, catalogue } or { error }
+//   { load: bytes, start: ids }   the loadGraph command, as UTF-8, and the Groove modules to start
+//                                 -> { loaded: true, catalogue } or { error }
 //   { run: boolean }  a paused patch costs nothing and continues where it stopped
 //   { set: {...} }    move a knob; gliding happens here so it stays smooth between messages
 /* global sampleRate, currentTime, registerProcessor, AudioWorkletProcessor */
@@ -16,7 +17,7 @@ class WirescapePlayer extends AudioWorkletProcessor {
     this.knobs = new Map(); // every knob set so far, by key
     this.port.onmessage = ({ data }) => {
       try {
-        if (data.load) this.load(processorOptions.module, data.load);
+        if (data.load) this.load(processorOptions.module, data.load, data.start);
         else if (data.set) this.aim(data.set);
         else this.running = data.run;
       } catch (error) { this.fail(error); }
@@ -26,7 +27,7 @@ class WirescapePlayer extends AudioWorkletProcessor {
     this.engine = null;
     this.port.postMessage({ error: String(error?.message ?? error) });
   }
-  load(module, command) {
+  load(module, command, start = []) {
     const view = () => new DataView(this.engine.memory.buffer);
     const none = (count, size) => { view().setUint32(count, 0, true); view().setUint32(size, 0, true); return 0; };
     // The few system calls the engine imports. None reach files or devices.
@@ -56,6 +57,9 @@ class WirescapePlayer extends AudioWorkletProcessor {
     if (!this.engine.wsw_init(sampleRate)) throw new Error('the engine refused the sample rate ' + sampleRate);
     const reply = this.command(command);
     if (!reply.includes('"ok":true')) throw new Error(reply);
+    // A Groove always loads stopped. Its Start button works on the press, so the engine must see it up (one block) first.
+    if (start.length) this.engine.wsw_render(128);
+    for (const id of start) this.set(id, 'run', 1);
     this.port.postMessage({ loaded: true, catalogue: this.bytes(this.engine.wsw_catalogue()) });
   }
   bytes(at) {
@@ -74,6 +78,12 @@ class WirescapePlayer extends AudioWorkletProcessor {
     for (const byte of reply) text += String.fromCharCode(byte);
     return text;
   }
+  set(moduleId, paramId, value) {
+    const text = JSON.stringify({ type: 'setParam', moduleId, paramId, value });
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return this.command(bytes);
+  }
   aim({ key, ...next }) {
     const knob = { at: next.from, ...this.knobs.get(key), ...next };
     if (!this.running || !next.glide) knob.at = knob.to;
@@ -88,10 +98,7 @@ class WirescapePlayer extends AudioWorkletProcessor {
       const arrived = knob.at === knob.to;
       const { min, max, log } = knob;
       const value = arrived ? knob.value : log ? min * (max / min) ** knob.at : min + (max - min) * knob.at;
-      const text = JSON.stringify({ type: 'setParam', moduleId: knob.module, paramId: knob.param, value });
-      const bytes = new Uint8Array(text.length);
-      for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
-      const reply = this.command(bytes);
+      const reply = this.set(knob.module, knob.param, value);
       const busy = reply.includes('"busy"'); // the engine's queue is full: try again next step
       if (!busy && !reply.includes('"ok":true')) this.port.postMessage({ refused: key, reply });
       if (arrived && !busy) this.moving.delete(key);
