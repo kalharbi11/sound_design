@@ -8,7 +8,7 @@ Update the Status column when you finish something.
 | 1 | Wall panels, signs, pages that open on screen, and the Throat room | [ROOMS.md](ROOMS.md), [rooms/1-throat.md](rooms/1-throat.md) | in progress |
 | 2 | Room and Field room, with the PDF turned into a page | [rooms/2-room-and-field.md](rooms/2-room-and-field.md) | in progress |
 | 3 | Sound Design room | [rooms/3-sound-design.md](rooms/3-sound-design.md) | after part 1 |
-| 4 | Sound: the owner's "C minor slow" patch plays in the hall | [SOUND.md](SOUND.md) | in progress |
+| 4 | Sound: the owner's "C minor slow" patch plays in the hall | [SOUND.md](SOUND.md) | done |
 | 5 | Controls: faster walking by default, clear instructions that stay dimmed top left | below | in progress |
 | 6 | Merge into `main` on the PC | - | after 1-5 |
 | 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | waiting for the repo link |
