@@ -9,6 +9,6 @@ Where they stand will decide what Wirescape plays.
 
 - What to do next, session by session: [docs/PHASES.md](docs/PHASES.md)
 - Changing how it looks: [docs/DESIGN.md](docs/DESIGN.md)
-- Connecting the sound: [docs/SOUND-HOOK.md](docs/SOUND-HOOK.md)
+- The sound, its patches and knobs: [docs/SOUND.md](docs/SOUND.md); where the visitor is: [docs/SOUND-HOOK.md](docs/SOUND-HOOK.md)
 - Putting it online: [docs/PUBLISH.md](docs/PUBLISH.md)
 - Where the models and code come from: [CREDITS.md](CREDITS.md)

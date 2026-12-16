@@ -5,6 +5,7 @@ import { buildExhibit } from './exhibit.js';
 import { buildPerson } from './person.js';
 import { buildRoom, lightWork } from './room.js';
 import { enterGallery, gallery, updateZones } from './zones.js';
+import './sound/index.js';
 
 const $ = (id) => document.getElementById(id);
 const debug = new URLSearchParams(location.search).has('debug');

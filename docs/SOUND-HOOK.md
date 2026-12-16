@@ -1,4 +1,6 @@
-# Connecting the sound
+# Where the visitor is
+
+The sound side (playing patches, setting knobs) is in `docs/SOUND.md`.
 
 `src/zones.js` exports `gallery`. The sound code needs nothing else from this project.
 
@@ -16,6 +18,5 @@ gallery.state.nearness;   // 0 (10 m or more away) to 1 (1 m or closer), updated
   `zone`, `moving`, `entered`. Read it about 20-30 times a second for parameters; don't send one message per frame.
 - A zone change has 0.3 m of slack, so standing on an edge doesn't flip back and forth.
 - Crossfade patches over a second or more. Frames stop when the tab is hidden, so fade or hold there.
-- Add `import './sound/index.js';` to `src/main.js`, and keep everything else in `src/sound/`. Put the wasm and worklet
-  files in `public/sound/` and load them with `import.meta.env.BASE_URL + 'sound/...'`.
+- Sound code stays in `src/sound/`. Files it loads stay in `public/sound/`, fetched with `import.meta.env.BASE_URL + 'sound/...'`.
 - `?debug` in the address shows the live numbers. `gallery` is also available in the browser console.
