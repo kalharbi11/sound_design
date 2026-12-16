@@ -8,16 +8,16 @@ import { person } from './design.js';
 const leg = (side) => ({ upper: `thigh_${side}`, lower: `calf_${side}`, foot: `foot_${side}`, toe: `ball_${side}` });
 const skeleton = { hips: 'pelvis', legs: { left: leg('l'), right: leg('r') } };
 
-export async function buildPerson({ scene, camera, controls, solid }) {
+export async function buildPerson({ scene, camera, controls, solid, start }) {
   const gltf = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + person.file);
   const { clips } = person;
   const player = new playerController();
   await player.init({
     scene, camera, controls,
-    manageCamera: false, // main.js runs the bird's-eye camera
+    manageCamera: false, // main.js puts the camera at the eyes
     bindKeyboardEvents: false, // switched on when the visitor enters
     colliders: [{ motion: 'static', shape: { kind: 'mesh', source: solid } }],
-    initPos: new Vector3(person.start.x, 0.1, person.start.z),
+    initPos: new Vector3(start.x, 0.1, start.z),
     mobileControls: { joystick: true, jump: false, fly: false, view: false, vehicle: false },
     keyMap: { toggleView: null, toggleFly: null, toggleVehicle: null },
     playerModelConfig: {
@@ -34,6 +34,7 @@ export async function buildPerson({ scene, camera, controls, solid }) {
     skeleton, soleHalfWidth: 7, soleToeExtend: 7, soleSkinThickness: 1.6,
     plantedHeightSpeed: 200, penetrationLiftSpeed: 200, predictivePlacement: true, straightPoleEnabled: true,
   }));
+  player.playerModel.visible = false; // you are looking out of their eyes
   player.playerModel.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;

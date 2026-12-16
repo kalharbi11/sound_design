@@ -1,15 +1,19 @@
-import { ACESFilmicToneMapping, MathUtils, PCFShadowMap, PerspectiveCamera, Scene, Timer, Vector3, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Timer, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { view } from './design.js';
 import { buildExhibit } from './exhibit.js';
+import { lookAround } from './look-around.js';
+import { buildSwitcher, loadLook } from './looks/index.js';
 import { buildPerson } from './person.js';
-import { buildRoom, lightWork } from './room.js';
+import { buildSolid } from './room.js';
 import { enterGallery, gallery, updateZones } from './zones.js';
 import './sound/index.js';
 
 const $ = (id) => document.getElementById(id);
 const debug = new URLSearchParams(location.search).has('debug');
 const enter = $('enter');
+
+const fov = (2 * Math.atan(12 / view.lens) * 180) / Math.PI; // a full frame is 24 mm high
 
 async function start() {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
@@ -19,12 +23,12 @@ async function start() {
   $('view').append(renderer.domElement);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(view.fov, 1, 0.1, 100);
+  const camera = new PerspectiveCamera(fov, 1, 0.1, 200);
   let sharpness = Math.min(devicePixelRatio, 1.5);
   const resize = () => {
     camera.aspect = innerWidth / innerHeight;
-    // Keep the room's width in view on tall phone screens.
-    camera.fov = camera.aspect < 1 ? Math.min(62, view.fov / camera.aspect) : view.fov;
+    // See a little more on tall phone screens.
+    camera.fov = camera.aspect < 1 ? fov + 14 : fov;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(sharpness);
     renderer.setSize(innerWidth, innerHeight);
@@ -32,30 +36,25 @@ async function start() {
   addEventListener('resize', resize);
   resize();
 
-  const { solid, backWall } = buildRoom(scene);
+  const look = await loadLook();
+  renderer.toneMappingExposure = look.exposure ?? 1;
+  const { solid, backWall } = buildSolid(look.room, look.blocks);
+  const animate = await look.build({ scene, renderer, camera });
   const work = await buildExhibit(scene, solid, backWall);
-  lightWork(scene, work.getCenter(new Vector3()));
   solid.updateMatrixWorld(true);
 
   // The controller expects a controls object; ours never takes input.
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enabled = false;
 
-  // Walking is relative to the camera, so place it before the person is created.
-  const focus = new Vector3();
-  const offset = new Vector3();
-  let ahead = view.far.ahead;
-  const frame = () => {
-    camera.position.copy(focus).add(offset);
-    camera.lookAt(focus.x, focus.y + 0.9, focus.z - ahead);
-  };
-  offset.copy(view.far);
-  frame();
-  const player = await buildPerson({ scene, camera, controls, solid });
+  // Walking follows the camera, so place it before the person is created.
+  const head = lookAround(camera, renderer.domElement);
+  camera.position.set(look.start.x, view.eyeHeight, look.start.z);
+  head.apply();
+  const player = await buildPerson({ scene, camera, controls, solid, start: look.start });
 
   const at = new Vector3();
   const last = new Vector3();
-  const wanted = new Vector3();
   const locate = () => {
     player.playerModel.getWorldPosition(at);
     const dx = Math.max(work.min.x - at.x, 0, at.x - work.max.x);
@@ -63,7 +62,7 @@ async function start() {
   };
   locate();
   last.copy(at);
-  focus.copy(at);
+  let eyes = at.y;
 
   const timer = new Timer();
   let frames = 0, since = 0, fps = 0;
@@ -75,12 +74,10 @@ async function start() {
     updateZones(at.x, at.z, distance, at.distanceTo(last) > 0.2 * dt);
     last.copy(at);
 
-    const ease = 1 - Math.exp(-view.follow * dt);
-    focus.lerp(at, ease);
-    const near = MathUtils.smoothstep(gallery.state.nearness, 0.4, 1);
-    offset.lerp(wanted.copy(view.far).lerp(view.near, near), ease * 0.5);
-    ahead += (MathUtils.lerp(view.far.ahead, view.near.ahead, near) - ahead) * ease * 0.5;
-    frame();
+    eyes += (at.y - eyes) * (1 - Math.exp(-12 * dt));
+    camera.position.set(at.x, eyes + view.eyeHeight, at.z);
+    head.apply();
+    animate?.(timer.getElapsed(), dt);
     renderer.render(scene, camera);
 
     frames++;
@@ -98,12 +95,14 @@ async function start() {
     }
   });
 
+  buildSwitcher();
   enter.disabled = false;
   enter.textContent = 'Enter';
   enter.addEventListener('click', () => {
     $('intro').classList.add('gone');
     enter.blur();
     player.setBindKeyboardEvents(true);
+    if (matchMedia('(pointer: fine)').matches) head.capture();
     enterGallery();
   }, { once: true });
   window.gallery = gallery; // handy in the browser console

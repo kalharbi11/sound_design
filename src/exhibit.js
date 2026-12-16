@@ -42,6 +42,9 @@ const load = {
 
 // Loads the work, scales it, hangs it on the back wall and returns its box in the room.
 export async function buildExhibit(scene, solid, backWall) {
+  if (exhibit.kind === 'none') {
+    return new Box3(new Vector3(exhibit.x - 1.6, exhibit.bottom, backWall), new Vector3(exhibit.x + 1.6, exhibit.bottom + exhibit.height, backWall + 0.4));
+  }
   const work = new Group();
   const model = await load[exhibit.kind](import.meta.env.BASE_URL + exhibit.file);
   model.rotation.y += (exhibit.rotateY * Math.PI) / 180;

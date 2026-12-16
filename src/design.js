@@ -1,22 +1,11 @@
-// Everything about how the gallery LOOKS. A design session should mostly change this file,
-// design/ and public/. Units are metres; the person is about 1.8 m tall.
-// x = left/right, y = up, z = towards the viewer. The artwork wall is at the back (-z).
+// Shared settings. How the space itself looks is in src/looks/, one file per version.
+// Units are metres. x = left/right, y = up, z = towards the start. The artwork wall is at the back (-z).
 
-export const room = {
-  width: 18,
-  depth: 13,
-  wallHeight: 4,
-  frontWallHeight: 0.25, // the wall nearest the camera is cut low so it never hides the person
-  wallThickness: 0.25,
-  wallColor: 0xf3f1ec,
-  floorColor: 0xb9b5ad,
-  background: 0xe9e7e2, // what you see outside the room
-};
-
-// The work on show. kind: 'placeholder' | 'stl' | 'glb' | 'image'.
+// The work on show. kind: 'none' | 'placeholder' | 'stl' | 'glb' | 'image'.
+// 'none' leaves its place empty; zones and sound still measure the distance to it.
 // For the last three, put the file in public/exhibit/ and set file: 'exhibit/name.stl' (or .glb, .png, .jpg).
 export const exhibit = {
-  kind: 'placeholder',
+  kind: 'none',
   file: '',
   height: 2, // the file is scaled to this height
   bottom: 0.9, // height of its lower edge above the floor
@@ -28,13 +17,9 @@ export const exhibit = {
   metalness: 0.3,
 };
 
-// A low step in front of the work. Set to null to remove it.
-export const step = { width: 6, depth: 2.2, height: 0.16, color: 0xa9a59c };
-
 export const person = {
   file: 'models/person.glb',
   scale: 0.01,
-  start: { x: 0, z: 4.5 },
   walkSpeed: 130, // cm per second
   runSpeed: 330,
   // Clip names inside the file. Quaternius characters share this rig and these names.
@@ -42,20 +27,12 @@ export const person = {
   tint: { M_Main: 0x3d5a80, M_Joints: 0x1f2a36 }, // material name -> colour; {} keeps the file's own colours
 };
 
-// The bird's-eye camera. It sits at person + (x, y, z) and eases from `far` to `near` close to the work.
-// `ahead` aims it that many metres past the person, so the work stays in view.
+// The visitor's own eyes.
 export const view = {
-  fov: 38,
-  far: { x: 0, y: 13, z: 10, ahead: 2.5 },
-  near: { x: 0, y: 7, z: 6.5, ahead: 0 },
-  follow: 4, // larger = follows more tightly
-};
-
-export const light = {
-  sky: 0xffffff,
-  ground: 0xcfcac0,
-  ambient: 1.7,
-  key: 1.9,
-  keyFrom: { x: 5, y: 12, z: 7 },
-  spot: 60, // on the work
+  lens: 29, // focal length in mm on a full-frame camera: higher is tighter
+  eyeHeight: 1.65,
+  startPitch: 5, // degrees; above 0 looks up a little
+  maxPitch: 80,
+  mouseSpeed: 0.0018, // radians per pixel while the mouse is captured
+  dragSpeed: 0.004, // and when dragging
 };

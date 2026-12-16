@@ -1,7 +1,7 @@
 # Changing the look
 
-Nearly everything is a number or colour in `src/design.js`: room size, wall and floor colours, lights, camera, the step,
-the person's size and speed, and the work.
+The space (size, surfaces, light, fog) is in `src/looks/`, one file per version: open one with `?look=hall`, `panels` or
+`stage`, or the 1-3 keys. Eye height, view angle, mouse speed, walking speed and the work are in `src/design.js`.
 
 ## References
 Photos go in `design/refs/`. The useful ones: 1-2 of the overall mood, 1 of the floor and walls, 1 of the lighting,
@@ -9,13 +9,15 @@ Photos go in `design/refs/`. The useful ones: 1-2 of the overall mood, 1 of the 
 
 ## The work on the wall
 Put the file in `public/exhibit/`, then in `src/design.js` set `exhibit.kind` to `stl`, `glb` or `image` and `exhibit.file`
-to `exhibit/<name>`. It is scaled to `height` and hung on the back wall.
+to `exhibit/<name>` (`none` leaves its place empty). It is scaled to `height` and hung on the back wall.
 - STL: no colour in the file, so `color`, `roughness` and `metalness` apply. If it lies on its back, flip `zUp`.
   Over about 100,000 triangles or 5 MB, reduce it first (Blender: Decimate).
 - GLB: keeps its own colours. Draco-compressed files are not supported yet.
 - Image: hangs flat, unlit. 2048 px on the long side is plenty.
 
 ## The person
+Not drawn at the moment: the view is through their eyes. This applies if they are shown again.
+
 The skeleton is Quaternius's universal rig. Checked 2026-12-15:
 
 | Source | Licence | Notes |
