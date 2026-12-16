@@ -1,6 +1,6 @@
 # Changing the look
 
-The space is in `src/space.js`, with its numbers at the top: size, fog, strip lights and their flicker, pointed lamps, works,
+The space is in `src/space.js`, with its numbers at the top: size, fog, strip lights and their flicker, the small rooms in the right wall (`NICHE`) and their lights, pointed lamps,
 pipes and cables. The cables and pipes are drawn by `src/overhead.js`. Eye height, lens, mouse speed, walking speed and the work are in `src/design.js`.
 
 ## References

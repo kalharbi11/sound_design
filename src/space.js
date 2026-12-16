@@ -1,11 +1,11 @@
 import {
-  BackSide, BoxGeometry, CircleGeometry, Color, CylinderGeometry, Data3DTexture, DataTexture, FogExp2, HemisphereLight, InstancedMesh,
+  BoxGeometry, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Data3DTexture, DataTexture, Float32BufferAttribute, FogExp2, HemisphereLight, InstancedMesh,
   LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PlaneGeometry, Quaternion, RedFormat, RepeatWrapping,
   ShaderMaterial, Vector2, Vector3, Vector4,
 } from 'three';
 import { buildOverhead } from './overhead.js';
 
-// The space: a dark, foggy hall with cables and pipes overhead and six works on the side walls.
+// The space: a dark, foggy hall with cables and pipes overhead and three small rooms set into the right wall.
 
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
 // One grid for everything: square wall panels in 3 full rows, and floor slabs exactly 2 wall panels wide, so the joints
@@ -13,6 +13,18 @@ import { buildOverhead } from './overhead.js';
 const TILE = 3.3;
 const ROOM = { width: TILE * 8, depth: TILE * 10, height: TILE * 3 };
 const EXPOSURE = 1;
+
+// Small open rooms set into the right wall: 2 wall panels wide, 1.5 high and one floor slab deep, with 1 panel of wall
+// between them and at each end. `at` is the middle of each (z); they are evenly spaced around 0.
+const NICHE = { width: TILE * 2, height: TILE * 1.5, depth: TILE * 2, at: [-TILE * 3, 0, TILE * 3] };
+// Two of the hall's fluorescent strips against each small room's ceiling, side by side, pointing into the room.
+const NICHE_LIGHT = {
+  apart: TILE,             // metres between the two
+  light: 0.2,              // light each gives its room
+  face: 0.8,               // brightness of the plastic, 1 = as bright as the hall's
+  haze: 0.5,               // light hanging in the haze inside, 1 = as thick as in the hall
+  ambient: 0.6,            // light reaching everything in there evenly, 1 = as in the hall
+};
 
 const HAZE = {
   density: 0.076,          // per metre: higher hides the far walls sooner
@@ -47,15 +59,6 @@ const STRIP = {
   calm: [5, 14],           // seconds a flickering one stays still in between
 };
 
-// The works: three a side, all in the first half of the room.
-const WORK = { width: 2.4, height: 3, bottom: 0.75, border: 0.07, depth: 0.09, at: [1.65, 6.6, 11.55], canvas: 0.42 };
-// One lamp per work, hung from the grid and leaning towards the wall. Dark until the visitor is near its work;
-// only the nearest one lights.
-const LAMP = {
-  fromWall: 4.6, y: 7.6, strength: 80, angle: 24,
-  near: 5.5,               // metres from the work at which its lamp comes on
-  rise: 0.9, fall: 1.6,    // roughly how many seconds it takes to light up and to fade
-};
 // Pointed lamps aimed straight down between the cables: x, z, strength. The ones in the far half are only just on.
 const DOWN = { y: 8.25, angle: 15, at: [[0.9, 11.55, 22], [-1.1, 4.95, 24], [5.5, 4.95, 18], [-5.6, 4.95, 18], [1.5, -4.95, 16], [-4.6, -8.25, 12], [7.8, -11.55, 10]] };
 
@@ -78,13 +81,10 @@ const RISE = 0.3;
 const SOFT = [0.12, 0.16];
 
 const f = (n) => Number(n).toFixed(5);
-const LAMPS = [-1, 1].flatMap((side) => WORK.at.map((z) => {
-  const at = new Vector3(side * (ROOM.width / 2 - LAMP.fromWall), LAMP.y, z);
-  const aim = new Vector3(side * ROOM.width / 2, WORK.bottom + WORK.height / 2, z);
-  return { at, aim: aim.sub(at).normalize(), strength: 0, angle: LAMP.angle, work: [side * ROOM.width / 2, z] };
-})).concat(DOWN.at.map(([x, z, strength]) => ({ at: new Vector3(x, DOWN.y, z), aim: new Vector3(0, -1, 0), strength, angle: DOWN.angle })));
+const LAMPS = DOWN.at.map(([x, z, strength]) => ({ at: new Vector3(x, DOWN.y, z), aim: new Vector3(0, -1, 0), strength, angle: DOWN.angle }));
 // Each strip lights the room from two points, so its glow is long rather than round.
 const POINTS = STRIP.at.flatMap(([x, z]) => [-1, 1].map((end) => [x, STRIP.y, z + end * STRIP.length * 0.28]));
+const NICHE_STRIP_Y = NICHE.height - STRIP.housing - 0.012; // their faces: the housing touches the ceiling
 
 const vertexShader = /* glsl */`
   #define COUNT ${POINTS.length}
@@ -113,7 +113,11 @@ const vertexShader = /* glsl */`
     #else
       vTone = 0.0;
       #ifdef STRIP
-        vTone = uPower[gl_InstanceID * 2];
+        #ifdef NICHE
+          vTone = ${f(NICHE_LIGHT.face * STRIP.light / 2)};
+        #else
+          vTone = uPower[gl_InstanceID * 2];
+        #endif
       #endif
       #ifdef LENS
         vTone = uLampAt[gl_InstanceID].w / (uLampAt[gl_InstanceID].w + 8.0);
@@ -128,6 +132,7 @@ const fragmentShader = /* glsl */`
   #define COUNT ${POINTS.length}
   #define LAMPS ${LAMPS.length}
   const vec3 HALF = vec3(${f(ROOM.width / 2)}, ${f(ROOM.height)}, ${f(ROOM.depth / 2)});
+  const vec3 ROOMLET = vec3(${f(NICHE.depth)}, ${f(NICHE.height)}, ${f(NICHE.width / 2)}); // a small room: depth, height, half width
   const float RISE = ${f(RISE)};
   const vec2 SOFT = vec2(${SOFT.map(f)});
   const float SIGMA = ${f(HAZE.density)};
@@ -156,6 +161,34 @@ const fragmentShader = /* glsl */`
 
   float lit(float z) { return mix(${f(DARK.level)}, 1.0, smoothstep(${f(DARK.to)}, ${f(DARK.from)}, z)); }
 
+  // ---- The small rooms. Walls block light: it only passes between a small room and the hall through the opening.
+  // Middle (z) of the small room nearest to z
+  float middle(float z) { return ${f(NICHE.at[1] - NICHE.at[0])} * clamp(floor(z / ${f(NICHE.at[1] - NICHE.at[0])} + 0.5), -1.0, 1.0); }
+  // Each of the two strips lights its room from two points.
+  vec3 nicheLight(int i, float mid) {
+    return vec3(HALF.x + ROOMLET.x * 0.5 + (i % 2 == 0 ? -1.0 : 1.0) * ${f(STRIP.length * 0.28)}, ${f(NICHE_STRIP_Y)}, mid + (i < 2 ? -0.5 : 0.5) * ${f(NICHE_LIGHT.apart)});
+  }
+  // How much of a light at p + L is seen from p through the opening; the shadow's edge softens with distance.
+  float through(vec3 p, vec3 L, float mid) {
+    float t = (HALF.x - p.x) / L.x;
+    vec2 at = p.yz + L.yz * t;
+    float soft = 0.02 + 0.5 * t;
+    return smoothstep(-soft, soft, ROOMLET.y - at.x) * smoothstep(-soft, soft, ROOMLET.z - abs(at.y - mid));
+  }
+  // Light a strip leaves in the haze along a stretch of the view ray. v: from the strip to where the stretch starts.
+  // The same sums as for the hall's strips in main(), which have part of them worked out beforehand.
+  float hang(vec3 v, vec3 dir, float len) {
+    float B = dot(dir, v), C = dot(v, v), H = -v.y;
+    float end = dir.y > 0.0 ? clamp(H / dir.y, 0.0, len) : len;
+    float Bl = B - RISE * dir.y, Cl = C + 2.0 * RISE * H + RISE * RISE + SOFT.x, ql = Cl - Bl * Bl;
+    H += RISE;
+    float beam = ((H * (end + Bl) + dir.y * (Bl * end + Cl)) / sqrt(end * (end + 2.0 * Bl) + Cl) - (H * Bl + dir.y * Cl) / sqrt(Cl)) / ql;
+    C += SOFT.y;
+    float q = C - B * B;
+    float halo = ((len + B) / sqrt(len * (len + 2.0 * B) + C) - B / sqrt(C)) / q;
+    return (${f(HAZE.beam)} * max(beam, 0.0) + ${f(HAZE.halo)} * halo) * exp(-SIGMA * (clamp(-B, 0.0, len) + sqrt(q)));
+  }
+
   // Light a pointed lamp leaves in the haze along the view ray: a few samples inside its cone, packed closest to the lamp.
   float shaft(vec3 dir, float len, vec3 at, vec3 axis, float edge, float jitter) {
     vec3 co = cameraPosition - at;
@@ -183,27 +216,30 @@ const fragmentShader = /* glsl */`
   }
 
   void main() {
-    #ifdef SHELL
-      vec3 n = -normalize(vNormal); // the room is a box seen from inside
-    #else
-      vec3 n = normalize(vNormal);
-    #endif
+    vec3 n = normalize(vNormal);
     vec3 ray = vPos - cameraPosition;
     float far = length(ray);
     ray /= far;
+
+    float mid = middle(vPos.z);
+    // In a small room: the surface, the visitor. A pixel on the hall's far corners can land just past the wall, hence all three.
+    bool inside = vPos.x > HALF.x + 0.003 && vPos.y < ROOMLET.y + 0.1 && abs(vPos.z - mid) < ROOMLET.z + 0.1;
+    bool here = cameraPosition.x > HALF.x;
+    float door = (HALF.x - cameraPosition.x) / ray.x; // where the view passes the opening, if it does
+    float hall = inside ? (here ? 0.0 : door) : far;  // how much of the view is through the hall's haze
 
     // ---- What the surface is made of
     float albedo = ${f(CONCRETE.metal)};
     #ifdef TONED
       albedo = vTone;
     #endif
-    #ifdef CANVAS
-      albedo = ${f(WORK.canvas)} * (0.94 + 0.12 * texture2D(uGrain, vPos.zy * 1.3).r);
-    #endif
     float sheen = 0.0;
     float open = 1.0;
     #ifdef SHELL
       vec3 edge = vec3(HALF.x - abs(vPos.x), min(vPos.y, HALF.y - vPos.y), HALF.z - abs(vPos.z));
+      if (inside) edge = vec3(HALF.x + ROOMLET.x - vPos.x, min(vPos.y, ROOMLET.y - vPos.y), ROOMLET.z - abs(vPos.z - mid));
+      else if (vPos.x > 0.0 && n.y > 0.5) edge.x = length(vec2(edge.x, max(ROOMLET.z - abs(vPos.z - mid), 0.0))); // no wall at an opening
+      edge = max(edge, 0.0);
       if (abs(n.y) > 0.5) {
         vec2 p = vPos.xz;
         vec4 a = texture2D(uGrain, p * 0.31);
@@ -211,8 +247,8 @@ const fragmentShader = /* glsl */`
         vec4 c = texture2D(uGrain, mat2(0.6, -0.8, 0.8, 0.6) * p * 1.13);
         open = (1.0 - 0.45 * exp(-edge.x * 1.6)) * (1.0 - 0.45 * exp(-edge.z * 1.6));
         if (n.y > 0.0) {
-          vec2 slab = p / ${f(TILE * 2)} + vec2(0.0, 0.5);
-          float tone = hash(floor(slab)) - 0.5;
+          vec2 slab = vec2(p.x, inside ? p.y - mid : p.y) / ${f(TILE * 2)} + vec2(0.0, 0.5); // each small room is one whole slab
+          float tone = hash(floor(slab) + (inside ? mid : 0.0)) - 0.5;
           float line = min(joint(slab.x, 0.0017), joint(slab.y, 0.0017));
           float grime = min(joint(slab.x, 0.03 + 0.03 * a.g), joint(slab.y, 0.03 + 0.03 * a.b));
           float worn = smoothstep(0.35, 0.75, b.g);
@@ -250,6 +286,7 @@ const fragmentShader = /* glsl */`
       float r2 = dot(L, L) + 0.15;
       float r = sqrt(r2);
       float fade = exp(-SIGMA * r) * uPower[i];
+      if (inside) fade *= through(vPos, L, mid);
       float down = max(L.y, 0.0);
       direct += down * down * max(dot(L, n), 0.0) / (r2 * r2 * r) * fade;
       #ifndef SHELL
@@ -267,16 +304,38 @@ const fragmentShader = /* glsl */`
       // The lamp point sits a little above the face, so the haze is brightest right at the glass.
       vec3 v = cameraPosition - uPanels[i];
       float B = dot(ray, v), C = dot(v, v), H = -v.y;
-      float end = ray.y > 0.0 ? min(far, H / ray.y) : far;
+      float end = ray.y > 0.0 ? min(hall, H / ray.y) : hall;
       float Bl = B - RISE * ray.y, Cl = C + 2.0 * RISE * H + RISE * RISE + SOFT.x, ql = Cl - Bl * Bl;
       H += RISE;
       float beam = ((H * (end + Bl) + ray.y * (Bl * end + Cl)) / sqrt(end * (end + 2.0 * Bl) + Cl)
                   - (H * Bl + ray.y * Cl) * uStart[i].x) / ql;
       C += SOFT.y;
       float q = C - B * B;
-      float halo = ((far + B) / sqrt(far * (far + 2.0 * B) + C) - B * uStart[i].y) / q;
-      float near = clamp(-B, 0.0, far);
+      float halo = ((hall + B) / sqrt(hall * (hall + 2.0 * B) + C) - B * uStart[i].y) / q;
+      float near = clamp(-B, 0.0, hall);
       glow += (${f(HAZE.beam)} * max(beam, 0.0) + ${f(HAZE.halo)} * halo) * exp(-SIGMA * (near + sqrt(q))) * uPower[i];
+    }
+
+    // ---- The small rooms' strips: light on surfaces, and in the stretch of haze inside the room
+    #ifdef SHELL
+      for (int i = 0; i < 4; i++) {
+        vec3 L = nicheLight(i, mid) - vPos;
+        float r2 = dot(L, L) + 0.15, r = sqrt(r2);
+        float fade = exp(-SIGMA * r) * ${f(NICHE_LIGHT.light / 2)};
+        if (!inside) fade *= through(vPos, L, mid);
+        direct += (0.3 * r + 0.7 * max(L.y, 0.0)) * max(dot(L, n), 0.0) / (r2 * r2) * fade;
+        if (sheen > 0.0) {
+          float along = max(dot(L, bounce), 0.0);
+          float miss = (r2 - along * along) / (0.35 + 0.028 * r2);
+          gloss += fade / ((1.0 + miss) * (1.0 + miss));
+        }
+      }
+    #endif
+    if (inside || here) {
+      float from = here ? 0.0 : door, to = inside ? far : door;
+      float which = inside ? mid : middle(cameraPosition.z), sum = 0.0;
+      for (int i = 0; i < 4; i++) sum += hang(cameraPosition + ray * from - nicheLight(i, which), ray, to - from);
+      glow += sum * exp(-SIGMA * from) * ${f(NICHE_LIGHT.light / 2 * NICHE_LIGHT.haze)};
     }
 
     // ---- The pointed lamps
@@ -288,7 +347,7 @@ const fragmentShader = /* glsl */`
       float r2 = dot(L, L), r = sqrt(r2);
       float inside = smoothstep(uLampAim[i].w, 1.0, -dot(L, uLampAim[i].xyz) / r);
       wash += inside * inside * max(dot(L, n), 0.0) / (r * r2 + 0.1) * exp(-SIGMA * r) * uLampAt[i].w;
-      shafts += shaft(ray, far, uLampAt[i].xyz, uLampAim[i].xyz, uLampAim[i].w, jitter) * uLampAt[i].w;
+      shafts += shaft(ray, hall, uLampAt[i].xyz, uLampAim[i].xyz, uLampAim[i].w, jitter) * uLampAt[i].w;
     }
     glow += shafts * ${f(HAZE.shafts / 80)};
 
@@ -319,7 +378,8 @@ const fragmentShader = /* glsl */`
       #endif
     #else
       float up = 0.5 + 0.5 * n.y;
-      color = uLight * albedo * (direct * ${f(LIGHT.pool)} + wash + spill * ${f(LIGHT.spill)} + ${f(LIGHT.ambient)} * lit(vPos.z) * open * (0.8 + 0.2 * up));
+      float even = mix(lit(vPos.z), ${f(NICHE_LIGHT.ambient)}, smoothstep(0.0, 2.0, vPos.x - HALF.x));
+      color = uLight * albedo * (direct * ${f(LIGHT.pool)} + wash + spill * ${f(LIGHT.spill)} + ${f(LIGHT.ambient)} * even * open * (0.8 + 0.2 * up));
       float facing = 1.0 - max(dot(-ray, n), 0.0);
       color += uLight * gloss * sheen * ${f(LIGHT.sheen)} * (0.02 + 0.3 * pow(facing, 5.0));
     #endif
@@ -417,6 +477,50 @@ function driftTexture() {
   return texture;
 }
 
+// The hall's floor, walls and ceiling with the small rooms opening off it, all facing inwards.
+function shellGeometry() {
+  const position = [], normal = [], index = [];
+  const lap = 0.002; // pieces overlap by a hair, or the background shows through as specks where they meet
+  const quad = (o, u, v) => {
+    const first = position.length / 3, n = new Vector3(...u).cross(new Vector3(...v)).normalize();
+    const p = lap / Math.hypot(...u), q = lap / Math.hypot(...v);
+    for (const [a, b] of [[-p, -q], [1 + p, -q], [1 + p, 1 + q], [-p, 1 + q]]) {
+      position.push(...o.map((c, i) => c + a * u[i] + b * v[i]));
+      normal.push(...n);
+    }
+    index.push(first, first + 1, first + 2, first, first + 2, first + 3);
+  };
+  // Every side of a box but the ones left out
+  const box = ([x0, y0, z0], [x1, y1, z1], without) => {
+    const X = [x1 - x0, 0, 0], Y = [0, y1 - y0, 0], Z = [0, 0, z1 - z0];
+    quad([x0, y0, z0], Z, X);
+    quad([x0, y1, z0], X, Z);
+    quad([x0, y0, z0], X, Y);
+    quad([x0, y0, z1], Y, X);
+    if (without !== 'left') quad([x0, y0, z0], Y, Z);
+    if (without !== 'right') quad([x1, y0, z0], Z, Y);
+  };
+  const wall = ROOM.width / 2, end = ROOM.depth / 2, half = NICHE.width / 2;
+  box([-wall, 0, -end], [wall, ROOM.height, end], 'right');
+  let z = -end;
+  const panel = (to, bottom, top) => quad([wall, bottom, z], [0, 0, to - z], [0, top - bottom, 0]);
+  for (const mid of [...NICHE.at, null]) {
+    const to = mid === null ? end : mid - half;
+    panel(to, 0, NICHE.height);
+    panel(to, NICHE.height, ROOM.height);
+    if (mid === null) break;
+    z = to;
+    panel(mid + half, NICHE.height, ROOM.height); // above the opening
+    z = mid + half;
+    box([wall, 0, mid - half], [wall + NICHE.depth, NICHE.height, mid + half], 'left');
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(normal, 3));
+  g.setIndex(index);
+  return g;
+}
+
 // parts: [x, y, z, width, height, depth, turn]
 function boxes(parts, material, geometry = new BoxGeometry()) {
   const mesh = new InstancedMesh(geometry, material, parts.length);
@@ -452,7 +556,7 @@ function flickering() {
 }
 
 export default {
-  room: ROOM,
+  room: { ...ROOM, niches: NICHE },
   start: { x: 0, z: 15 },
   blocks: [], // things to bump into: { x, z, width, depth }
   exposure: EXPOSURE,
@@ -475,15 +579,14 @@ export default {
       uGrain: { value: grainTexture(renderer) },
       uDrift: { value: driftTexture() },
     };
-    const material = (defines, options) => {
-      const m = new ShaderMaterial({ vertexShader, fragmentShader, defines, ...options });
+    const material = (defines) => {
+      const m = new ShaderMaterial({ vertexShader, fragmentShader, defines });
       m.uniforms = uniforms;
       return m;
     };
 
     const { width, depth, height } = ROOM;
-    const shell = new Mesh(new BoxGeometry(width, height, depth), material({ SHELL: 1 }, { side: BackSide }));
-    shell.position.y = height / 2;
+    const shell = new Mesh(shellGeometry(), material({ SHELL: 1 }));
 
     const random = randomizer(3);
     const metal = [];
@@ -502,13 +605,9 @@ export default {
     }
     for (const x of [-TILE * 2, 0, TILE * 2]) metal.push([x, GRID.top - 0.12, 0, 0.14, 0.24, depth]);
 
-    const canvases = [];
-    for (const side of [-1, 1]) for (const z of WORK.at) {
-      const x = side * (width / 2 - WORK.depth / 2), y = WORK.bottom + WORK.height / 2, edge = WORK.border;
-      metal.push([x, y - WORK.height / 2 + edge / 2, z, WORK.depth, edge, WORK.width], [x, y + WORK.height / 2 - edge / 2, z, WORK.depth, edge, WORK.width]);
-      for (const end of [-1, 1]) metal.push([x, y, z + end * (WORK.width - edge) / 2, WORK.depth, WORK.height, edge]);
-      canvases.push([side * (width / 2 - WORK.depth * 0.3), y, z, WORK.depth * 0.6, WORK.height - edge * 2, WORK.width - edge * 2]);
-    }
+    // The small rooms' strips: x, y, z of the middle of each face
+    const nicheStrips = NICHE.at.flatMap((z) => [-0.5, 0.5].map((side) => [width / 2 + NICHE.depth / 2, NICHE_STRIP_Y, z + side * NICHE_LIGHT.apart]));
+    for (const [x, y, z] of nicheStrips) metal.push([x, y + STRIP.housing / 2 + 0.012, z, STRIP.length + 0.08, STRIP.housing, STRIP.width + 0.1]);
 
     // Boxes no cable may enter: x, z, half width, half depth, lowest point
     const keepClear = [
@@ -525,36 +624,22 @@ export default {
       turn.setFromUnitVectors(new Vector3(0, 0, 1), aim);
       bodies.setMatrixAt(i, matrix.compose(at.clone().addScaledVector(aim, -0.19), turn, one));
       lenses.setMatrixAt(i, matrix.compose(at, turn, one));
-      const hook = aim.x ? GRID.top : height;
-      metal.push([at.x - aim.x * 0.19, (at.y + 0.2 + hook) / 2, at.z, 0.03, hook - at.y - 0.2, 0.03]);
+      metal.push([at.x, (at.y + 0.2 + height) / 2, at.z, 0.03, height - at.y - 0.2, 0.03]);
     });
-    // The wall lamps hang between beams, so a rail carries each row
-    for (const side of [-1, 1]) metal.push([side * (width / 2 - LAMP.fromWall - 0.12), GRID.bottom + 0.06, 6.6, 0.08, 0.08, TILE * 5]);
-
     const face = new PlaneGeometry().rotateX(Math.PI / 2);
     const faces = boxes(STRIP.at.map(([x, z]) => [x, STRIP.y, z, STRIP.width, 1, STRIP.length]), material({ FACE: 1, STRIP: 1 }), face);
+    const nicheFaces = boxes(nicheStrips.map(([x, y, z]) => [x, y, z, STRIP.width, 1, STRIP.length, Math.PI / 2]), material({ FACE: 1, STRIP: 1, NICHE: 1 }), face);
     shell.renderOrder = 1; // drawn last, so hidden parts of the room cost nothing
-    scene.add(shell, boxes(metal, material({})), boxes(canvases, material({ CANVAS: 1 })), overhead, bodies, lenses, faces);
+    scene.add(shell, boxes(metal, material({})), overhead, bodies, lenses, faces, nicheFaces);
 
     const flicker = flickering();
-    let lit = null;
-    return (time, dt) => {
+    return (time) => {
       uniforms.uTime.value = time;
       STRIP.flicker.forEach((strip, i) => {
         const power = flicker[i](time) * STRIP.light / 2;
         uniforms.uPower.value[strip * 2] = uniforms.uPower.value[strip * 2 + 1] = power;
       });
       const { x, y, z } = camera.position;
-
-      // The lamp of the nearest work comes on. The one already lit keeps a little slack, so an edge can't flicker.
-      const away = (lamp) => Math.hypot(x - lamp.work[0], z - lamp.work[1]) - (lamp === lit ? 0.5 : 0);
-      const nearest = LAMPS.filter((lamp) => lamp.work).reduce((a, b) => (away(b) < away(a) ? b : a));
-      lit = away(nearest) < LAMP.near ? nearest : null;
-      LAMPS.forEach((lamp, i) => {
-        if (!lamp.work) return;
-        const at = uniforms.uLampAt.value[i], goal = lamp === lit ? LAMP.strength : 0;
-        at.w += (goal - at.w) * (1 - Math.exp((-3 * dt) / (goal ? LAMP.rise : LAMP.fall)));
-      });
 
       POINTS.forEach(([px, py, pz], i) => {
         const flat = (x - px) ** 2 + (z - pz) ** 2;
