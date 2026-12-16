@@ -11,7 +11,7 @@ Update the Status column when you finish something.
 | 4 | Sound: the owner's "C minor slow" patch plays in the hall | [SOUND.md](SOUND.md) | in progress |
 | 5 | Controls: faster walking by default, clear instructions that stay dimmed top left | below | done 2026-12-16 |
 | 6 | Merge into `main` on the PC | - | after 1-5 |
-| 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | repo is there, waiting for a GitHub sign-in on the PC |
+| 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | ready to push after part 6 |
 
 ## What the owner asked for
 - Each room has 2 or 3 panels, one to a wall. They are landscape, not big, set into the wall with a very small depth.
