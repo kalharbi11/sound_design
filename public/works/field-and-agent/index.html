@@ -1,0 +1,2022 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#121310;color:#e2ded3}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* light reading panel */
+.theory { --panel: #f3f1eb; --ink: #1b1c1a; --ink-2: #45463f; --ink-3: #6d6d66; --rule: rgba(27,28,26,0.22); --grid: rgba(27,28,26,0.1);
+  --amber: #2c6e5c; --amber-soft: rgba(44,110,92,0.22); --red: #a3402c; --red-soft: rgba(163,64,44,0.22); --teal: #6b5a2e; --violet: #5a4d96;
+  background: var(--panel); color: var(--ink); color-scheme: light; }
+.th em { font-style: italic; }
+.th h2 { font-size: 25px; }
+.cue { display: inline; color: #1f5546; background: #d5ece4; border: 1px solid rgba(44,110,92,0.35); border-radius: 2px; padding: 1px 6px; font-family: var(--f-data); font-stretch: 85%; font-size: 13px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.q-eng { border-color: rgba(107,90,46,0.3); } .q-res { border-color: rgba(90,77,150,0.3); }
+/* drag hint */
+.draghint { display: flex; align-items: center; gap: 10px; font-family: var(--f-data); font-stretch: 85%; font-size: 13px; color: var(--amber); margin-bottom: 8px; }
+.draghint .pip { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 0 var(--amber-soft); animation: pip 1.6s ease-out infinite; flex: none; }
+@keyframes pip { 0% { box-shadow: 0 0 0 0 rgba(124,192,170,0.55); } 100% { box-shadow: 0 0 0 12px rgba(124,192,170,0); } }
+.mapbox.hint { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber-soft), 0 0 28px rgba(124,192,170,0.12); }
+.draghint.done { color: var(--ink-3); } .draghint.done .pip { animation: none; background: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style></head><body>
+<title>Field and Agent v2</title>
+<meta name="claude:search" content="A dark interactive sound piece: drag a point across a two-by-two map of field versus agent and steady versus irregular timing, and slowly morphing pads and a synthesized low chant respond. An event tape logs chant syllables, knocks and tape breaks. A scrolling panel beside it explains the theory and sources behind the map, from soundscape research and auditory perception.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@300;400;500&family=IM+Fell+English:ital@0;1&family=Martian+Mono:wdth,wght@75..112.5,300..500&display=swap">
+<style>
+/* Field and Agent v2: dark codex. Carbon paper, bone ink, verdigris for live state, cinnabar for the eerie. */
+:root {
+  --bg: #121310; --panel: #1c1d19; --panel-2: #262722; --ink: #e2ded3; --ink-2: #b3afa4; --ink-3: #7f7c73;
+  --rule: rgba(226, 222, 211, 0.24); --grid: rgba(226, 222, 211, 0.07); --amber: #7cc0aa; --amber-soft: rgba(124, 192, 170, 0.17);
+  --red: #e08068; --red-soft: rgba(224, 128, 104, 0.15); --teal: #c9b27a; --violet: #a99bd6; --on-accent: #121310;
+  --f-display: 'Grenze', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif; --f-text: 'IM Fell English', 'Iowan Old Style', Georgia, serif; --f-data: 'Martian Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-text); font-size: 16.5px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 20px; border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+h1 { font-family: var(--f-display); font-weight: 300; font-size: clamp(44px, 9vw, 96px); line-height: 0.85; margin: 0; letter-spacing: 0.03em; }
+.sub { color: var(--ink-2); max-width: 64ch; margin: 6px 0 0; }
+.micro { font-family: var(--f-data); font-stretch: 75%; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.stamp { font-family: var(--f-data); color: var(--amber); font-size: 12px; letter-spacing: 0.06em; }
+.start { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--amber); background: transparent; color: var(--amber); padding: 10px 16px; border-radius: 3px; cursor: pointer; font-family: var(--f-data); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.start .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.start.live { background: var(--amber); color: var(--on-accent); }
+.start.live .dot { background: var(--red); border-color: var(--red); }
+/* bench: map and tape on the left, theory on the right at the same height */
+.bench { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.left { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.right { position: relative; min-width: 0; min-height: 420px; }
+@media (min-width: 900px) { .bench { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); align-items: stretch; } }
+.box { background: var(--panel); border: 1px solid var(--rule); border-radius: 2px; padding: 14px; min-width: 0; box-shadow: 0 1px 0 var(--rule); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+canvas { display: block; width: 100%; }
+#map, #tape { background-color: var(--panel-2); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid var(--rule); }
+#map { aspect-ratio: 1 / 1; max-width: 100%; border-radius: 2px; touch-action: none; cursor: crosshair; }
+#tape { height: 120px; border-radius: 2px; }
+.reading { display: grid; gap: 4px; margin-top: 10px; }
+.reading .q { font-family: var(--f-display); font-weight: 300; font-size: 36px; line-height: 1; }
+.reading .q.eerie { color: var(--red); }
+.reading p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { border: 1px solid var(--rule); background: var(--bg); border-radius: 2px; font-stretch: 80%; padding: 6px 9px; cursor: pointer; font-family: var(--f-data); font-size: 12px; }
+.opt:hover { border-color: var(--ink-3); }
+.opt[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-family: var(--f-data); font-size: 10.5px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+.nowplay { font-family: var(--f-data); font-stretch: 80%; font-size: 11px; color: var(--ink-3); margin-top: 8px; letter-spacing: 0.03em; }
+.nowplay b { color: var(--ink-2); font-weight: 400; }
+/* theory panel */
+.theory { padding: 0; display: flex; flex-direction: column; }
+@media (min-width: 900px) { .theory { position: absolute; inset: 0; } }
+.theory .thead { padding: 14px 18px 10px; border-bottom: 1px solid var(--rule); }
+.theory .tbody { padding: 4px 22px 26px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+@media (max-width: 899px) { .theory .tbody { max-height: none; } }
+.th { padding: 18px 0 6px; border-bottom: 1px solid var(--grid); max-width: none; }
+.th:last-child { border-bottom: 0; }
+.th h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.05; margin: 0 0 8px; }
+.th h3 { font-family: var(--f-data); font-stretch: 80%; font-weight: 400; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 16px 0 6px; }
+.th p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+.th .kick { font-family: var(--f-data); font-stretch: 80%; font-size: 11px; letter-spacing: 0.05em; color: var(--amber); margin-bottom: 8px; }
+.th strong { font-weight: 400; color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 3px; }
+.th ul.pts { margin: 0 0 12px; padding-left: 18px; }
+.th ul.pts li { margin: 0 0 5px; font-size: 15.5px; }
+.th ol.line { list-style: none; margin: 4px 0 14px; padding: 0 0 0 14px; border-left: 1px solid var(--amber); }
+.th ol.line li { margin: 0 0 9px; font-size: 15.5px; position: relative; }
+.th ol.line li::before { content: ''; position: absolute; left: -18px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--panel); border: 1px solid var(--amber); }
+.th ol.line b { font-family: var(--f-display); font-weight: 400; font-size: 18px; }
+.qc { font-family: var(--f-data); font-stretch: 80%; font-size: 12px; padding: 1px 6px; border-radius: 2px; border: 1px solid var(--rule); white-space: nowrap; }
+.q-abs { color: var(--amber); border-color: var(--amber-soft); }
+.q-eng { color: var(--teal); border-color: rgba(201,178,122,0.3); }
+.q-res { color: var(--violet); border-color: rgba(169,155,214,0.3); }
+.q-eer { color: var(--red); border-color: var(--red-soft); }
+.th.src ul.refs { list-style: none; margin: 0 0 8px; padding: 0; }
+.th.src ul.refs li { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; padding-left: 14px; text-indent: -14px; line-height: 1.4; }
+.th a { color: var(--amber); text-decoration: none; border-bottom: 1px dotted var(--amber); font-family: var(--f-data); font-stretch: 80%; font-size: 11px; }
+.th a:hover { color: var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="stamp">REC ● <span id="clock">00:00:00</span> · <span id="chordName">—</span></span>
+      <h1>Field and Agent</h1>
+      <p class="sub">A dark scene of pads and a low chant that change slowly over time. The map places the sound between field and agent, steady and irregular timing. Start the tape, then drag the point. Headphones help.</p>
+    </div>
+    <div class="hbtns"><button class="start" id="start" type="button"><span class="dot"></span><span id="startTxt">Start the tape</span></button></div>
+  </header>
+
+  <div class="bench">
+    <section class="left" aria-label="Map">
+      <div class="box mapbox hint" id="mapBox">
+        <div class="draghint" id="dragHint"><span class="pip"></span><span id="dragTxt">Drag the point across the map to move the sound, or pick a quadrant below</span></div>
+        <div class="row" style="margin-bottom:6px"><span class="micro">x · agency cues</span><span class="micro">y · timing</span></div>
+        <canvas id="map" width="760" height="760" aria-label="Field and agent map"></canvas>
+        <div class="opts" style="margin-top:8px" id="quads"></div>
+        <div class="reading"><span class="q" id="qName">—</span><p id="qText"></p></div>
+      </div>
+      <div class="box">
+        <div class="row" style="margin-bottom:6px"><span class="micro">Event tape · last 10 s</span><span class="micro" id="evRate"></span></div>
+        <canvas id="tape" width="840" height="240"></canvas>
+        <div class="legend" id="legend"><span><i style="background:var(--amber)"></i>chant syllables</span><span><i style="background:var(--red)"></i>knocks</span><span><i style="background:var(--violet)"></i>tape breaks</span><span><i style="background:var(--teal)"></i>frame pulse</span></div>
+        <div class="nowplay" id="nowPlay"></div>
+      </div>
+    </section>
+
+    <section class="right" aria-label="Theory and sources"><div class="box theory">
+      <div class="thead row"><span class="micro">Literature review · the field and agent model</span><span class="micro">scroll for sources</span></div>
+      <div class="tbody" id="theory"><section class="th">
+  <h2>1. Overview</h2>
+  <p>The map sorts sounds by two properties: how strongly a sound suggests that someone or something is acting, and how predictable its timing is. <span class="cue">Drag the point on the map to move the sound between the four quadrants.</span></p>
+  <p>The horizontal axis runs from <em>field</em> to <em>agent</em>. A field is a sound with stable statistics and no identifiable source, such as rain or a held drone. An agent is a sound that carries cues of a source with intent: voice-likeness, directed motion, approach, or a position behind the listener. The vertical axis runs from steady to irregular timing, meaning the degree to which a listener can anticipate when the next event will occur. Crossing the two axes gives four regions, labelled <span class="qc q-abs">Absorbing</span>, <span class="qc q-eng">Engaging</span>, <span class="qc q-res">Restless</span> and <span class="qc q-eer">Eerie</span>.</p>
+  <p>The model is a synthesis prepared in the Throat theory notes (2026) and has not been tested as a whole. Each axis rests on separate experimental work, reviewed below; the placement of examples within the quadrants is the author's own construction.</p>
+</section>
+
+<section class="th">
+  <h2>2. Origins of the model</h2>
+  <p>Two-dimensional maps of feeling are common in psychology and acoustics. The present model borrows their shape and changes what the axes measure.</p>
+  <ol class="line">
+    <li><b>Russell (1980)</b> proposed the <em>circumplex model of affect</em>, in which emotional states are arranged in a circle defined by two dimensions, pleasure–displeasure (valence) and arousal–sleepiness.</li>
+    <li><b>Axelsson, Nilsson and Berglund (2010)</b> asked listeners to rate recorded environments on a large set of adjectives. A principal components analysis found two main components, <em>pleasantness</em> (about 50% of the variance) and <em>eventfulness</em> (about 16%), with familiarity as a weaker third. The four corners of this space are usually described as calm, vibrant, chaotic and monotonous.</li>
+    <li><b>ISO 12913</b>, the international soundscape standard, adopted the pleasantness–eventfulness model together with a short questionnaire of eight attributes.</li>
+    <li><b>Throat notes (2026)</b> keep the two-by-two structure but replace the rated feeling with two of its probable causes: agency cues and temporal predictability.</li>
+  </ol>
+  <p>The reason for the change is a case the soundscape model handles poorly. A faint chant under a quiet room contains few events and is not pleasant, so it falls in the monotonous corner. Listeners would more likely describe it as eerie. The Perception and Space notes locate the difference in whether the single event present can be explained, which the pleasantness–eventfulness axes do not record. The soundscape model therefore remains the better instrument for measuring visitors' responses, and the field–agent model the better instrument for designing the sound.</p>
+</section>
+
+<section class="th">
+  <h2>3. The agency axis</h2>
+  <p>Some sounds are heard as coming from something that acts. Research on auditory warning cues and on animacy identifies which acoustic features produce this impression.</p>
+  <p>Neuhoff (1998) reported a <em>perceptual bias for rising tones</em>: listeners overestimate increases in loudness relative to equivalent decreases. Bach and colleagues (2008) described rising sound intensity as an intrinsic warning cue that activates the amygdala. Asutay and Västfjäll (2015) found that sounds occurring outside the visual field receive attentional and emotional priority and induce stronger negative responses. Tajadura-Jiménez and colleagues (2010) showed that approaching sounds intensify an emotional response that is already negative, with little effect for neutral or positive sounds.</p>
+  <p>A second line of work concerns motion. Tremoulet and Feldman (2000) found that a single moving dot is perceived as animate when it changes speed and direction without visible cause. Nielsen, Vuust and Wallentin (2015) extended this to a single moving sound source: ratings of animacy increased with changes in velocity and direction. In electroacoustic theory, Smalley (1997) describes the listener's tendency to relate sounds to sources and gestures as <em>source bonding</em>, and grades the remoteness of the implied source through orders of <em>surrogacy</em>. Chion (1994) calls the search for a sound's cause <em>causal listening</em>.</p>
+  <p>Agency alone does not determine the emotional value of a sound. Both <span class="qc q-eng">Engaging</span> and <span class="qc q-eer">Eerie</span> sit on the agent side of the map; timing separates them.</p>
+</section>
+
+<section class="th">
+  <h2>4. The timing axis</h2>
+  <p>A change in a steady sound draws attention, and a change that cannot be anticipated holds it. This is the basis of the vertical axis.</p>
+  <p>Sokolov (1963) described the <em>orienting response</em>, a set of physiological changes that follows any novel stimulus, and its decline with repetition, known as <em>habituation</em>. Herry and colleagues (2007) studied <em>temporal unpredictability</em> directly. Sequences of neutral pure tones presented at unpredictable intervals produced sustained amygdala activation in human participants and anxiety-like behaviour in mice, compared with the same tones at predictable intervals. The tones themselves carried no threat. Grupe and Nitschke (2013) integrate findings of this kind in the <em>Uncertainty and Anticipation Model of Anxiety</em>, in which uncertainty about a possible future threat drives anticipatory vigilance.</p>
+  <p>On this evidence the Throat notes treat timing as a stronger determinant of unease than the identity of the sound. Predictability also bears on pleasure: Cheung and colleagues (2019) found that musical pleasure depends jointly on uncertainty and surprise, a result discussed in the next section.</p>
+</section>
+
+<section class="th">
+  <h2>5. Engaging: agent cues with steady timing</h2>
+  <p>Examples in this quadrant include an ASMR whisper close to the ear, a hi-hat panned in time with the beat, and a chant in which the listener takes part. Each contains cues of a source, and each arrives on a schedule the listener can follow.</p>
+  <p>Cheung and colleagues (2019) modelled listeners' pleasure in chord sequences as a function of two quantities: <em>uncertainty</em> (how open the context was before a chord) and <em>surprise</em> (how unexpected the chord was). Pleasure was highest in two conditions: low uncertainty with high surprise, and high uncertainty with low surprise. A sound that moves unexpectedly within a stable rhythmic grid fits the first condition. The Throat notes extend this result by inference: the same motion at random times, on a source that cannot be identified, falls outside both conditions and moves toward the eerie.</p>
+  <p>Group synchrony offers a second account. McNeill (1995) used the term <em>muscular bonding</em> for the effect of moving together in time. Wiltermuth and Heath (2009) found that synchronous activity increased subsequent cooperation, and Tarr, Launay and Dunbar (2014) reviewed evidence linking synchrony to <em>self–other merging</em> and endorphin release. Hagen and Bryant (2003) proposed that music and dance function as a <em>coalition signalling system</em> that displays a group's cohesion to outsiders. The notes infer that the same synchrony is experienced as belonging by participants and as a show of strength by observers.</p>
+  <p>Steady timing also supports entrainment. Bernardi, Porta and Sleight (2006) found that breathing rate, heart rate and blood pressure rose with musical tempo and fell during pauses. Close, gentle sound can reduce arousal, but individual differences are large: Poerio and colleagues (2018) found that ASMR videos lowered heart rate and increased positive affect only in people who report experiencing ASMR. Huron (2006) offers a general account in his ITPRA theory of expectation, in which a fast negative reaction followed by a positive appraisal produces pleasure through <em>contrastive valence</em>. A predictable rhythm can be read as one way of supplying the safe appraisal.</p>
+</section>
+
+<section class="th">
+  <h2>6. Restless: field with irregular timing</h2>
+  <p>Examples in this quadrant include gusting wind, a creaking house and irregular crackle. None of these suggests an agent, yet listeners tend to remain alert while hearing them.</p>
+  <p>The clearest evidence comes from Herry and colleagues (2007), whose stimuli match this quadrant closely: neutral sounds with no source of concern, differing only in the predictability of their timing. Unpredictable timing alone was sufficient to sustain amygdala activity. Within the Uncertainty and Anticipation Model of Anxiety (Grupe and Nitschke, 2013), irregular events keep the listener in a state of anticipation because the next event cannot be prepared for.</p>
+  <p>The orienting response offers a related explanation. Each irregular event is a change against a steady background, and because the events do not form a pattern, habituation is unlikely to complete (an inference from Sokolov, 1963, in the Throat notes). In the soundscape model the nearest region is the <em>chaotic</em> corner, which combines high eventfulness with low pleasantness.</p>
+  <p>The distinction from <span class="qc q-eer">Eerie</span> rests on the agency axis. Causal listening in the restless quadrant usually succeeds: the listener can name the wind or the floor. The vigilance produced by irregular timing therefore has no attributed source. Small changes can move a sound across the boundaries. Giving a creak a direction of travel, or placing it behind the listener, adds agency cues and moves it toward the eerie. Regularising the timing, as in steady rain, moves it toward <span class="qc q-abs">Absorbing</span>.</p>
+</section>
+
+<section class="th">
+  <h2>7. Absorbing and Eerie</h2>
+  <p><span class="qc q-abs">Absorbing</span> sounds are dense and steady, such as rain, a sound bath or a slowly changing ambient piece. McDermott, Schemitsch and Simoncelli (2013) showed that for sound textures longer than a moderate duration, listeners retain <em>time-averaged statistics</em> and lose access to individual events. Merging many sources does not always produce calm, however. Bregman's (1990) principle of <em>common fate</em> holds that elements changing together are grouped into a single auditory object; a swarm whose elements share a direction is heard as one moving body, which carries agency cues. The Throat notes conclude that merging is calming only when the result has the properties of a field. Eno's (1978) description of ambient music as accommodating many levels of listening attention, Oliveros's practice of Deep Listening, and the steady beating of paired instruments in Balinese gamelan (<em>ombak</em>) are cited as examples.</p>
+  <p><span class="qc q-eer">Eerie</span> sounds combine agency cues with timing that cannot be anticipated, as in a faint chant, an approaching swarm or footsteps behind the listener. Fisher (2016) defines the eerie as a <em>failure of absence</em> or a <em>failure of presence</em>: something present where there should be nothing, or nothing present where there should be something. Chion (1994) uses the term <em>acousmêtre</em> for a voice heard without its source, which film tends to invest with unusual power. Barrett (2000) and Guthrie (1993) argue that humans readily attribute ambiguous events to agents, since a false detection costs less than a missed one. The Throat notes summarise the quadrant as implied agency that remains unconfirmed.</p>
+</section>
+
+<section class="th">
+  <h2>8. Factors that move a sound across the map</h2>
+  <p>The Throat notes rank the following findings by their apparent strength as design variables.</p>
+  <ul class="pts">
+    <li><strong>Timing.</strong> Temporal unpredictability engages the amygdala independently of sound identity (Herry and colleagues, 2007).</li>
+    <li><strong>Motion rate.</strong> Below roughly 10 Hz, alternation between the ears is heard as a moving source; at higher rates it is heard as timbral fluctuation (Vassilakis, 2004).</li>
+    <li><strong>Merging.</strong> Fusion of many sources reduces agency only when the fused result has stable statistics and no direction (McDermott and colleagues, 2013; Bregman, 1990).</li>
+    <li><strong>Position.</strong> Sounds from behind the listener or outside the visual field increase negative affect (Asutay and Västfjäll, 2015).</li>
+    <li><strong>Approach.</strong> Looming sounds amplify an existing emotional response (Tajadura-Jiménez and colleagues, 2010).</li>
+    <li><strong>Frame.</strong> A safe and chosen context allows an initial alarm response to be reappraised as pleasure (Huron, 2006).</li>
+  </ul>
+</section>
+
+<section class="th src">
+  <h2>Sources</h2>
+  <h3>Origins of the model</h3>
+  <ul class="refs">
+    <li>Russell, J. A. (1980). A circumplex model of affect. Journal of Personality and Social Psychology 39(6). <a href="https://pdodds.w3.uvm.edu/research/papers/others/1980/russell1980a.pdf" target="_blank" rel="noopener">link</a></li>
+    <li>Axelsson, Ö., Nilsson, M. E., and Berglund, B. (2010). A principal components model of soundscape perception. JASA 128(5). <a href="https://www.pubmed.gov/21110579/" target="_blank" rel="noopener">link</a></li>
+    <li>Summary of the soundscape components and their ISO 12913 adoption (DAGA 2021 paper). <a href="https://pub.dega-akustik.de/DAGA_2021/data/articles/000498.pdf" target="_blank" rel="noopener">link</a></li>
+    <li>Jeon, J. Y. and colleagues. Cross-cultural check of the soundscape attributes. <a href="https://dr.ntu.edu.sg/server/api/core/bitstreams/e18de614-b638-4db6-905b-d5a7b85ea195/content" target="_blank" rel="noopener">link</a></li>
+  </ul>
+  <h3>Agency cues</h3>
+  <ul class="refs">
+    <li>Neuhoff, J. (1998). Perceptual bias for rising tones. Nature 395. <a href="https://ideas.repec.org/a/nat/nature/v395y1998i6698d10.1038_25862.html" target="_blank" rel="noopener">link</a></li>
+    <li>Bach, D. and colleagues (2008). Rising sound intensity: an intrinsic warning cue activating the amygdala. Cerebral Cortex. <a href="https://edoc-vmtest.ub.unibas.ch/30439/1/bhm040.pdf" target="_blank" rel="noopener">link</a></li>
+    <li>Asutay, E., and Västfjäll, D. (2015). Attentional and emotional prioritization of the sounds occurring outside the visual field. Emotion. <a href="https://research.chalmers.se/en/publication/211514" target="_blank" rel="noopener">link</a></li>
+    <li>Tajadura-Jiménez, A., Väljamäe, A., Asutay, E., and Västfjäll, D. (2010). Embodied auditory perception: the emotional impact of approaching and receding sound sources. Emotion 10(2). <a href="https://research.chalmers.se/en/publication/130568" target="_blank" rel="noopener">link</a></li>
+    <li>Tremoulet, P., and Feldman, J. (2000). Perception of animacy from the motion of a single object. Perception 29. <a href="https://journals.sagepub.com/doi/10.1068/p3101" target="_blank" rel="noopener">link</a></li>
+    <li>Nielsen, R. H., Vuust, P., and Wallentin, M. (2015). Perception of animacy from the motion of a single sound object. Perception 44. <a href="https://journals.sagepub.com/doi/10.1068/p7688" target="_blank" rel="noopener">link</a></li>
+    <li>Smalley, D. (1997). Spectromorphology: explaining sound-shapes. Organised Sound 2(2). Surrogacy summary: <a href="https://www.musimediane.com/numero8/SEDDON/07-page07.html" target="_blank" rel="noopener">link</a></li>
+    <li>Chion, M. (1994). Audio-Vision. Columbia University Press. Listening modes summary: <a href="https://teach.dariah.eu/mod/lesson/view.php?id=303" target="_blank" rel="noopener">link</a></li>
+  </ul>
+  <h3>Timing, uncertainty and alarm</h3>
+  <ul class="refs">
+    <li>Sokolov, E. N. (1963). Perception and the Conditioned Reflex. Pergamon. Overview of the orienting response: <a href="https://en.wikipedia.org/wiki/Orienting_response" target="_blank" rel="noopener">link</a></li>
+    <li>Herry, C. and colleagues (2007). Processing of temporal unpredictability in human and animal amygdala. Journal of Neuroscience 27(22). <a href="https://cris.maastrichtuniversity.nl/en/publications/processing-of-temporal-unpredictability-in-human-and-animal-amygd" target="_blank" rel="noopener">link</a></li>
+    <li>Grupe, D., and Nitschke, J. (2013). Uncertainty and anticipation in anxiety: an integrated neurobiological and psychological perspective. Nature Reviews Neuroscience. <a href="https://www.psychiatry.wisc.edu/courses/Nitschke/seminar/Grupe%20&amp;%20Nitschke%202013%20NRN.pdf" target="_blank" rel="noopener">link</a></li>
+  </ul>
+  <h3>Pleasure, synchrony and entrainment</h3>
+  <ul class="refs">
+    <li>Cheung, V. K. M. and colleagues (2019). Uncertainty and surprise jointly predict musical pleasure and amygdala, hippocampus, and auditory cortex activity. Current Biology 29(23). <a href="https://cms.mus.cam.ac.uk/publications/cheung-uncertainty-surprise/" target="_blank" rel="noopener">link</a></li>
+    <li>Huron, D. (2006). Sweet Anticipation: Music and the Psychology of Expectation. MIT Press. <a href="https://mitpressbookstore.mit.edu/book/9780262582780" target="_blank" rel="noopener">link</a></li>
+    <li>Huron, D. A theory of the musically sublime (Stanford CCRMA talk). <a href="https://ccrma.stanford.edu/events/david-huron-theory-of-musically-sublime" target="_blank" rel="noopener">link</a></li>
+    <li>McNeill, W. (1995). Keeping Together in Time: Dance and Drill in Human History. Harvard University Press.</li>
+    <li>Wiltermuth, S., and Heath, C. (2009). Synchrony and cooperation. Psychological Science 20.</li>
+    <li>Tarr, B., Launay, J., and Dunbar, R. (2014). Music and social bonding: "self-other" merging and neurohormonal mechanisms. Frontiers in Psychology 5.</li>
+    <li>Hagen, E., and Bryant, G. (2003). Music and dance as a coalition signaling system. Human Nature. <a href="https://escholarship.org/uc/item/48c207b4" target="_blank" rel="noopener">link</a></li>
+    <li>Bernardi, L., Porta, C., and Sleight, P. (2006). Cardiovascular, cerebrovascular, and respiratory changes induced by different types of music in musicians and non-musicians: the importance of silence. Heart 92. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1860846/" target="_blank" rel="noopener">link</a></li>
+    <li>Vassilakis, P. (2004). Dichotic beats: perception of sound interference versus detection of sound-source motion. ICMPC8. <a href="https://www.acousticslab.org/papers/ICMPC8.htm" target="_blank" rel="noopener">link</a></li>
+    <li>Poerio, G. and colleagues (2018). More than a feeling: ASMR is characterized by reliable changes in affect and physiology. PLOS ONE. <a href="https://doaj.org/article/91d993963fe84ace8e7ac1fccc699275" target="_blank" rel="noopener">link</a></li>
+  </ul>
+  <h3>Texture, grouping and listening</h3>
+  <ul class="refs">
+    <li>McDermott, J., Schemitsch, M., and Simoncelli, E. (2013). Summary statistics in auditory perception. Nature Neuroscience. <a href="https://mcdermottlab.mit.edu/papers/McDermott_Schemitsch_Simoncelli_2013_summary_statistics.pdf" target="_blank" rel="noopener">link</a></li>
+    <li>Bregman, A. (1990). Auditory Scene Analysis: The Perceptual Organization of Sound. MIT Press. <a href="https://webpages.mcgill.ca/staff/Group2/abregm1/web/labbook.htm" target="_blank" rel="noopener">link</a></li>
+    <li>Eno, B. (1978). Ambient 1: Music for Airports, liner notes. <a href="https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports" target="_blank" rel="noopener">link</a></li>
+    <li>Oliveros, P. (2005). Deep Listening: A Composer's Sound Practice. Summary: <a href="https://sonicfield.org/wiki/attention" target="_blank" rel="noopener">link</a></li>
+    <li>Ombak, Balinese paired tuning. <a href="https://en.wikipedia.org/wiki/Ombak" target="_blank" rel="noopener">link</a></li>
+  </ul>
+  <h3>The eerie and agency detection</h3>
+  <ul class="refs">
+    <li>Fisher, M. (2016). The Weird and the Eerie. Repeater.</li>
+    <li>Barrett, J. (2000). Exploring the natural foundations of religion. Trends in Cognitive Sciences 4(1). <a href="https://ora.ox.ac.uk/objects/uuid:a13d5349-704f-47cf-b598-4d172fd58512" target="_blank" rel="noopener">link</a></li>
+    <li>Guthrie, S. (1993). Faces in the Clouds: A New Theory of Religion. Oxford University Press.</li>
+  </ul>
+  <h3>Project notes</h3>
+  <ul class="refs">
+    <li>Throat: theory notes, section 7, "Uncomfortable or comfortable: the field and agent map" (October 2026).</li>
+    <li>Throat: Perception and Space notes, "Two maps of comfort" (October 2026).</li>
+  </ul>
+</section>
+</div>
+    </div></section>
+  </div>
+</div>
+
+<script type="text/plain" id="smear">
+class Smear extends AudioWorkletProcessor {
+  static get parameterDescriptors() { return [{ name: 'density', defaultValue: 12 }, { name: 'size', defaultValue: 0.15 }, { name: 'spread', defaultValue: 1 }, { name: 'pitch', defaultValue: 0.005 }]; }
+  constructor() { super(); this.N = Math.floor(sampleRate * 4); this.L = new Float32Array(this.N); this.R = new Float32Array(this.N); this.w = 0; this.g = []; this.next = 0; this.s = 7; }
+  rnd() { let x = this.s; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; this.s = x; return x / 4294967296; }
+  process(ins, outs, P) { const inp = ins[0] || [], out = outs[0], oL = out[0], oR = out[1] || out[0], n = oL.length, sr = sampleRate, N = this.N;
+    const iL = inp[0], iR = inp[1] || inp[0], dens = P.density[0], size = P.size[0], spread = P.spread[0], pj = P.pitch[0];
+    const norm = 1 / Math.sqrt(Math.max(1, dens * size * 1.2));
+    for (let i = 0; i < n; i++) { this.L[this.w] = iL ? iL[i] : 0; this.R[this.w] = iR ? iR[i] : 0;
+      if (--this.next <= 0) { const len = Math.floor(size * sr * (0.6 + 0.8 * this.rnd())), rate = 1 + pj * (this.rnd() * 2 - 1) * 4;
+        const back = len * Math.max(1, rate) + 0.03 * sr + this.rnd() * spread * sr; const pos = (this.w - back + N * 4) % N;
+        this.g.push({ pos, len, t: 0, rate, pan: this.rnd() }); this.next = Math.max(1, Math.floor(sr / Math.max(0.5, dens) * (0.4 + 1.2 * this.rnd()))); }
+      let sl = 0, sr2 = 0;
+      for (let k = this.g.length - 1; k >= 0; k--) { const g = this.g[k]; const env = 0.5 - 0.5 * Math.cos(2 * Math.PI * g.t / g.len);
+        const p = g.pos, j = Math.floor(p), f = p - j, j0 = j % N, j1 = (j + 1) % N;
+        const a = (this.L[j0] + (this.L[j1] - this.L[j0]) * f) * env, b = (this.R[j0] + (this.R[j1] - this.R[j0]) * f) * env;
+        sl += a * (1 - g.pan) * 1.4 + b * 0.2; sr2 += b * g.pan * 1.4 + a * 0.2;
+        g.pos = (g.pos + g.rate) % N; if (++g.t >= g.len) this.g.splice(k, 1); }
+      oL[i] = sl * norm; if (oR !== oL) oR[i] = sr2 * norm; this.w = (this.w + 1) % N; }
+    return true; }
+}
+registerProcessor('smear', Smear);
+</script>
+
+<script type="text/plain" id="breaker">
+/* Breaker: the pad deteriorates like worn tape or a skipping disc. Poisson events (rate per second),
+   one at a time, each tens to a few hundred ms: dropout, skip (stutter), crush, drag (varispeed sag), oxide (HF loss). */
+class Breaker extends AudioWorkletProcessor {
+  static get parameterDescriptors() { return [{ name: 'rate', defaultValue: 0, minValue: 0, maxValue: 8 }, { name: 'depth', defaultValue: 0, minValue: 0, maxValue: 1 }]; }
+  constructor() { super(); this.M = 65535; this.L = new Float32Array(65536); this.R = new Float32Array(65536); this.w = 0; this.s = 99991; this.ev = null; this.burst = 0; }
+  rnd() { let x = this.s; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; this.s = x; return x / 4294967296; }
+  emit(kind, off, dur) { this.port.postMessage({ type: 'glitch', kind, t: currentTime + off / sampleRate, dur }); }
+  begin(off, d) { const sr = sampleRate, w = [0.9, 0.5 + 0.9 * d, 0.3 + 0.8 * d, 0.6, 0.9 - 0.3 * d];
+    let tot = 0; for (const v of w) tot += v; let u = this.rnd() * tot, k = 0; while (k < 4 && u >= w[k]) { u -= w[k]; k++; }
+    const e = { k, n: 0, fade: Math.floor(0.003 * sr) };
+    if (k === 0) { e.len = Math.floor((0.025 + this.rnd() * (0.06 + 0.2 * d)) * sr); e.floor = Math.max(0, 0.35 - 0.35 * d) * this.rnd(); e.fade = Math.floor(0.0025 * sr); }
+    else if (k === 1) { e.slice = Math.floor((0.03 + 0.09 * this.rnd()) * sr); e.reps = Math.min(6, 2 + Math.floor(this.rnd() * (1 + 4 * d))); e.len = e.slice * e.reps; e.p0 = this.w - e.slice; e.xf = Math.floor(0.002 * sr); }
+    else if (k === 2) { e.len = Math.floor((0.05 + this.rnd() * (0.08 + 0.2 * d)) * sr); e.q = Math.pow(2, Math.round(8 - 4 * d * (0.5 + 0.5 * this.rnd())) - 1); e.hold = 2 + Math.floor(this.rnd() * (3 + 10 * d)); e.hc = 0; e.hl = 0; e.hr = 0; e.fade = Math.floor(0.004 * sr); }
+    else if (k === 3) { e.len = Math.floor((0.12 + this.rnd() * (0.12 + 0.2 * d)) * sr); e.D = (0.015 + 0.07 * d * (0.4 + 0.6 * this.rnd())) * e.len / Math.PI; }
+    else { e.len = Math.floor((0.08 + this.rnd() * (0.1 + 0.25 * d)) * sr); e.fmin = 600 + 2200 * (1 - d) * this.rnd(); e.att = 0.15 + 0.3 * d; e.init = false; }
+    this.ev = e; this.emit(['drop', 'skip', 'crush', 'drag', 'oxide'][k], off, e.len / sr); }
+  process(ins, outs, P) { const inp = ins[0] || [], out = outs[0], oL = out[0], oR = out[1] || out[0], n = oL.length, sr = sampleRate, M = this.M;
+    const iL = inp[0], iR = inp[1] || inp[0], rate = P.rate[0], depth = P.depth[0], L = this.L, R = this.R;
+    let trig = -1;
+    if (rate <= 0.0001) this.burst = 0;
+    else if (!this.ev) { if (this.burst > 0) { this.burst -= n; if (this.burst <= 0) trig = 0; } else if (this.rnd() < rate * n / sr) trig = Math.floor(this.rnd() * n); }
+    let w = this.w;
+    for (let i = 0; i < n; i++) { const xl = iL ? iL[i] : 0, xr = iR ? iR[i] : 0; L[w] = xl; R[w] = xr;
+      if (i === trig) { this.w = w; this.begin(i, depth); }
+      let yl = xl, yr = xr; const e = this.ev;
+      if (e) { const k = e.n, len = e.len, env = Math.min(1, k / e.fade, (len - k) / e.fade);
+        if (e.k === 0) { const g = 1 - (1 - e.floor) * env; yl *= g; yr *= g; }
+        else if (e.k === 1) { const j = k % e.slice, p = (e.p0 + j) & M, wv = Math.min(1, j / e.xf, (e.slice - j) / e.xf); yl = xl + (L[p] * wv - xl) * env; yr = xr + (R[p] * wv - xr) * env; }
+        else if (e.k === 2) { if (--e.hc <= 0) { e.hc = e.hold; e.hl = Math.round(xl * e.q) / e.q; e.hr = Math.round(xr * e.q) / e.q; } yl = xl + (e.hl - xl) * env; yr = xr + (e.hr - xr) * env; }
+        else if (e.k === 3) { const d = e.D * 0.5 * (1 - Math.cos(2 * Math.PI * k / len)), rp = w - d, i0 = Math.floor(rp), f = rp - i0, a = i0 & M, b = (i0 + 1) & M;
+          yl = L[a] + (L[b] - L[a]) * f; yr = R[a] + (R[b] - R[a]) * f; }
+        else { if (!e.init) { e.lpL = xl; e.lpR = xr; e.init = true; } const b = Math.sin(Math.PI * k / len), fc = 14000 * Math.pow(e.fmin / 14000, b), c = 1 - Math.exp(-2 * Math.PI * fc / sr);
+          e.lpL += (xl - e.lpL) * c; e.lpR += (xr - e.lpR) * c; const g = 1 - e.att * b; yl = e.lpL * g; yr = e.lpR * g; }
+        if (++e.n >= len) { this.ev = null; if (this.rnd() < 0.35 * depth) this.burst = Math.floor((0.03 + 0.25 * this.rnd()) * sr); } }
+      oL[i] = yl; if (oR !== oL) oR[i] = yr; w = (w + 1) & M; }
+    this.w = w; return true; }
+}
+registerProcessor('breaker', Breaker);
+</script>
+
+<script id="core-src">
+/* GUTTUR engine core.
+   One file, no DOM: runs in the offline harness (Node), in an AudioWorklet, and on the main thread.
+   Source: band-limited LF pulses decided per cycle at closure. Throat: tube-derived resonances
+   played through a ramped zero-delay SVF cascade. Group: leader, followers, one looseness axis. */
+(function (G) {
+'use strict';
+
+const VERSION = '1.0.0';
+const TAU = Math.PI * 2;
+const LN2 = Math.LN2;
+
+/* ------------------------------------------------------------------ utilities */
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smooth(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function dbToGain(db) { return Math.pow(10, db / 20); }
+function hash(a, b, c, d) {
+  let h = 2166136261 ^ (a | 0);
+  h = Math.imul(h ^ (b | 0), 16777619);
+  h = Math.imul(h ^ (c | 0), 2246822519);
+  h = Math.imul(h ^ (d | 0), 3266489917);
+  h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); h ^= h >>> 16;
+  return h >>> 0;
+}
+function h01(a, b, c, d) { return hash(a, b, c, d) / 4294967296; }
+function h11(a, b, c, d) { return h01(a, b, c, d) * 2 - 1; }
+
+/* ------------------------------------------------------------------ FFT */
+function fft(re, im, inverse) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (inverse ? TAU : -TAU) / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+
+/* ------------------------------------------------------------------ LF glottal pulse tables
+   Rd runs from pressed (0.3) to breathy (2.7). Each Rd has 8 levels of detail; level l holds
+   harmonics up to 512>>l with a raised-cosine taper over the top 30%, so a table never
+   contains a harmonic above the pitch it serves. */
+const RD_MIN = 0.3, RD_MAX = 2.7, N_RD = 17, RD_STEP = (RD_MAX - RD_MIN) / (N_RD - 1);
+const N_LEV = 8, H0 = 512, S0 = 16384, FLOW_N = 256;
+
+function lfParams(Rd) {
+  const Ra = -0.01 + 0.048 * Rd, Rk = 0.224 + 0.118 * Rd;
+  const Rg = (Rk / 4) * (0.5 + 1.2 * Rk) / (0.11 * Rd - Ra * (0.5 + 1.2 * Rk));
+  const Ta = Ra, Tp = 1 / (2 * Rg), Te = Tp + Tp * Rk;
+  const eps = 1 / Ta, shift = Math.exp(-eps * (1 - Te)), Delta = 1 - shift;
+  let rhs = (1 / eps) * (shift - 1) + (1 - Te) * shift; rhs /= Delta;
+  const lower = -(Te - Tp) / 2 + rhs, upper = -lower;
+  const omega = Math.PI / Tp, s = Math.sin(omega * Te);
+  const y = -Math.PI * s * upper / (Tp * 2), z = Math.log(y), alpha = z / (Tp / 2 - Te);
+  const E0 = -1 / (s * Math.exp(alpha * Te));
+  return { Tp, Te, Ta, eps, shift, Delta, omega, alpha, E0 };
+}
+function lfSample(p, t) {
+  if (t > p.Te) return (-Math.exp(-p.eps * (t - p.Te)) + p.shift) / p.Delta;
+  return p.E0 * Math.exp(p.alpha * t) * Math.sin(p.omega * t);
+}
+
+function buildPulseTables() {
+  const M = 32768;
+  const sizes = [], hmax = [], base = [];
+  let total = 0;
+  for (let l = 0; l < N_LEV; l++) {
+    hmax.push(Math.max(2, H0 >> l)); sizes.push(l === 0 ? S0 : Math.min(S0, 64 * hmax[l]));
+    base.push(total); total += (sizes[l] + 1) * N_RD;
+  }
+  const data = new Float32Array(total);
+  const flow = new Float32Array(N_RD * (FLOW_N + 1));
+  const te = new Float32Array(N_RD);
+  const NH = 160, harm = new Float32Array(N_RD * NH);
+  const re = new Float64Array(M), im = new Float64Array(M);
+  for (let r = 0; r < N_RD; r++) {
+    const Rd = RD_MIN + r * RD_STEP;
+    const p = lfParams(Rd);
+    te[r] = p.Te;
+    let mean = 0;
+    for (let i = 0; i < M; i++) { re[i] = lfSample(p, i / M); im[i] = 0; mean += re[i]; }
+    mean /= M;
+    // flow (integral) for noise gating, normalised 0..1
+    let acc = 0, fmax = 1e-9; const fl = new Float64Array(M);
+    for (let i = 0; i < M; i++) { acc += re[i] - mean; fl[i] = acc; }
+    let fmin = Infinity; for (let i = 0; i < M; i++) { if (fl[i] < fmin) fmin = fl[i]; }
+    for (let i = 0; i < M; i++) { fl[i] -= fmin; if (fl[i] > fmax) fmax = fl[i]; }
+    for (let k = 0; k <= FLOW_N; k++) flow[r * (FLOW_N + 1) + k] = fl[Math.min(M - 1, Math.round(k / FLOW_N * (M - 1)))] / fmax;
+    fft(re, im, false);
+    for (let h = 1; h <= NH; h++) harm[r * NH + h - 1] = Math.hypot(re[h], im[h]) / M * 2;
+    for (let l = 0; l < N_LEV; l++) {
+      const S = sizes[l], H = hmax[l];
+      const xr = new Float64Array(S), xi = new Float64Array(S);
+      for (let h = 1; h <= H && h < S / 2; h++) {
+        const x = h / H;
+        const tap = x < 0.7 ? 1 : 0.5 * (1 + Math.cos(Math.PI * (x - 0.7) / 0.3));
+        const g = tap * S / M;
+        xr[h] = re[h] * g; xi[h] = im[h] * g;
+        xr[S - h] = re[h] * g; xi[S - h] = -im[h] * g;
+      }
+      fft(xr, xi, true);
+      const o = base[l] + r * (S + 1);
+      for (let i = 0; i < S; i++) data[o + i] = xr[i];
+      data[o + S] = xr[0];
+    }
+  }
+  return { data, flow, te, sizes, hmax, base, harm, NH };
+}
+
+/* ------------------------------------------------------------------ tube model
+   A 34-section area function from glottis (x=0) to lips (x=1) at a reference length of
+   17.5 cm. Controls: vowel path (u o a e i), pharynx narrowing (the ع squeeze), mouth
+   opening, ring (epilarynx narrowing). Resonances come from the zeros of the chain-matrix
+   element M22 (closed glottis, open lips with end correction). They are solved once on a
+   grid; length scales every resonance by 17.5/L exactly. */
+const TUBE_NS = 34, L_REF = 17.5, C_SOUND = 35000, N_RES = 10;
+const VOWEL_ANCHORS = [
+  /* u */ [[0, 0.6], [0.06, 1.2], [0.12, 3.0], [0.32, 5.5], [0.45, 3.0], [0.53, 0.6], [0.58, 0.45], [0.68, 3.0], [0.82, 6.5], [0.9, 2.0], [0.93, 0.25], [1, 0.2]],
+  /* o */ [[0, 0.6], [0.06, 1.2], [0.12, 1.8], [0.3, 1.5], [0.42, 1.2], [0.52, 1.6], [0.66, 4.5], [0.84, 6.0], [0.9, 2.0], [0.93, 0.6], [1, 0.5]],
+  /* a */ [[0, 0.6], [0.06, 1.2], [0.12, 0.9], [0.25, 0.55], [0.42, 0.7], [0.55, 2.2], [0.68, 4.6], [0.82, 6.0], [0.92, 5.2], [1, 3.8]],
+  /* e */ [[0, 0.6], [0.06, 1.2], [0.12, 2.6], [0.3, 4.5], [0.5, 3.2], [0.65, 1.6], [0.78, 1.1], [0.88, 1.6], [0.95, 2.4], [1, 2.6]],
+  /* i */ [[0, 0.6], [0.06, 1.2], [0.12, 3.2], [0.3, 7.0], [0.48, 6.0], [0.62, 2.2], [0.72, 0.5], [0.82, 0.32], [0.9, 0.7], [0.96, 1.6], [1, 2.0]]
+];
+const VOWEL_NAMES = ['u', 'o', 'a', 'e', 'i'];
+function profileAt(cp, x) {
+  for (let i = 1; i < cp.length; i++) if (x <= cp[i][0]) {
+    const x0 = cp[i - 1][0], a0 = cp[i - 1][1], x1 = cp[i][0], a1 = cp[i][1];
+    const t = (x - x0) / (x1 - x0); const d = (1 - t) * Math.sqrt(a0) + t * Math.sqrt(a1); return d * d;
+  }
+  return cp[cp.length - 1][1];
+}
+function areaFunction(vowel, pharynx, mouth, ring, out) {
+  out = out || new Float64Array(TUBE_NS);
+  const pos = clamp(vowel, 0, 1) * 4; const i0 = Math.min(3, Math.floor(pos)); const t = pos - i0;
+  const mk = Math.pow(2, (clamp(mouth, 0, 1) - 0.5) * 4.4);
+  for (let i = 0; i < TUBE_NS; i++) {
+    const x = (i + 0.5) / TUBE_NS;
+    const d = (1 - t) * Math.sqrt(profileAt(VOWEL_ANCHORS[i0], x)) + t * Math.sqrt(profileAt(VOWEL_ANCHORS[i0 + 1], x));
+    let A = d * d;
+    const wp = Math.exp(-Math.pow((x - 0.27) / 0.09, 2)) * clamp(pharynx, 0, 1);      // pharyngeal squeeze
+    A = Math.pow(A, 1 - wp) * Math.pow(0.3, wp);
+    const wr = (1 - smooth(0.08, 0.16, x)) * clamp(ring, 0, 1) * 0.85;                 // epilarynx narrowing
+    A = Math.pow(A, 1 - wr) * Math.pow(0.22, wr);
+    const wm = smooth(0.76, 0.92, x);                                                   // lips and front cavity
+    A *= Math.pow(mk, wm);
+    out[i] = Math.max(0.05, A);
+  }
+  return out;
+}
+function tubeM22(A, L, f, ns) {
+  const l = L / ns;
+  const k = TAU * f * l / C_SOUND, cs = Math.cos(k), sn = Math.sin(k);
+  let a = 1, b = 0, c = 0, d = 1;
+  for (let i = 0; i < ns; i++) {
+    const Z = 1 / A[i], b2 = Z * sn, c2 = sn / Z;
+    const na = a * cs - b * c2, nb = a * b2 + b * cs, nc = c * cs + d * c2, nd = -c * b2 + d * cs;
+    a = na; b = nb; c = nc; d = nd;
+  }
+  const r = Math.sqrt(A[ns - 1] / Math.PI), ke = TAU * f * 0.8 * r / C_SOUND, ce = Math.cos(ke), se = Math.sin(ke);
+  const Z = 1 / A[ns - 1];
+  return -c * Z * se + d * ce;
+}
+function tubeResonances(A, L, n, out, amp) {
+  out = out || new Float64Array(n);
+  let found = 0, df = 25, f0 = 40, v0 = tubeM22(A, L, f0, TUBE_NS);
+  for (let f = f0 + df; f < 16000 && found < n; f += df) {
+    const v = tubeM22(A, L, f, TUBE_NS);
+    if (v0 * v < 0) {
+      let lo = f - df, hi = f, vl = v0;
+      for (let it = 0; it < 22; it++) { const m = 0.5 * (lo + hi), vm = tubeM22(A, L, m, TUBE_NS); if (vl * vm <= 0) hi = m; else { lo = m; vl = vm; } }
+      const fk = 0.5 * (lo + hi);
+      if (amp) { const dl = 0.25, dd = (tubeM22(A, L, fk + dl, TUBE_NS) - tubeM22(A, L, fk - dl, TUBE_NS)) / (2 * dl); amp[found] = -2 / (fk * dd); }
+      out[found++] = fk;
+    }
+    v0 = v;
+  }
+  for (; found < n; found++) { out[found] = found ? out[found - 1] * 1.15 : 500; if (amp) amp[found] = 0; }
+  return out;
+}
+const GRID = { nv: 9, np: 5, nm: 5, nr: 4 };
+function buildTubeGrid() {
+  const { nv, np, nm, nr } = GRID;
+  const count = nv * np * nm * nr;
+  const F = new Float32Array(count * N_RES), Am = new Float32Array(count * N_RES), minA = new Float32Array(count);
+  const A = new Float64Array(TUBE_NS), R = new Float64Array(N_RES), RA = new Float64Array(N_RES);
+  let idx = 0;
+  for (let iv = 0; iv < nv; iv++) for (let ip = 0; ip < np; ip++) for (let im = 0; im < nm; im++) for (let ir = 0; ir < nr; ir++) {
+    areaFunction(iv / (nv - 1), ip / (np - 1), im / (nm - 1), ir / (nr - 1), A);
+    tubeResonances(A, L_REF, N_RES, R, RA);
+    let mn = 99; for (let i = 0; i < TUBE_NS; i++) if (A[i] < mn) mn = A[i];
+    for (let k = 0; k < N_RES; k++) { F[idx * N_RES + k] = R[k]; Am[idx * N_RES + k] = RA[k]; }
+    minA[idx] = mn; idx++;
+  }
+  return { F, Am, minA };
+}
+// 4-D multilinear lookup of resonances at the reference length.
+function gridLookup(grid, vowel, pharynx, mouth, ring, outF, outA) {
+  const { nv, np, nm, nr } = GRID;
+  const fv = clamp(vowel, 0, 1) * (nv - 1), fp = clamp(pharynx, 0, 1) * (np - 1), fm = clamp(mouth, 0, 1) * (nm - 1), fr = clamp(ring, 0, 1) * (nr - 1);
+  const iv = Math.min(nv - 2, fv | 0), ip = Math.min(np - 2, fp | 0), im = Math.min(nm - 2, fm | 0), ir = Math.min(nr - 2, fr | 0);
+  const tv = fv - iv, tp = fp - ip, tm = fm - im, tr = fr - ir;
+  for (let k = 0; k < N_RES; k++) { outF[k] = 0; if (outA) outA[k] = 0; }
+  let mA = 0;
+  for (let c = 0; c < 16; c++) {
+    const dv = c & 1, dp = (c >> 1) & 1, dm = (c >> 2) & 1, dr = (c >> 3) & 1;
+    const w = (dv ? tv : 1 - tv) * (dp ? tp : 1 - tp) * (dm ? tm : 1 - tm) * (dr ? tr : 1 - tr);
+    if (w === 0) continue;
+    const idx = (((iv + dv) * np + (ip + dp)) * nm + (im + dm)) * nr + (ir + dr);
+    const o = idx * N_RES;
+    for (let k = 0; k < N_RES; k++) { outF[k] += w * grid.F[o + k]; if (outA) outA[k] += w * grid.Am[o + k]; }
+    mA += w * grid.minA[idx];
+  }
+  return mA;
+}
+// Bandwidths from losses: wall and viscous losses (Hawks & Miller fit below 5 kHz),
+// radiation growth above it, glottal loss that widens the low resonances for breathy
+// pulses, and a floor that keeps the high resonances soft so they never ping.
+function bandwidth(F, n, rd, minA) {
+  let B;
+  if (F < 500) B = 165.327516 + F * (-0.673636734 + F * (1.80874446e-3 + F * (-4.52201682e-6 + F * (7.495140e-9 - F * 4.70219241e-12))));
+  else if (F < 5000) B = 15.8146139 + F * (8.10159009e-2 + F * (-9.79728215e-5 + F * (5.28725064e-8 + F * (-1.07099364e-11 + F * 7.91528509e-16))));
+  else B = 360 * Math.pow(F / 5000, 1.6);
+  B = Math.max(B, 40);
+  if (n === 0) B += 28 * rd; else if (n === 1) B += 14 * rd; else if (n === 2) B += 6 * rd;
+  const narrow = clamp((0.9 - minA) / 0.75, 0, 1);
+  if (n < 3) B *= 1 + narrow * (n === 0 ? 0.9 : n === 1 ? 0.6 : 0.3);
+  if (F > 3000) B = Math.max(B, 0.075 * F);
+  return B;
+}
+
+let SHARED = null;
+function buildShared() {
+  if (!SHARED) SHARED = { pulses: buildPulseTables(), grid: buildTubeGrid() };
+  return SHARED;
+}
+function adoptShared(s) { SHARED = s; return s; }
+
+/* ------------------------------------------------------------------ parameters */
+const PARAM_DEFS = {
+  // folds
+  pressure: [0.5, 0, 1], breath: [0.12, 0, 1], whisper: [0, 0, 1], jitter: [0.3, 0, 5], shimmer: [2.5, 0, 20],
+  tremor: [6, 0, 60], wander: [4, 0, 40], vibrato: [0, 0, 80],
+  // roughness
+  growl: [0, 0, 1], creak: [0, 0, 1], tailFry: [0, 0, 1], flutter: [0, 0, 1], rasp: [0, 0, 1], breaks: [0, 0, 1],
+  // throat
+  size: [17.5, 13, 20.5], pharynx: [0, 0, 1], mouth: [0.5, 0, 1], ring: [0.3, 0, 1], vowel: [0.5, 0, 1],
+  // onset
+  style: [0.45, 0, 1], attack: [60, 3, 1200], release: [220, 20, 2500], glide: [60, 0, 600],
+  // group (play)
+  throats: [3, 1, 8], looseness: [0.35, 0, 1], spread: [0.5, 0, 1], sizeSpread: [0.4, 0, 1],
+  // space
+  distance: [0.15, 0, 1], azimuth: [0, -180, 180], room: [0.5, 0, 1], decay: [1.8, 0.3, 7], wet: [0.28, 0, 1],
+  // tone
+  drive: [0, 0, 1], body: [0, -12, 6], air: [0, -6, 9], level: [0, -24, 6],
+  // proof
+  gritAfter: [0, 0, 1],
+  // chant transport
+  tempo: [96, 40, 180], swing: [0, 0, 0.6], chantLevel: [0, -24, 6]
+};
+function defaultParams() { const p = {}; for (const k in PARAM_DEFS) p[k] = PARAM_DEFS[k][0]; return p; }
+
+/* Texture presets ("specimens"). Values sit inside measured human ranges unless named extreme. */
+const PRESETS = [
+  { id: 'clean', name: 'Clean voice', note: 'Healthy closure, small irregularity', p: { pressure: 0.5, breath: 0.1, jitter: 0.35, shimmer: 2.5, tremor: 5, wander: 4, growl: 0, creak: 0, flutter: 0, rasp: 0, size: 17.5, vowel: 0.5, mouth: 0.55, ring: 0.35, pharynx: 0, style: 0.45, drive: 0, tailFry: 0, breaks: 0 } },
+  { id: 'weathered', name: 'Weathered baritone', note: 'Late-Cash bundle: breath, tremor, fry at phrase ends', p: { pressure: 0.42, breath: 0.38, jitter: 2.3, shimmer: 6.5, tremor: 26, wander: 12, growl: 0.04, creak: 0.03, tailFry: 0.75, flutter: 0.15, rasp: 0.12, size: 18.9, vowel: 0.4, mouth: 0.42, ring: 0.2, pharynx: 0.05, style: 0.35, attack: 90, release: 520, breaks: 0.15 } },
+  { id: 'raspy', name: 'Raspy belt', note: 'Pressed, open, irregular, rasp in the open phase', p: { pressure: 0.74, breath: 0.1, jitter: 1.1, shimmer: 9.2, tremor: 10, wander: 6, growl: 0.1, creak: 0, flutter: 0.22, rasp: 0.34, size: 17.2, vowel: 0.56, mouth: 0.78, ring: 0.62, pharynx: 0.08, style: 0.7, drive: 0.05, breaks: 0.1 } },
+  { id: 'chant', name: 'Chant voice', note: 'Rough, low, made for rows', p: { pressure: 0.6, breath: 0.26, jitter: 1.7, shimmer: 8.0, tremor: 8, wander: 8, growl: 0.07, creak: 0, flutter: 0.2, rasp: 0.28, size: 18.2, vowel: 0.38, mouth: 0.5, ring: 0.25, pharynx: 0.12, style: 0.6 } },
+  { id: 'growl', name: 'Chest growl', note: 'False folds join: period doubling below 200 Hz', p: { pressure: 0.7, breath: 0.2, jitter: 2.2, shimmer: 6, tremor: 6, wander: 6, growl: 0.85, creak: 0, flutter: 0.35, rasp: 0.5, size: 18.6, vowel: 0.35, mouth: 0.5, ring: 0.3, pharynx: 0.2, style: 0.75, drive: 0.1 } },
+  { id: 'fry', name: 'Vocal fry', note: 'Pressed pulses with silence between them', p: { pressure: 0.78, breath: 0.05, jitter: 1.0, shimmer: 5, tremor: 0, wander: 3, growl: 0, creak: 0.9, flutter: 0, rasp: 0.05, size: 17.8, vowel: 0.45, mouth: 0.45, ring: 0.2, pharynx: 0, style: 0.5 } },
+  { id: 'ayn', name: 'ع Pharynx', note: 'Low throat squeeze: F1 up, F2 down, wet', p: { pressure: 0.62, breath: 0.24, jitter: 1.0, shimmer: 5, tremor: 6, wander: 5, growl: 0.06, creak: 0, flutter: 0.25, rasp: 0.2, size: 17.6, vowel: 0.5, mouth: 0.52, ring: 0.3, pharynx: 0.92, style: 0.55 } },
+  { id: 'ring', name: 'Ring', note: 'Narrow epilarynx gathers energy near 3 kHz', p: { pressure: 0.62, breath: 0.08, jitter: 0.4, shimmer: 2.8, tremor: 6, wander: 3, vibrato: 22, growl: 0, creak: 0, flutter: 0, rasp: 0, size: 17.3, vowel: 0.62, mouth: 0.62, ring: 0.95, pharynx: 0, style: 0.6 } },
+  { id: 'whisper', name: 'Whisper', note: 'Folds apart; turbulence shaped by the tube', p: { pressure: 0.4, breath: 0.7, whisper: 0.92, jitter: 0.5, shimmer: 3, tremor: 0, wander: 2, growl: 0, creak: 0, flutter: 0, rasp: 0.05, size: 17.5, vowel: 0.5, mouth: 0.6, ring: 0.2, pharynx: 0, style: 0.3 } },
+  { id: 'small', name: 'Small throat', note: 'Short tube, high register, light fold mass', p: { pressure: 0.5, breath: 0.2, jitter: 0.5, shimmer: 3.2, tremor: 7, wander: 5, growl: 0, creak: 0, flutter: 0, rasp: 0.03, size: 13.6, vowel: 0.6, mouth: 0.6, ring: 0.4, pharynx: 0, style: 0.4 } },
+  { id: 'kargyraa', name: 'Deep kargyraa', note: 'Long tube, full false-fold doubling, low only', p: { pressure: 0.72, breath: 0.18, jitter: 2.0, shimmer: 6, tremor: 4, wander: 4, growl: 1, creak: 0.08, flutter: 0.3, rasp: 0.35, size: 19.8, vowel: 0.28, mouth: 0.4, ring: 0.55, pharynx: 0.15, style: 0.7 } }
+];
+
+/* ------------------------------------------------------------------ gestures for chant
+   keys: [u, amp, semis, vowel(-1 base), mouth(-1 base), pressure delta, growl add, breath add] */
+const GESTURES = {
+  hum:    { style: 0.12, keys: [[0, 0, 0, 0.1, 0.2, 0, 0, 0], [0.2, 0.75, 0, 0.1, 0.2, 0, 0, 0], [0.82, 0.7, 0, 0.12, 0.22, 0, 0, 0], [1, 0, 0, 0.1, 0.2, 0, 0, 0]] },
+  daha:   { style: 0.62, keys: [[0, 0, 0, 0.42, 0.55, 0.1, 0, 0], [0.06, 0.82, 0, 0.45, 0.62, 0.12, 0, 0], [0.26, 0.6, -1, 0.45, 0.55, 0, 0, 0], [0.34, 0.06, -1, 0.4, 0.4, 0, 0, 0.35], [0.42, 1.0, 1, 0.5, 0.85, 0.22, 0.25, 0.5], [0.72, 0.62, -1, 0.5, 0.7, 0.1, 0.1, 0.25], [1, 0, -4, 0.45, 0.5, 0, 0, 0.35]] },
+  grunt:  { style: 0.95, keys: [[0, 0, 0, 0.3, 0.5, 0.3, 0.5, 0], [0.07, 1, 0, 0.3, 0.5, 0.35, 0.6, 0], [0.5, 0.6, -2, 0.2, 0.42, 0.2, 0.6, 0.1], [1, 0, -5, 0.12, 0.3, 0, 0.4, 0.25]] },
+  shout:  { style: 0.85, keys: [[0, 0, 0, 0.5, 0.9, 0.4, 0.1, 0], [0.07, 1.05, 2, 0.52, 1, 0.45, 0.15, 0], [0.5, 0.9, 1, 0.5, 0.95, 0.35, 0.1, 0], [0.82, 0.5, -3, 0.5, 0.8, 0.1, 0.1, 0.2], [1, 0, -6, 0.45, 0.6, 0, 0, 0.3]] },
+  wow:    { style: 0.3, keys: [[0, 0, 0, 0.0, 0.1, 0, 0, 0], [0.12, 0.7, 0, 0.02, 0.14, 0, 0, 0], [0.5, 1, 0.5, 0.5, 0.95, 0.1, 0, 0], [0.84, 0.7, 0, 0.1, 0.3, 0, 0, 0], [1, 0, -0.5, 0.0, 0.1, 0, 0, 0]] },
+  swell:  { style: 0.2, keys: [[0, 0, 0, 0.3, 0.4, -0.1, 0, 0.1], [0.5, 1, 0, 0.5, 0.7, 0.1, 0, 0], [1, 0, 0, 0.35, 0.45, -0.1, 0, 0.1]] },
+  pulse:  { style: 0.7, keys: [[0, 0, 0, -1, -1, 0.1, 0, 0], [0.08, 1, 0, 0.55, 0.7, 0.15, 0, 0], [0.55, 0.5, 0, 0.55, 0.6, 0, 0, 0], [1, 0, -1, 0.5, 0.5, 0, 0, 0]] },
+  call:   { style: 0.5, who: 'leader', keys: [[0, 0, 0, 0.55, 0.7, 0.1, 0, 0], [0.06, 1, 0, 0.55, 0.75, 0.15, 0, 0], [0.3, 1, 3, 0.62, 0.8, 0.2, 0, 0], [0.55, 0.9, 5, 0.55, 0.8, 0.2, 0, 0], [0.78, 0.8, 3, 0.45, 0.65, 0.1, 0, 0], [1, 0, 0, 0.4, 0.5, 0, 0, 0.2]] },
+  answer: { style: 0.55, who: 'followers', keys: [[0, 0, 0, 0.45, 0.6, 0.1, 0, 0], [0.08, 1, 3, 0.5, 0.7, 0.15, 0.1, 0], [0.6, 0.9, 0, 0.45, 0.65, 0.1, 0.1, 0], [1, 0, -2, 0.35, 0.45, 0, 0, 0.2]] },
+  split:  { style: 0.3, keys: [[0, 0, 0, 0.05, 0.3, 0.1, 0.6, 0], [0.1, 0.9, 0, 0.05, 0.3, 0.15, 0.8, 0], [0.5, 0.9, 0, 0.95, 0.3, 0.15, 0.8, 0], [0.9, 0.85, 0, 0.1, 0.3, 0.1, 0.8, 0], [1, 0, 0, 0.05, 0.3, 0, 0.6, 0]] },
+  phrase: { style: 0.45, keys: [[0, 0, 0, 0.5, 0.6, 0, 0, 0], [0.05, 0.9, 0, 0.5, 0.65, 0.1, 0, 0], [0.22, 0.95, 3, 0.6, 0.75, 0.15, 0, 0], [0.4, 0.9, 5, 0.5, 0.8, 0.15, 0, 0], [0.58, 0.85, 3, 0.4, 0.6, 0.1, 0, 0], [0.76, 0.8, 0, 0.45, 0.6, 0.05, 0, 0], [0.9, 0.6, -2, 0.4, 0.5, 0, 0, 0.1], [1, 0, -2, 0.35, 0.45, 0, 0, 0.2]] },
+  breath: { style: 0.3, voiced: false, keys: [[0, 0, 0, 0.4, 0.6, 0, 0, 0], [0.6, 0.6, 0, 0.4, 0.6, 0, 0, 0], [1, 0, 0, 0.4, 0.6, 0, 0, 0]] },
+  clap:   { kind: 'clap' },
+  stamp:  { kind: 'stamp' }
+};
+const GESTURE_ORDER = ['daha', 'grunt', 'shout', 'pulse', 'wow', 'hum', 'swell', 'call', 'answer', 'phrase', 'split', 'breath', 'clap', 'stamp'];
+
+/* Chant scenes. Steps are sixteenths; each event: [step, gesture, lengthSteps, accent, semitones]. */
+const SCENES = [
+  { id: 'daha', trim: 3.0, name: 'Daha line', note: 'Two lines answer a reciter; guttural "da-HA" and claps', tempo: 100, bars: 2, layers: [
+    { name: 'Line I', singers: 7, midi: 45, preset: 'chant', sizeLo: 17.6, sizeHi: 19.6, looseness: 0.32, distance: 0.25, azimuth: -40, spread: 0.45, timing: 'grid', gain: 0, events: [[0, 'daha', 3, 1, 0], [8, 'daha', 3, 0.85, 0], [16, 'daha', 3, 1, 0], [24, 'grunt', 2, 0.9, -2]] },
+    { name: 'Line II', singers: 7, midi: 45, preset: 'chant', sizeLo: 17.4, sizeHi: 19.4, looseness: 0.36, distance: 0.3, azimuth: 40, spread: 0.45, timing: 'grid', gain: -1, events: [[4, 'daha', 3, 0.9, 0], [12, 'daha', 3, 0.85, 0], [20, 'daha', 3, 0.9, 0], [28, 'grunt', 2, 1, -2]] },
+    { name: 'Hands', singers: 6, midi: 45, preset: 'chant', sizeLo: 17, sizeHi: 19, looseness: 0.25, distance: 0.3, azimuth: 0, spread: 0.7, timing: 'grid', gain: -4, events: [[2, 'clap', 1, 0.8, 0], [6, 'clap', 1, 1, 0], [10, 'clap', 1, 0.8, 0], [14, 'clap', 1, 1, 0], [18, 'clap', 1, 0.8, 0], [22, 'clap', 1, 1, 0], [26, 'clap', 1, 0.8, 0], [30, 'clap', 1, 1, 0]] },
+    { name: 'Reciter', singers: 1, midi: 52, preset: 'weathered', sizeLo: 18.2, sizeHi: 18.2, looseness: 0.2, distance: 0.05, azimuth: 0, spread: 0, timing: 'grid', gain: -2, events: [[0, 'phrase', 14, 0.9, 0]] }
+  ] },
+  { id: 'haka', trim: 2.1, name: 'Drilled shout', note: 'Tight unit, hard onsets, stamps on the beat', tempo: 92, bars: 1, layers: [
+    { name: 'Leader', singers: 1, midi: 50, preset: 'raspy', sizeLo: 17.8, sizeHi: 17.8, looseness: 0.1, distance: 0.05, azimuth: 0, spread: 0, timing: 'grid', gain: -1, events: [[0, 'shout', 3, 1, 0]] },
+    { name: 'Unit', singers: 10, midi: 45, preset: 'raspy', sizeLo: 17.4, sizeHi: 19.6, looseness: 0.12, distance: 0.22, azimuth: 0, spread: 0.6, timing: 'grid', gain: 0, events: [[4, 'shout', 2, 1, 0], [7, 'grunt', 2, 0.9, -2], [10, 'shout', 2, 1, 2], [13, 'grunt', 2, 1, -3]] },
+    { name: 'Feet', singers: 6, midi: 45, preset: 'chant', sizeLo: 17, sizeHi: 19, looseness: 0.1, distance: 0.22, azimuth: 0, spread: 0.6, timing: 'grid', gain: -3, events: [[0, 'stamp', 1, 1, 0], [4, 'stamp', 1, 0.9, 0], [8, 'stamp', 1, 1, 0], [12, 'stamp', 1, 0.9, 0]] }
+  ] },
+  { id: 'grunts', trim: 2.9, name: 'Low grunt ostinato', note: 'Doubled-pulse grunts under a high solo line', tempo: 112, bars: 2, layers: [
+    { name: 'Bass row', singers: 6, midi: 40, preset: 'growl', sizeLo: 18.4, sizeHi: 20.2, looseness: 0.3, distance: 0.25, azimuth: -20, spread: 0.5, timing: 'grid', gain: 0, events: [[0, 'grunt', 2, 1, 0], [3, 'grunt', 2, 0.8, 0], [6, 'grunt', 2, 0.9, 0], [8, 'grunt', 2, 1, 0], [11, 'grunt', 2, 0.8, 0], [14, 'grunt', 2, 0.9, 0], [16, 'grunt', 2, 1, 0], [19, 'grunt', 2, 0.8, 0], [22, 'grunt', 2, 0.9, 0], [24, 'grunt', 2, 1, 0], [27, 'grunt', 2, 0.8, 0], [30, 'grunt', 2, 0.9, 0]] },
+    { name: 'Mid row', singers: 5, midi: 47, preset: 'chant', sizeLo: 17.4, sizeHi: 18.8, looseness: 0.35, distance: 0.3, azimuth: 30, spread: 0.5, timing: 'grid', gain: -3, events: [[2, 'pulse', 1, 0.7, 0], [10, 'pulse', 1, 0.7, 0], [18, 'pulse', 1, 0.7, 0], [26, 'pulse', 1, 0.7, 0]] },
+    { name: 'Solo', singers: 1, midi: 59, preset: 'ring', sizeLo: 16.6, sizeHi: 16.6, looseness: 0.2, distance: 0.12, azimuth: 10, spread: 0, timing: 'grid', gain: -4, events: [[4, 'call', 10, 0.9, 0], [20, 'call', 8, 0.85, -2]] }
+  ] },
+  { id: 'split', trim: 3.5, name: 'Split tone', note: 'Low doubled fundamental, slow vowel sweeps lift overtones', tempo: 60, bars: 2, layers: [
+    { name: 'Splitters', singers: 3, midi: 41, preset: 'kargyraa', sizeLo: 18.6, sizeHi: 19.8, looseness: 0.45, distance: 0.15, azimuth: 0, spread: 0.5, timing: 'free', gain: 0, events: [[0, 'split', 16, 1, 0], [16, 'split', 16, 0.9, 0]] },
+    { name: 'Drone', singers: 2, midi: 41, preset: 'chant', sizeLo: 18, sizeHi: 19, looseness: 0.5, distance: 0.35, azimuth: 0, spread: 0.8, timing: 'free', gain: -6, events: [[0, 'hum', 30, 0.8, 0]] }
+  ] },
+  { id: 'faint', trim: 13.2, name: 'Faint chant', note: 'Distant, breathing, untimed; some voices behind you', tempo: 70, bars: 4, layers: [
+    { name: 'Far row', singers: 8, midi: 45, preset: 'weathered', sizeLo: 17.4, sizeHi: 19.6, looseness: 0.65, distance: 0.82, azimuth: 160, spread: 0.6, timing: 'free', gain: -3, events: [[0, 'hum', 14, 0.7, 0], [16, 'swell', 14, 0.8, 0], [32, 'hum', 12, 0.7, -2], [48, 'swell', 14, 0.75, 0]] },
+    { name: 'Breathers', singers: 5, midi: 45, preset: 'whisper', sizeLo: 17, sizeHi: 19, looseness: 0.8, distance: 0.7, azimuth: -150, spread: 0.7, timing: 'free', gain: -6, events: [[6, 'breath', 4, 0.8, 0], [22, 'breath', 4, 0.7, 0], [38, 'breath', 4, 0.8, 0], [54, 'breath', 4, 0.7, 0]] },
+    { name: 'Low call', singers: 3, midi: 40, preset: 'chant', sizeLo: 18.6, sizeHi: 19.8, looseness: 0.55, distance: 0.9, azimuth: 180, spread: 0.3, timing: 'free', gain: -5, events: [[8, 'wow', 6, 0.7, 0], [40, 'wow', 6, 0.7, 0]] }
+  ] },
+  { id: 'field', trim: 20.7, name: 'Field', note: 'Steady statistics, soft onsets, no direction', tempo: 54, bars: 4, layers: [
+    { name: 'Wash A', singers: 6, midi: 48, preset: 'clean', sizeLo: 16, sizeHi: 19, looseness: 0.75, distance: 0.55, azimuth: 0, spread: 1, timing: 'free', gain: -2, events: [[0, 'hum', 30, 0.6, 0], [32, 'hum', 30, 0.6, 0]] },
+    { name: 'Wash B', singers: 6, midi: 55, preset: 'clean', sizeLo: 14.5, sizeHi: 17.5, looseness: 0.75, distance: 0.6, azimuth: 180, spread: 1, timing: 'free', gain: -5, events: [[16, 'swell', 30, 0.55, 0], [48, 'swell', 30, 0.55, 0]] }
+  ] },
+  { id: 'swarm', trim: 9.6, name: 'Approaching swarm', note: 'Irregular onsets, a body that comes closer from behind', tempo: 84, bars: 2, layers: [
+    { name: 'Swarm', singers: 12, midi: 43, preset: 'chant', sizeLo: 16.8, sizeHi: 20, looseness: 0.85, distance: 0.95, azimuth: 170, spread: 0.5, timing: 'free', gain: 0, approach: 0.5, events: [[0, 'wow', 3, 0.8, 0], [5, 'grunt', 2, 0.7, 0], [9, 'wow', 3, 0.8, 2], [14, 'grunt', 2, 0.8, 0], [18, 'wow', 4, 0.8, 0], [24, 'grunt', 2, 0.9, -2], [28, 'daha', 3, 0.8, 0]] }
+  ] }
+];
+
+/* ------------------------------------------------------------------ small DSP blocks */
+function onePoleCoef(fc, sr) { return 1 - Math.exp(-TAU * fc / sr); }
+
+function Biquad() { this.b0 = 1; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; this.z1 = 0; this.z2 = 0; }
+Biquad.prototype.set = function (type, f, q, db, sr) {
+  const A = Math.pow(10, db / 40), w = TAU * f / sr, cs = Math.cos(w), sn = Math.sin(w), al = sn / (2 * q);
+  let b0, b1, b2, a0, a1, a2;
+  if (type === 'lowshelf' || type === 'highshelf') {
+    const s = 2 * Math.sqrt(A) * al, sg = type === 'lowshelf' ? 1 : -1;
+    b0 = A * ((A + 1) - sg * (A - 1) * cs + s); b1 = sg * 2 * A * ((A - 1) - sg * (A + 1) * cs); b2 = A * ((A + 1) - sg * (A - 1) * cs - s);
+    a0 = (A + 1) + sg * (A - 1) * cs + s; a1 = -sg * 2 * ((A - 1) + sg * (A + 1) * cs); a2 = (A + 1) + sg * (A - 1) * cs - s;
+  } else if (type === 'peak') { b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A; }
+  else if (type === 'bandpass') { b0 = al; b1 = 0; b2 = -al; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  else if (type === 'highpass') { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = (1 + cs) / 2; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  else { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = (1 - cs) / 2; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0; this.a1 = a1 / a0; this.a2 = a2 / a0;
+  return this;
+};
+Biquad.prototype.tick = function (x) {
+  const y = this.b0 * x + this.z1; this.z1 = this.b1 * x - this.a1 * y + this.z2; this.z2 = this.b2 * x - this.a2 * y; return y;
+};
+
+/* ------------------------------------------------------------------ syllable / gesture state */
+function evalKeys(keys, u, out) {
+  if (u <= keys[0][0]) { for (let j = 1; j < 8; j++) out[j] = keys[0][j]; return out; }
+  for (let i = 1; i < keys.length; i++) if (u <= keys[i][0]) {
+    const a = keys[i - 1], b = keys[i], t = (u - a[0]) / (b[0] - a[0] || 1);
+    for (let j = 1; j < 8; j++) {
+      const va = a[j], vb = b[j];
+      if ((j === 3 || j === 4) && (va < 0 || vb < 0)) out[j] = va < 0 && vb < 0 ? -1 : (va < 0 ? vb : va);
+      else out[j] = va + (vb - va) * t;
+    }
+    return out;
+  }
+  const z = keys[keys.length - 1]; for (let j = 1; j < 8; j++) out[j] = z[j]; return out;
+}
+
+const SINGER_KEYS = ['pressure', 'breath', 'whisper', 'jitter', 'shimmer', 'tremor', 'wander', 'vibrato', 'growl', 'creak', 'tailFry', 'flutter', 'rasp', 'breaks', 'pharynx', 'ring', 'drive', 'style'];
+/* ------------------------------------------------------------------ Singer
+   One throat: source, resonator bank, high-pass, drive, space. Rendered block-wise. */
+function Singer(eng, slot) {
+  this.e = eng; this.slot = slot; this.sr = eng.sr;
+  this.active = false; this.voicing = false;
+  this.rng = (hash(slot, 991, 7, 3) | 1) >>> 0;
+  this.ic1 = new Float64Array(N_RES); this.ic2 = new Float64Array(N_RES);
+  this.ca1 = new Float64Array(N_RES); this.ca2 = new Float64Array(N_RES); this.ca3 = new Float64Array(N_RES);
+  this.F = new Float64Array(N_RES); this.B = new Float64Array(N_RES); this.Fbuf = new Float64Array(N_RES);
+  this.Abuf = new Float64Array(N_RES); this.ca = new Float64Array(N_RES); this.ta = new Float64Array(N_RES); this.src = new Float64Array(512);
+  this.itd = new Float32Array(128); this.itdW = 0;
+  this.kv = new Float64Array(8);
+  this.cyc = new Float32Array(64 * 3); this.cycN = 0; // period(ms), amp, kind
+  this.reset();
+}
+Singer.prototype.reset = function () {
+  this.active = false; this.voicing = false; this.ph = 0; this.inc = 0; this.gap = 0; this.parity = 0;
+  this.amp = 0; this.ampT = 0; this.rdA = 0; this.rdW = 0; this.lev = 0; this.tabRd = 0;
+  this.ic1.fill(0); this.ic2.fill(0); this.hp1 = 0; this.hp2 = 0;
+  this.p = 0; this.pT = 0; this.gate = false; this.V = 0; this.noiseA = 0; this.noiseB = 0;
+  this.raspC = 0; this.first = 0; this.breakN = 0; this.breakR = 1;
+  this.dlp = 0; this.flp = 0; this.asp1 = 0; this.fl1 = 0; this.fl2 = 0; this.xPrev = 0; this.driveOn = false;
+  this.itd.fill(0); this.silentBlocks = 0; this.coefInit = false; this.outLev = 0;
+  this.syl = null; this.sylT = 0; this.sylDur = 1; this.perc = null; this.percT = 0;
+  this.wanderS = 0; this.wanderV = 0; this.fNow = 110; this.fCur = 110; this.gLvl = 0; this.gainCur = 0;
+  this.revS = 0; this.pdel = 0; this.gL = null; this.gR = null; this.hpInit = false; this.killFade = 0;
+};
+Singer.prototype.sleep = function () {
+  const own = this.owner, ev = this.events; this.reset();
+  if (own && own.kind === 'layer') { this.owner = own; this.events = ev; } else { this.owner = null; this.events = null; }
+};
+// Expected loudness of this throat's voiced sound at a neutral shape, from the pulse's own
+// harmonic spectrum and the tube's response (K-weighted power). Pitch, throat size and pressure
+// are normalised by it; vowel, mouth and ring are left alone so gestures keep their dynamics.
+const REF_SHAPE = { vowel: 0.5, pharynx: 0, mouth: 0.5, ring: 0.3 };
+function expectedPower(e, f0, L, rd) {
+  const pt = e.pulses, NH = pt.NH, sr = e.sr;
+  const F = e._lnF || (e._lnF = new Float64Array(N_RES)), A = e._lnA || (e._lnA = new Float64Array(N_RES));
+  const minA = gridLookup(e.grid, REF_SHAPE.vowel, REF_SHAPE.pharynx, REF_SHAPE.mouth, REF_SHAPE.ring, F, A);
+  const sc = L_REF / L, rf = clamp((rd - RD_MIN) / RD_STEP, 0, N_RD - 1.001), r0 = rf | 0, rw = rf - r0;
+  const B = e._lnB || (e._lnB = new Float64Array(N_RES));
+  for (let k = 0; k < N_RES; k++) { F[k] *= sc; B[k] = bandwidth(F[k], k, rd, minA); }
+  let P = 0;
+  for (let h = 1; h <= NH; h++) {
+    const f = h * f0; if (f > 7000 || f > 0.45 * sr) break;
+    const c = (1 - rw) * pt.harm[r0 * NH + h - 1] + rw * pt.harm[(r0 + 1) * NH + h - 1];
+    let hr = 0, hi = 0;
+    for (let k = 0; k < N_RES; k++) {
+      const wk = F[k], q = B[k];
+      const dr = wk * wk - f * f, di = f * q;            // s-plane LP2 at jω, in Hz units
+      const den = dr * dr + di * di, g = A[k] * wk * wk / den;
+      hr += g * dr; hi -= g * di;
+    }
+    const f2 = f * f, kw = (1 + 1.5119 * f2 / (f2 + 2.25e6)) * (f2 * f2 / (f2 * f2 + 2.1e6));
+    P += c * c * (hr * hr + hi * hi) * kw;
+  }
+  return P;
+}
+Singer.prototype.loudNorm = function () {
+  const e = this.e, f = this.fCur, rd = this.rdNow || 1.2;
+  if (this.lnF && Math.abs(f / this.lnF - 1) < 0.02 && Math.abs(rd - this.lnRd) < 0.06 && this.lnL === this.L) return;
+  this.lnF = f; this.lnRd = rd; this.lnL = this.L;
+  const P = expectedPower(e, clamp(f, 30, 1500), this.L, rd);
+  if (!e.lnRef) e.lnRef = expectedPower(e, 160, L_REF, 1.2);
+  // measured residual: pressed pulses grow louder with pitch faster than the model predicts
+  const corr = Math.pow(10, -3.6 * Math.max(0, 1.5 - rd) * Math.max(0, Math.log2(f / 110)) / 20);
+  this.normT = clamp(Math.sqrt(e.lnRef / (P + 1e-12)) * corr, 0.08, 12);
+  if (!this.norm) this.norm = this.normT;
+};
+Singer.prototype.rand = function () { let x = this.rng; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.rng = x >>> 0; return this.rng / 4294967296; };
+Singer.prototype.gauss = function () { return (this.rand() + this.rand() + this.rand() + this.rand() - 2) * 1.7320508; };
+
+// Assign a person: traits stay with the slot, so each singer keeps the same throat and habits.
+Singer.prototype.assign = function (o) {
+  this.owner = o.owner; this.layer = o.layer; this.role = o.role; this.index = o.index;
+  this.P = o.params; this.seed = o.seed;
+  this.L = o.size; this.az = o.azimuth; this.dist = o.distance; this.lagMs = o.lagMs || 0;
+  this.detune = o.detune || 0; this.levelDb = o.levelDb || 0; this.vowelOff = o.vowelOff || 0;
+  this.coupling = o.coupling == null ? 0.5 : o.coupling; this.looseWander = o.looseWander || 0;
+  this.lod = o.lod || N_RES; this.carrier = o.carrier !== false; this.midi = o.midi; this.baseHz = 440 * Math.pow(2, (o.midi - 69) / 12);
+  this.fLow = 92 * Math.pow(L_REF / this.L, 1.6);
+  this.fNow = this.fCur = this.baseHz; this.scoop = 0; this.scoopTau = 0.1;
+  this.gainExtra = o.gain || 1;
+  this.trem = [h01(this.seed, 1, 0, 0) * TAU, h01(this.seed, 2, 0, 0) * TAU, h01(this.seed, 3, 0, 0) * TAU];
+  this.tremR = [4.1 + h01(this.seed, 4, 0, 0) * 0.8, 5.0 + h01(this.seed, 5, 0, 0) * 0.7, 5.9 + h01(this.seed, 6, 0, 0) * 0.9];
+  this.vibPh = h01(this.seed, 7, 0, 0) * TAU;
+  this.active = true;
+};
+
+// Start voicing or a syllable. gate on with target pressure.
+Singer.prototype.start = function (o) {
+  const P = this.P;
+  this.gate = true; this.pT = o.level == null ? 1 : o.level; this.style = o.style == null ? P.style : o.style;
+  this.syl = o.gesture || null; this.sylT = 0; this.sylDur = Math.max(1, o.dur || 1); this.sylSemis = o.semis || 0; this.sylAcc = o.accent == null ? 1 : o.accent;
+  this.unvoiced = !!(o.gesture && o.gesture.voiced === false);
+  if (o.midi != null) { this.midi = o.midi; this.baseHz = 440 * Math.pow(2, (o.midi - 69) / 12); }
+  // pitch scoop: start below, settle
+  const sc = o.scoop || 0; this.scoop = -sc; this.scoopTau = Math.max(0.02, (o.settle || 0.1) / 2.3);
+  if (!this.voicing && !this.wasSounding) { this.fCur = this.baseHz * Math.pow(2, (this.detune - sc) / 1200); }
+  this.first = this.voicing ? 0 : 2;
+  this.active = true; this.silentBlocks = 0;
+};
+Singer.prototype.stop = function () { this.gate = false; this.pT = 0; };
+Singer.prototype.startPerc = function (kind, accent) {
+  this.perc = kind; this.percT = 0; this.percAcc = accent; this.active = true; this.silentBlocks = 0;
+  this.pc1 = 0; this.pc2 = 0; this.pcPh = 0;
+  const f = kind === 'clap' ? 1050 + h01(this.seed, 31, 0, 0) * 900 : 140;
+  this.percBq = this.percBq || new Biquad(); this.percBq.z1 = this.percBq.z2 = 0;
+  this.percBq.set(kind === 'clap' ? 'bandpass' : 'lowpass', f, kind === 'clap' ? 1.4 : 0.8, 0, this.sr);
+  this.flams = kind === 'clap' ? [0, 0.004 + this.rand() * 0.004, 0.009 + this.rand() * 0.006] : [0];
+};
+
+/* Closure: decide everything about the next cycle at the moment the folds meet. */
+Singer.prototype.closure = function () {
+  const e = this.e, P = this.Peff, sr = this.sr;
+  const f = this.fCur;
+  const reg = clamp(Math.log2(f / this.fLow) / 2.5, 0, 1);
+  this.reg = reg;
+  this.parity ^= 1;
+  const grit = e.gritAfter ? 0 : 1;
+  // growl: period doubling in the low register, rasp and shimmer carry the grit above it
+  const growl = P.growl * grit;
+  const lowG = 1 - smooth(0.2, 0.48, reg);
+  const dbl = growl * lowG, gHi = growl * (1 - lowG);
+  // creak: crisp separated pulses at the bottom; occasional cracks higher up
+  const releaseFry = (1 - this.V) * (this.gate ? 0.15 : 1) * P.tailFry;
+  const creak = clamp(P.creak + releaseFry, 0, 1) * grit;
+  const lowC = 1 - smooth(0.1, 0.38, reg);
+  const cr = creak * lowC, crackP = creak * (1 - lowC) * 0.05;
+  // jitter (partly shared between singers) and shimmer, in Praat-calibrated units
+  const c = this.coupling;
+  const sj = (P.jitter * grit) * 0.01 * e.cal.jitter;
+  let jit = sj * (c * e.sharedJit + Math.sqrt(1 - c * c) * this.gauss());
+  jit += gHi * 0.012 * this.gauss();
+  let per = sr / f * (1 + clamp(jit, -0.25, 0.25));
+  const ss = (P.shimmer * grit) * 0.01 * e.cal.shimmer + gHi * 0.06;
+  let a = 1 + ss * this.gauss();
+  if (dbl > 0) {
+    if (this.parity) { a *= 1 - 0.62 * dbl; per *= 1 + 0.09 * dbl; } else { per *= 1 - 0.09 * dbl; }
+  }
+  let pulse = per, gap = 0;
+  if (cr > 0) {
+    pulse = per / (1 + 1.3 * cr);
+    gap = per - pulse;
+    if (this.parity) { gap += 0.9 * cr * per * (0.45 + 0.55 * this.rand()); a *= 1 - 0.55 * cr * (0.4 + 0.6 * this.rand()); }
+    if (this.rand() < 0.08 * cr) a *= 0.08;
+  }
+  if (crackP > 0 && this.rand() < crackP) { if (this.rand() < 0.5) gap += per * (0.3 + 0.6 * this.rand()); else a *= 0.3; jit += 0.02 * this.gauss(); }
+  // breaks: rare register flips, likelier near the passaggio
+  if (this.breakN > 0) { this.breakN--; pulse /= this.breakR; gap /= this.breakR; a *= 0.55; }
+  else if (P.breaks > 0 && grit) {
+    const near = 0.25 + Math.exp(-Math.pow((reg - 0.55) / 0.12, 2));
+    if (this.rand() < P.breaks * 0.004 * near) { this.breakN = 2 + ((this.rand() * 6) | 0); this.breakR = this.rand() < 0.6 ? 1.5 : 2; }
+  }
+  // voicing strength from the onset gesture, decided per cycle
+  const V = this.V * (1 - P.whisper);
+  let boost = 1;
+  if (this.first > 0) { boost = 1 + 0.5 * smooth(0.6, 1, this.style); this.first--; }
+  this.ampT = Math.max(0, a) * V * this.pLevel * boost * (this.norm || 1) * (1 + cr);
+  // pulse shape
+  let rd = lerp(2.3, 0.62, P.pressure) + P.breath * 0.7 - cr * 0.55 - dbl * 0.25 - (boost - 1) * 0.8;
+  if (this.breakN > 0) rd += 0.6;
+  rd = clamp(rd + 0.05 * Math.min(1, ss * 12) * this.gauss(), RD_MIN, RD_MAX - 1e-6);
+  const rf = (rd - RD_MIN) / RD_STEP; this.rdA = rf | 0; this.rdW = rf - this.rdA;
+  this.tabRd = this.rdW < 0.5 ? this.rdA : this.rdA + 1;
+  this.rdNow = rd;
+  // table level by the pulse's own rate (never alias)
+  const fp = sr / pulse, lim = 0.475 * sr / fp;
+  const pt = e.pulses; let lev = 0; while (lev < N_LEV - 1 && pt.hmax[lev] > lim) lev++;
+  this.lev = lev;
+  this.inc = 1 / pulse; this.gap = Math.round(gap);
+  // rasp: noise strength for this cycle's open phase
+  this.raspC = (P.rasp * grit + gHi * 0.5 + dbl * 0.25) * (0.5 + this.rand());
+  // statistics for readouts and checks
+  const k = (this.cycN % 64) * 3; this.cyc[k] = (pulse + gap) / sr * 1000; this.cyc[k + 1] = this.ampT; this.cyc[k + 2] = cr > 0.3 ? 2 : dbl > 0.3 ? 1 : (gap > 0 ? 3 : 0); this.cycN++;
+  if (V <= 0.002 && !this.gate) this.voicing = false;
+};
+
+// Control-rate update: pitch, envelopes, throat, coefficient targets.
+Singer.prototype.control = function (n) {
+  const e = this.e, sr = this.sr, dt = n / sr;
+  const base = this.P;
+  // merge gesture curves
+  const Pe = this.Peff || (this.Peff = {});
+  for (let i = 0; i < SINGER_KEYS.length; i++) { const k = SINGER_KEYS[i]; Pe[k] = base[k]; }
+  let semis = 0, vowel = base.vowel + this.vowelOff, mouth = base.mouth, gestAmp = 1;
+  if (this.syl && this.syl.keys) {
+    const u = this.sylT / this.sylDur;
+    const kv = evalKeys(this.syl.keys, u, this.kv);
+    gestAmp = kv[1] * this.sylAcc; semis = kv[2] + this.sylSemis;
+    if (kv[3] >= 0) vowel = lerp(base.vowel, kv[3], 0.85) + this.vowelOff;
+    if (kv[4] >= 0) mouth = lerp(base.mouth, kv[4], 0.85);
+    Pe.pressure = clamp(base.pressure + kv[5], 0, 1); Pe.growl = clamp(base.growl + kv[6], 0, 1); Pe.breath = clamp(base.breath + kv[7], 0, 1);
+    this.pT = this.gate ? gestAmp : 0;
+    this.sylT += n;
+    if (u >= 1 && this.gate) { this.gate = false; this.pT = 0; }
+  } else if (this.syl === null && this.gate) { semis = this.sylSemis || 0; }
+  this.vowelNow = vowel; this.mouthNow = mouth;
+  // onset gesture: pressure follows target; style sets threshold and breath lead
+  const st = this.style == null ? base.style : this.style;
+  const att = Math.max(st > 0.85 ? 0.004 : 0.012, (this.syl ? 0.035 : base.attack / 1000) * (1.2 - st));
+  const rel = this.syl ? 0.06 : base.release / 1000;
+  const tc = this.pT > this.p ? att : rel;
+  this.p += (this.pT - this.p) * (1 - Math.exp(-dt / tc));
+  if (this.p < 1e-5 && this.pT === 0) this.p = 0;
+  const th = st < 0.33 ? lerp(0.12, 0.5, st / 0.33) : st < 0.67 ? lerp(0.5, 0.08, (st - 0.33) / 0.34) : lerp(0.08, 0.0, (st - 0.67) / 0.33);
+  const lead = st < 0.33 ? lerp(0.25, 0.9, st / 0.33) : st < 0.67 ? lerp(0.9, 0.1, (st - 0.33) / 0.34) : lerp(0.1, 0, (st - 0.67) / 0.33);
+  const V = this.unvoiced ? 0 : smooth(th, th + 0.22, this.p);
+  this.V = V; this.pLevel = Math.pow(this.p, 0.7);
+  if (!this.voicing && V > 0.002 && !this.unvoiced) { this.voicing = true; this.ph = 0; this.gap = 0; this.parity = 0; this.closureFirst = true; }
+  // noise: breath through the glottis, pre-voicing air, whisper, release tail
+  const asp = Pe.breath * 0.55 * (1 + 0.5 * (this.reg || 0));
+  const pre = lead * this.p * (1 - V) * 0.9;
+  const unv = this.unvoiced ? this.p * 1.1 : 0;
+  this.noiseAT = (asp * V + pre + Pe.whisper * this.p * 0.95 + unv) * (e.gritAfter && !this.unvoiced ? 0.6 : 1);
+  this.breathFloor = 0.12 + 0.5 * Pe.breath;
+  // pitch: base, detune, scoop, tremor, wander, vibrato, gesture
+  this.scoop *= Math.exp(-dt / this.scoopTau);
+  const t = e.time;
+  const tr = this.trem, trr = this.tremR;
+  const tremAmp = Pe.tremor * (0.55 + 0.45 * Math.sin(t * 0.37 + tr[0]));
+  const trem = tremAmp * (0.5 * Math.sin(TAU * trr[0] * t + tr[0]) + 0.3 * Math.sin(TAU * trr[1] * t + tr[1]) + 0.2 * Math.sin(TAU * trr[2] * t + tr[2]));
+  this.wanderV += (this.gauss() * 0.9 - this.wanderV) * (1 - Math.exp(-dt / 0.6));
+  this.wanderS += (this.wanderV - this.wanderS) * (1 - Math.exp(-dt / 1.4));
+  const wand = (Pe.wander + (this.index > 0 ? this.looseWander : 0)) * this.wanderS * 1.6;
+  this.vibPh += TAU * 5.4 * dt;
+  const vib = Pe.vibrato * Math.sin(this.vibPh) * smooth(0.25, 0.9, this.p);
+  const cents = this.detune + this.scoop + trem + wand + vib + semis * 100 + (this.bend || 0);
+  const target = this.baseHz * Math.pow(2, cents / 1200);
+  const gl = this.syl ? 0.012 : Math.max(0.002, base.glide / 1000);
+  this.fCur += (target - this.fCur) * (1 - Math.exp(-dt / gl));
+  // throat: tube-derived resonances
+  const gridF = this.Fbuf;
+  const minA = gridLookup(e.grid, vowel, Pe.pharynx, mouth, Pe.ring, gridF, this.Abuf);
+  const scale = L_REF / this.L;
+  const nr = this.lod, ny = 0.42 * sr;
+  const rd = this.rdNow || lerp(2.3, 0.62, Pe.pressure);
+  for (let k = 0; k < nr; k++) {
+    let F = gridF[k] * scale; if (F > ny) F = ny;
+    let B = bandwidth(F, k, rd, minA);
+    const g = Math.tan(Math.PI * F / sr), kk = Math.min(1.9, B / F);
+    const a1 = 1 / (1 + g * (g + kk)), a2 = g * a1, a3 = g * a2;
+    this.F[k] = F; this.B[k] = B;
+    if (!this.coefInit) { this.ca1[k] = a1; this.ca2[k] = a2; this.ca3[k] = a3; this.ca[k] = this.Abuf[k]; }
+    this.ta[k] = this.Abuf[k];
+    this.ta1 = this.ta1 || new Float64Array(N_RES); this.ta2 = this.ta2 || new Float64Array(N_RES); this.ta3 = this.ta3 || new Float64Array(N_RES);
+    this.ta1[k] = a1; this.ta2[k] = a2; this.ta3[k] = a3;
+  }
+  this.coefInit = true;
+  // high-pass: just below the lowest partial this singer intends
+  const fLowest = this.fCur * (Pe.growl > 0.1 ? 0.5 : 1) * (1 - 0.5 * clamp(Pe.creak, 0, 1));
+  let hpf = 0.6 * fLowest;
+  if (!this.carrier) hpf = Math.max(hpf, 0.9 * this.fCur);
+  hpf *= 1 + 1.2 * this.dist;
+  hpf = clamp(hpf, 25, 900);
+  { const g = Math.tan(Math.PI * hpf / sr), k = 1.41421356, a1 = 1 / (1 + g * (g + k)); this.hpT1 = a1; this.hpT2 = g * a1; this.hpT3 = g * g * a1; if (!this.hpInit) { this.hp_1 = this.hpT1; this.hp_2 = this.hpT2; this.hp_3 = this.hpT3; this.hpInit = true; } }
+  // flutter: narrowband roughness modulator, tied loosely to pitch
+  const ffc = clamp(30 + 0.3 * this.fCur, 30, 150), fq = 1.6;
+  this.flg = Math.tan(Math.PI * ffc / sr); this.flk = 1 / fq;
+  this.flNorm = 1 / Math.sqrt((1 / 3) * Math.PI * (ffc / fq) / sr) * 0.5;
+  this.flDepth = (e.gritAfter ? 0 : Pe.flutter) * 0.32 * (0.75 + 0.5 * (1 - (this.reg || 0)));
+  // drive
+  this.driveT = Pe.drive;
+  // gain: level and group law; loudness model normalises the voiced part
+  this.loudNorm(); this.norm += (this.normT - this.norm) * (1 - Math.exp(-dt / 0.12));
+  this.noiseAT *= Math.pow(this.norm, 0.6 * (1 - Pe.whisper));
+  const comp = 1;
+  this.gainT = this.killFade ? 0 : dbToGain(this.levelDb) * comp * this.gainExtra * e.cal.voice / e.cal.preDrive;
+  // space
+  const d = this.dist;
+  const dirG = 1 / (1 + 4.5 * d * d + 1.5 * d);
+  const azr = this.az * Math.PI / 180, lat = Math.sin(azr), back = smooth(95, 160, Math.abs(this.az));
+  const pan = (lat + 1) * Math.PI / 4;
+  this.gLT = Math.cos(pan) * dirG * (1 - 0.18 * back); this.gRT = Math.sin(pan) * dirG * (1 - 0.18 * back);
+  this.sendT = (0.32 + 0.5 * d) * (0.85 + 0.3 * back);
+  const lpf = clamp(17000 * Math.exp(-1.9 * d) * (1 - 0.45 * back), 1800, 18000);
+  this.dlpC = onePoleCoef(lpf, sr);
+  this.itdT = Math.min(60, Math.abs(lat) * 0.00062 * sr);
+  this.farR = lat < 0; // far ear is right when source is left
+  this.shadowC = onePoleCoef(clamp(18000 - 13500 * Math.abs(lat), 2500, 18000), sr);
+};
+
+Singer.prototype.render = function (n, outL, outR, send, buf) {
+  const e = this.e, pt = e.pulses, sr = this.sr;
+  if (this.voicing && this.closureFirst) { this.closureFirst = false; this.closure(); }
+  // ---- source
+  let ph = this.ph, inc = this.inc, amp = this.amp;
+  const ampK = 1 - Math.exp(-1 / (0.0015 * sr));
+  let nA = this.noiseA; const nAT = this.noiseAT, nAd = (nAT - nA) / n;
+  const fbase = pt.data, flow = pt.flow;
+  let x = this.rng;
+  let a1 = this.asp1; const aspC = 0.974; // gentle high-pass on aspiration
+  let f1 = this.fl1, f2 = this.fl2; const flg = this.flg, flk = this.flk, fd = this.flDepth * this.flNorm;
+  const fa1 = 1 / (1 + flg * (flg + flk)), fa2 = flg * fa1, fa3 = flg * fa2;
+  const floor = this.breathFloor;
+  for (let i = 0; i < n; i++) {
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    const w1 = x / 2147483648 - 1;
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    const w2 = x / 2147483648 - 1;
+    // flutter modulator
+    const fv3 = w2 - f2, fv1 = fa1 * f1 + fa2 * fv3, fv2 = f2 + fa2 * f1 + fa3 * fv3;
+    f1 = 2 * fv1 - f1; f2 = 2 * fv2 - f2;
+    const fm = 1 + fd * fv1 * flk;
+    let s = 0, gateFlow = 0;
+    if (this.voicing) {
+      if (this.gap > 0) { this.gap--; }
+      else {
+        ph += inc;
+        if (ph >= 1) { ph -= 1; this.ph = ph; this.closure(); inc = this.inc; if (this.gap > 0) { ph = 0; this.gap--; } }
+        if (this.voicing && this.gap === 0) {
+          const lev = this.lev, S = pt.sizes[lev], o = pt.base[lev];
+          const fi = ph * S, i0 = fi | 0, fr = fi - i0;
+          const oa = o + this.rdA * (S + 1) + i0, ob = oa + (S + 1);
+          const va = fbase[oa] + fr * (fbase[oa + 1] - fbase[oa]);
+          const vb = this.rdA + 1 < N_RD ? fbase[ob] + fr * (fbase[ob + 1] - fbase[ob]) : va;
+          s = va + this.rdW * (vb - va);
+          gateFlow = flow[this.tabRd * (FLOW_N + 1) + ((ph * FLOW_N) | 0)];
+        }
+      }
+      amp += (this.ampT - amp) * ampK;
+      s *= amp * fm;
+    }
+    // noise rides the flow when voiced, flows freely when the folds are apart
+    nA += nAd;
+    const hp = w1 - a1; a1 = w1 * (1 - aspC) + a1 * aspC;
+    const g = this.voicing ? (floor + (1 - floor) * gateFlow) : 1;
+    const noise = hp * nA * g * 0.35 + w2 * this.raspC * gateFlow * gateFlow * amp * 0.28;
+    buf[i] = s + noise;
+  }
+  this.rng = x; this.ph = ph; this.amp = amp; this.noiseA = nAT; this.asp1 = a1; this.fl1 = f1; this.fl2 = f2;
+  // ---- throat: parallel bank of ramped zero-delay SVFs. Each resonance is weighted by the
+  // tube's own residue at that root (-2 / (f dM22/df)), so the sum converges to the full tube
+  // response and the top end belongs to this throat; no correction patch.
+  const nr = this.lod, inv = 1 / n, src = this.src;
+  for (let i = 0; i < n; i++) { src[i] = buf[i]; buf[i] = 0; }
+  for (let k = 0; k < nr; k++) {
+    let c1 = this.ca1[k], c2 = this.ca2[k], c3 = this.ca3[k], ak = this.ca[k];
+    const d1 = (this.ta1[k] - c1) * inv, d2 = (this.ta2[k] - c2) * inv, d3 = (this.ta3[k] - c3) * inv, da = (this.ta[k] - ak) * inv;
+    let s1 = this.ic1[k], s2 = this.ic2[k];
+    for (let i = 0; i < n; i++) {
+      c1 += d1; c2 += d2; c3 += d3; ak += da;
+      const v3 = src[i] - s2, v1 = c1 * s1 + c2 * v3, v2 = s2 + c2 * s1 + c3 * v3;
+      s1 = 2 * v1 - s1; s2 = 2 * v2 - s2; buf[i] += ak * v2;
+    }
+    this.ic1[k] = s1 + 1e-25; this.ic2[k] = s2; this.ca1[k] = c1; this.ca2[k] = c2; this.ca3[k] = c3; this.ca[k] = ak;
+  }
+  // ---- high-pass (SVF, Q 0.707), ramped
+  {
+    let c1 = this.hp_1, c2 = this.hp_2, c3 = this.hp_3; const k = 1.41421356;
+    const d1 = (this.hpT1 - c1) * inv, d2 = (this.hpT2 - c2) * inv, d3 = (this.hpT3 - c3) * inv;
+    let s1 = this.hp1, s2 = this.hp2;
+    for (let i = 0; i < n; i++) {
+      c1 += d1; c2 += d2; c3 += d3;
+      const v0 = buf[i] + 1e-18, v3 = v0 - s2, v1 = c1 * s1 + c2 * v3, v2 = s2 + c2 * s1 + c3 * v3;
+      s1 = 2 * v1 - s1; s2 = 2 * v2 - s2; buf[i] = v0 - k * v1 - v2;
+    }
+    this.hp1 = s1; this.hp2 = s2; this.hp_1 = c1; this.hp_2 = c2; this.hp_3 = c3;
+  }
+  // ---- percussion (hands, feet): bypasses the throat
+  if (this.perc) {
+    const isClap = this.perc === 'clap', bq = this.percBq, acc = this.percAcc;
+    for (let i = 0; i < n; i++) {
+      const t = (this.percT + i) / sr;
+      let env = 0;
+      if (isClap) { for (let f = 0; f < this.flams.length; f++) { const tt = t - this.flams[f]; if (tt >= 0) env += (f === this.flams.length - 1 ? Math.exp(-tt / 0.045) : Math.exp(-tt / 0.004)) * (f === this.flams.length - 1 ? 1 : 0.6) * Math.min(1, tt / 0.0006); } }
+      else env = t < 0.25 ? Math.exp(-t / 0.05) * Math.min(1, t / 0.002) : 0;
+      x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+      const w = x / 2147483648 - 1;
+      let v = bq.tick(w * env);
+      if (!isClap) { this.pcPh += TAU * (52 + 30 * Math.exp(-t / 0.03)) / sr; v = v * 2.2 + Math.sin(this.pcPh) * env * 0.9; }
+      buf[i] += v * acc * (isClap ? 3.2 : 1.6);
+    }
+    this.rng = x;
+    this.percT += n; if (this.percT > 0.4 * sr) this.perc = null;
+  }
+  // ---- internal level: bring the throat to a known level before the drive
+  const pg = e.cal.preDrive;
+  let pk = 0;
+  for (let i = 0; i < n; i++) { const v = buf[i] * pg; buf[i] = v; const av = v < 0 ? -v : v; if (av > pk) pk = av; }
+  if (pk > (e.pkMax || 0)) e.pkMax = pk;
+  // ---- drive (antiderivative anti-aliased tanh)
+  const dr = this.driveT;
+  if (dr > 0.002 || this.driveOn) {
+    const pre = 1 + 14 * dr * dr, post = 1 / Math.sqrt(pre);
+    let xp = this.xPrev;
+    const lc = (v) => { const a = Math.abs(v); return a + Math.log1p(Math.exp(-2 * a)) - LN2; };
+    let lp = lc(xp);
+    const fadeIn = !this.driveOn;
+    for (let i = 0; i < n; i++) {
+      const xi = buf[i] * pre, d = xi - xp;
+      const lx = lc(xi);
+      const y = Math.abs(d) < 1e-6 ? Math.tanh(0.5 * (xi + xp)) : (lx - lp) / d;
+      xp = xi; lp = lx;
+      buf[i] = fadeIn ? lerp(buf[i], y * post, i / n) : y * post;
+    }
+    this.xPrev = xp; this.driveOn = dr > 0.002;
+  }
+  // ---- gain and space
+  let gn = this.gainCur; const gd = (this.gainT - gn) * inv;
+  let gL = this.gL == null ? this.gLT : this.gL, gR = this.gR == null ? this.gRT : this.gR;
+  const gLd = (this.gLT - gL) * inv, gRd = (this.gRT - gR) * inv;
+  let sd = this.revS; const sdd = (this.sendT - sd) * inv;
+  let lp = this.dlp, sh = this.flp; const lpc = this.dlpC, shc = this.shadowC;
+  const itd = this.itd, mask = 127; let w = this.itdW;
+  let dl = this.pdel; const dld = (this.itdT - dl) * inv;
+  const farR = this.farR;
+  let ss = 0;
+  for (let i = 0; i < n; i++) {
+    gn += gd; gL += gLd; gR += gRd; sd += sdd; dl += dld;
+    const v = buf[i] * gn; ss += v * v;
+    lp += (v + 1e-18 - lp) * lpc;
+    // far ear: delayed and shadowed
+    itd[w] = lp; const rp = w - dl; const ri = Math.floor(rp), rf = rp - ri;
+    const dv = itd[ri & mask] * (1 - rf) + itd[(ri + 1) & mask] * rf; w = (w + 1) & mask;
+    sh += (dv - sh) * shc;
+    if (farR) { outL[i] += lp * gL; outR[i] += sh * gR; } else { outL[i] += sh * gL; outR[i] += lp * gR; }
+    send[i] += v * sd;
+  }
+  this.gainCur = gn; this.gL = gL; this.gR = gR; this.revS = sd; this.dlp = lp; this.flp = sh; this.itdW = w; this.pdel = dl;
+  this.outLev = Math.sqrt(ss / n);
+  // ---- lifecycle: ring out, then free
+  if (!this.voicing && this.p < 1e-4 && this.noiseA < 1e-5 && !this.perc && !this.gate) {
+    if (this.outLev < 1e-5) this.silentBlocks++; else this.silentBlocks = 0;
+    if (this.silentBlocks > 6) this.sleep();
+  } else this.silentBlocks = 0;
+};
+
+/* ------------------------------------------------------------------ Room: early reflections + 8-line FDN
+   Filtered input, low frequencies decay faster than mids, highs faster still, gently modulated lines. */
+function Room(sr) {
+  this.sr = sr;
+  const base = [1153, 1327, 1559, 1801, 2063, 2297, 2539, 2861];
+  this.base = base.map(v => v * sr / 48000);
+  this.size = 1; this.N = 8;
+  this.lines = []; for (let i = 0; i < 8; i++) this.lines.push(new Float32Array(8192));
+  this.w = 0; this.lo = new Float64Array(8); this.hi = new Float64Array(8);
+  this.mph = new Float64Array(8); for (let i = 0; i < 8; i++) this.mph[i] = i * 0.77;
+  this.pre = new Float32Array(8192); this.pw = 0; this.idle = 0;
+  this.hpIn = new Biquad(); this.hpIn2 = new Biquad();
+  this.v = new Float64Array(8);
+  this.set(0.5, 1.8);
+}
+Room.prototype.set = function (size, rt) {
+  const sr = this.sr;
+  this.size = 0.55 + 1.05 * size; this.rt = rt;
+  this.d = this.base.map(b => Math.min(8000, b * this.size));
+  this.gL = []; this.gM = []; this.gH = [];
+  for (let i = 0; i < 8; i++) {
+    const D = this.d[i];
+    this.gL.push(Math.pow(10, -3 * D / (sr * rt * 0.45)));
+    this.gM.push(Math.pow(10, -3 * D / (sr * rt)));
+    this.gH.push(Math.pow(10, -3 * D / (sr * rt * 0.32)));
+  }
+  this.cLo = onePoleCoef(320, sr); this.cHi = onePoleCoef(3800, sr);
+  this.hpIn.set('highpass', 240, 0.7, 0, sr); this.hpIn2.set('highpass', 240, 0.7, 0, sr);
+  this.taps = [[0.011, 0.5, -0.2], [0.019, -0.25, 0.45], [0.027, 0.32, 0.22], [0.034, -0.18, -0.3], [0.043, 0.2, -0.16], [0.052, -0.14, 0.18]].map(t => [Math.round(t[0] * sr * this.size), t[1], t[2]]);
+  this.preD = Math.round(0.012 * sr);
+};
+Room.prototype.process = function (inp, outL, outR, n, wet) {
+  const L = this.lines, d = this.d, lo = this.lo, hi = this.hi, sr = this.sr;
+  const cLo = this.cLo, cHi = this.cHi, gL = this.gL, gM = this.gM, gH = this.gH, pre = this.pre, taps = this.taps;
+  if (wet < 1e-4 && this.idle > 2) return;
+  // per-block modulation of the line lengths (slow, a few samples deep)
+  const dStart = this.dS || (this.dS = new Float64Array(8)), dInc = this.dI || (this.dI = new Float64Array(8));
+  for (let k = 0; k < 8; k++) {
+    const a = d[k] + 5 * Math.sin(this.mph[k]);
+    this.mph[k] += (0.11 + 0.05 * k) * TAU * n / sr;
+    const b = d[k] + 5 * Math.sin(this.mph[k]);
+    dStart[k] = a; dInc[k] = (b - a) / n;
+  }
+  const t0 = taps[0], t1 = taps[1], t2 = taps[2], t3 = taps[3], t4 = taps[4], t5 = taps[5];
+  const L0 = L[0], L1 = L[1], L2 = L[2], L3 = L[3], L4 = L[4], L5 = L[5], L6 = L[6], L7 = L[7];
+  const s8 = 0.35355339059327373;
+  let w = this.w, pw = this.pw, energy = 0;
+  const v = this.v;
+  for (let i = 0; i < n; i++) {
+    const x = this.hpIn2.tick(this.hpIn.tick(inp[i]));
+    pre[pw] = x;
+    const eL = pre[(pw - t0[0]) & 8191] * t0[1] + pre[(pw - t1[0]) & 8191] * t1[1] + pre[(pw - t2[0]) & 8191] * t2[1] + pre[(pw - t3[0]) & 8191] * t3[1] + pre[(pw - t4[0]) & 8191] * t4[1] + pre[(pw - t5[0]) & 8191] * t5[1];
+    const eR = pre[(pw - t0[0]) & 8191] * t0[2] + pre[(pw - t1[0]) & 8191] * t1[2] + pre[(pw - t2[0]) & 8191] * t2[2] + pre[(pw - t3[0]) & 8191] * t3[2] + pre[(pw - t4[0]) & 8191] * t4[2] + pre[(pw - t5[0]) & 8191] * t5[2];
+    const xin = pre[(pw - this.preD) & 8191];
+    pw = (pw + 1) & 8191;
+    for (let k = 0; k < 8; k++) {
+      const rp = w - (dStart[k] + dInc[k] * i), ri = Math.floor(rp), fr = rp - ri, line = L[k];
+      const a = line[ri & 8191];
+      const y = a + (line[(ri + 1) & 8191] - a) * fr;
+      const l = lo[k] + (y - lo[k]) * cLo; lo[k] = l;
+      const rest = y - l;
+      const h = hi[k] + (rest - hi[k]) * cHi; hi[k] = h;
+      v[k] = l * gL[k] + h * gM[k] + (rest - h) * gH[k];
+    }
+    // 8-point Hadamard, unrolled
+    const a0 = v[0] + v[1], a1 = v[0] - v[1], a2 = v[2] + v[3], a3 = v[2] - v[3], a4 = v[4] + v[5], a5 = v[4] - v[5], a6 = v[6] + v[7], a7 = v[6] - v[7];
+    const b0 = a0 + a2, b2 = a0 - a2, b1 = a1 + a3, b3 = a1 - a3, b4 = a4 + a6, b6 = a4 - a6, b5 = a5 + a7, b7 = a5 - a7;
+    const y0 = (b0 + b4) * s8, y4 = (b0 - b4) * s8, y1 = (b1 + b5) * s8, y5 = (b1 - b5) * s8, y2 = (b2 + b6) * s8, y6 = (b2 - b6) * s8, y3 = (b3 + b7) * s8, y7 = (b3 - b7) * s8;
+    const xi = xin * 0.35;
+    L0[w] = y0 + xi; L1[w] = y1 + xi; L2[w] = y2 + xi; L3[w] = y3 + xi; L4[w] = y4 + xi; L5[w] = y5 + xi; L6[w] = y6 + xi; L7[w] = y7 + xi;
+    w = (w + 1) & 8191;
+    const oL = (y0 + y2 + y4 + y6) * 0.5 + eL * 0.6, oR = (y1 + y3 + y5 + y7) * 0.5 + eR * 0.6;
+    outL[i] += oL * wet; outR[i] += oR * wet;
+    energy += oL * oL + x * x;
+  }
+  this.w = w; this.pw = pw;
+  this.idle = energy < 1e-14 ? (this.idle || 0) + 1 : 0;
+};
+
+/* ------------------------------------------------------------------ Engine */
+function Engine(opts) {
+  opts = opts || {};
+  const sr = this.sr = opts.sampleRate || 48000;
+  const sh = opts.shared ? adoptShared(opts.shared) : buildShared();
+  this.pulses = sh.pulses; this.grid = sh.grid;
+  this.maxSingers = opts.maxSingers || 24;
+  this.P = defaultParams();
+  this.cal = Object.assign({ jitter: 0.87, shimmer: 0.95, pitchExp: 0, voice: 0.1743, trim: {"clean": -1.0, "weathered": -2.1, "raspy": 1.0, "chant": 0.4, "growl": 1.0, "fry": -2.4, "ayn": -0.4, "ring": 2.6, "whisper": -0.5, "small": 0.5, "kargyraa": 1.5}, lowMidTarget: 14.0, afterTrim: -6.5, preDrive: 0.25 }, opts.cal || {});
+  this.ctlBlock = opts.ctlBlock || 128;
+  this.singers = []; for (let i = 0; i < this.maxSingers; i++) this.singers.push(new Singer(this, i));
+  this.buf = new Float64Array(512); this.dryL = new Float64Array(512); this.dryR = new Float64Array(512); this.send = new Float64Array(512);
+  this.wetL = new Float64Array(512); this.wetR = new Float64Array(512);
+  this.room = new Room(sr);
+  this.lowSh = [new Biquad(), new Biquad()]; this.highSh = [new Biquad(), new Biquad()];
+  this.lmEq = [new Biquad(), new Biquad()]; this.scLM = new Biquad(); this.scPR = new Biquad();
+  this.scLM.set('bandpass', 280, 0.6, 0, sr); this.scPR.set('bandpass', 2000, 0.55, 0, sr);
+  this.lmEq[0].set('bandpass', 310, 0.8, 0, sr); this.lmEq[1].set('bandpass', 310, 0.8, 0, sr);
+  this.eLM = 1e-9; this.ePR = 1e-9; this.lmCut = 0; this.lmRatio = 0; this.lmActive = 0;
+  this.dc = [0, 0, 0, 0];
+  this.limLook = Math.round(0.0025 * sr); this.limBuf = [new Float64Array(1024), new Float64Array(1024)]; this.limW = 0;
+  this.limQ = new Int32Array(1024); this.limQv = new Float64Array(1024); this.limQh = 0; this.limQt = 0; this.limG = 1; this.limGR = 0; this.limIdx = 0;
+  this.time = 0; this.sharedJit = 0; this.sjT = 0; this.sjA = 0; this.sjB = 0;
+  this.notes = []; this.noteSeq = 0;
+  this.scene = null; this.playing = false; this.stepPos = 0; this.rep = 0;
+  this.loose = { wander: 0 }; this.jitCoupling = 0.5;
+  this.gritAfter = 0; this.gaPrev = [0, 0];
+  this.tele = { peak: 0, rms: 0 }; this.blockCount = 0; this.focus = -1;
+  this.seed = opts.seed || 17;
+  this.setParams({});
+}
+Engine.prototype.setParams = function (o) {
+  for (const k in o) if (k in this.P) this.P[k] = o[k];
+  const P = this.P, sr = this.sr;
+  this.lowSh[0].set('lowshelf', 240, 0.7, P.body, sr); this.lowSh[1].set('lowshelf', 240, 0.7, P.body, sr);
+  this.highSh[0].set('highshelf', 2400, 0.7, P.air, sr); this.highSh[1].set('highshelf', 2400, 0.7, P.air, sr);
+  this.room.set(P.room, P.decay);
+  this.gritAfter = P.gritAfter > 0.5 ? 1 : 0;
+  this.applyLoose(P.looseness);
+  // play-mode singers follow the live parameters; their personal traits stay
+  for (const s of this.singers) if (s.active && s.owner && s.owner.kind === 'note') { s.P = this.P; this.placeNoteSinger(s, s.index, s.owner.size); }
+  for (const n of this.notes) n.size = n.singers.length;
+};
+Engine.prototype.applyLoose = function (L) {
+  this.jitCoupling = 0.5 * (1 - L);
+};
+function looseTable(L) {
+  return {
+    lag: lerp(6, 116, L), slip: lerp(2, 47, L), scoop: lerp(6, 76, L), settle: lerp(0.06, 0.28, L),
+    detune: lerp(2, 22, L), skip: lerp(0, 0.12, L), coupling: lerp(0.5, 0, L), vowel: lerp(0.02, 0.12, L), level: lerp(0.5, 3.5, L)
+  };
+}
+
+/* ---- play mode: each key wakes a group of throats, a leader and followers */
+Engine.prototype.allocate = function (count) {
+  const free = [];
+  for (const s of this.singers) if (!s.active && !s.owner && !s.killFade && !s.deferred) { free.push(s); if (free.length === count) return free; }
+  // steal from the oldest notes, released ones first; stolen throats fade for one block first
+  const order = this.notes.filter(n => n.released).concat(this.notes.filter(n => !n.released));
+  for (const n of order) {
+    for (const s of n.singers) { if (free.length >= count) break; if (s.owner === n && !s.killFade) { s.killFade = 1; s.owner = null; free.push(s); } }
+    if (free.length >= count) break;
+  }
+  this.notes = this.notes.filter(n => n.singers.some(s => s.owner === n));
+  return free;
+};
+Engine.prototype.placeNoteSinger = function (s, i, G) {
+  const P = this.P, lt = looseTable(P.looseness), seed = this.seed * 131 + i * 7;
+  s.L = clamp(P.size + (i === 0 ? 0 : h11(seed, 11, 0, 0) * 1.6 * P.sizeSpread), 13, 20.5);
+  s.fLow = 92 * Math.pow(L_REF / s.L, 1.6);
+  s.detune = i === 0 ? 0 : h11(seed, 12, 0, 0) * lt.detune;
+  s.levelDb = i === 0 ? 0 : -h01(seed, 13, 0, 0) * lt.level;
+  s.vowelOff = i === 0 ? 0 : h11(seed, 14, 0, 0) * lt.vowel;
+  const spreadDeg = P.spread * 70;
+  s.az = clamp(P.azimuth + (G > 1 ? (i / (G - 1) - 0.5) * 2 * spreadDeg : 0) + h11(seed, 15, 0, 0) * 6 * P.spread, -180, 180);
+  s.dist = clamp(P.distance + h01(seed, 16, 0, 0) * 0.12 * P.spread, 0, 1);
+  s.lagMs = i === 0 ? 0 : lt.lag * (0.35 + 0.65 * h01(seed, 17, 0, 0));
+  s.carrier = i < 3 || G <= 3;
+  s.lod = s.dist > 0.55 && i > 0 ? 6 : N_RES;
+  const groupLaw = Math.pow(G, -(0.44 + 0.08 * (1 - P.looseness)));
+  s.gainExtra = groupLaw * dbToGain(this.cal.trim[this.presetId] || 0);
+  s.coupling = lt.coupling; s.looseWander = lt.detune * 0.3;
+};
+Engine.prototype.noteOn = function (midi, vel) {
+  const P = this.P, G = Math.round(P.throats);
+  const note = { kind: 'note', id: ++this.noteSeq, midi, singers: [], size: G, vel: vel == null ? 1 : vel };
+  const ss = this.allocate(G);
+  const lt = looseTable(P.looseness);
+  // legato: if a single note is held, glide instead of re-attacking
+  this.notes.push(note);
+  ss.forEach((s, i) => {
+    if (s.killFade) { s.deferred = { note, i, G, midi }; note.singers.push(s); return; }
+    s.assign({ owner: note, layer: -1, role: i === 0 ? 'leader' : 'follower', index: i, params: P, seed: this.seed * 131 + i * 7, size: P.size, azimuth: P.azimuth, distance: P.distance, midi });
+    this.placeNoteSinger(s, i, G);
+    note.singers.push(s);
+    const slip = i === 0 ? 0 : h11(this.noteSeq, i, 21, 0) * lt.slip;
+    const delay = Math.max(0, (s.lagMs + slip) / 1000);
+    s.pending = { at: this.time + delay, start: { level: note.vel, scoop: i === 0 ? lt.scoop * 0.3 : lt.scoop * (0.4 + 0.6 * h01(this.noteSeq, i, 22, 0)), settle: lt.settle } };
+  });
+  note.lt = lt; note.seq = this.noteSeq;
+  this.focus = ss.length ? ss[0].slot : this.focus;
+  return note.id;
+};
+Engine.prototype.finishSteal = function (s) {
+  const d = s.deferred; const sl = s.slot; s.reset(); s.slot = sl; s.owner = null; s.events = null; s.pending = null; s.pendingStop = 0; s.deferred = null;
+  if (!d) return;
+  const note = d.note, P = this.P, lt = note.lt || looseTable(P.looseness), i = d.i;
+  s.assign({ owner: note, layer: -1, role: i === 0 ? 'leader' : 'follower', index: i, params: P, seed: this.seed * 131 + i * 7, size: P.size, azimuth: P.azimuth, distance: P.distance, midi: d.midi });
+  this.placeNoteSinger(s, i, d.G);
+  const slip = i === 0 ? 0 : h11(note.seq || 0, i, 21, 0) * lt.slip;
+  s.pending = { at: this.time + Math.max(0, (s.lagMs + slip) / 1000), start: { level: note.vel, scoop: lt.scoop * 0.5, settle: lt.settle } };
+  if (note.released) s.pending.stopAt = s.pending.at + 0.05;
+};
+Engine.prototype.noteOff = function (midi) {
+  for (const n of this.notes) if (n.midi === midi && !n.released) {
+    n.released = true;
+    for (const s of n.singers) if (s.owner === n) {
+      const lag = s.index === 0 ? 0 : s.lagMs * 0.6 / 1000;
+      if (s.pending) { s.pending.stopAt = this.time + lag + 0.03; } else s.pendingStop = this.time + lag;
+    }
+  }
+};
+Engine.prototype.allOff = function () { for (const n of this.notes) this.noteOff(n.midi); };
+Engine.prototype.panic = function () { for (const s of this.singers) { const sl = s.slot; s.reset(); s.slot = sl; s.owner = null; s.pending = null; s.pendingStop = 0; s.events = null; } this.notes = []; };
+
+/* ---- chant: layers of singers playing gesture patterns */
+Engine.prototype.setScene = function (scene) {
+  // free chant singers
+  for (const s of this.singers) if (s.owner && s.owner.kind === 'layer') { const sl = s.slot; s.reset(); s.slot = sl; s.owner = null; s.events = null; }
+  this.scene = scene ? JSON.parse(JSON.stringify(scene)) : null;
+  this.layers = [];
+  if (!this.scene) return;
+  if (this.scene.tempo) this.P.tempo = this.scene.tempo;
+  this.scene.layers.forEach((L, li) => this.buildLayer(li));
+  this.stepPos = 0; this.rep = 0; this.stepIndex = 0; this.approachT = 0;
+  this.nextStep = this.time + 0.05; this.stepQ = []; this.curStep = null;
+};
+Engine.prototype.buildLayer = function (li) {
+  const L = this.scene.layers[li];
+  const old = this.layers[li];
+  if (old) for (const s of old.singers) if (s.owner === old) { const sl = s.slot; s.reset(); s.slot = sl; s.owner = null; s.events = null; }
+  const preset = PRESETS.find(p => p.id === L.preset) || PRESETS[0];
+  const params = Object.assign(defaultParams(), preset.p, L.override || {});
+  const layer = { kind: 'layer', li, def: L, singers: [], params, preset: preset.id };
+  this.layers[li] = layer;
+  const lt = looseTable(L.looseness);
+  const count = Math.max(0, L.mute ? 0 : L.singers);
+  let used = 0; for (const s of this.singers) if (s.active || s.owner) used++;
+  const ss = [];
+  for (const s of this.singers) { if (ss.length >= count) break; if (!s.active && !s.owner) ss.push(s); }
+  ss.forEach((s, i) => {
+    const seed = hash(this.seed, li, i, 77);
+    const size = lerp(L.sizeLo, L.sizeHi, count > 1 ? (h01(seed, 1, 0, 0) * 0.6 + (i / (count - 1)) * 0.4) : 0.5);
+    s.assign({ owner: layer, layer: li, role: i === 0 ? 'leader' : 'follower', index: i, params, seed, size, azimuth: 0, distance: L.distance, midi: L.midi });
+    s.active = false; // sleeps until its first syllable
+    s.detune = i === 0 ? 0 : h11(seed, 2, 0, 0) * lt.detune;
+    s.levelDb = (i === 0 ? 0 : -h01(seed, 3, 0, 0) * lt.level) + (L.gain || 0);
+    s.vowelOff = i === 0 ? 0 : h11(seed, 4, 0, 0) * lt.vowel;
+    s.lagMs = i === 0 ? 0 : lt.lag * (0.35 + 0.65 * h01(seed, 5, 0, 0));
+    const spreadDeg = (L.spread || 0) * 80;
+    s.azBase = (count > 1 ? (i / (count - 1) - 0.5) * 2 * spreadDeg : 0) + h11(seed, 6, 0, 0) * 8 * (L.spread || 0);
+    s.az = this.wrapAz(L.azimuth + s.azBase);
+    s.distOff = h01(seed, 7, 0, 0) * 0.1 * (L.spread || 0);
+    s.dist = clamp(L.distance + s.distOff, 0, 1);
+    s.carrier = i < 3 || count <= 3;
+    s.lod = (s.dist > 0.55 && i > 0) || i >= 8 ? 6 : N_RES;
+    s.gainExtra = Math.pow(Math.max(1, count), -(0.44 + 0.08 * (1 - L.looseness))) * dbToGain(this.cal.trim[preset.id] || 0) * dbToGain(this.scene.trim || 0);
+    s.coupling = lt.coupling; s.looseWander = lt.detune * 0.3;
+    s.events = []; s.lastGain = L.gain || 0;
+    layer.singers.push(s);
+  });
+};
+Engine.prototype.wrapAz = function (a) { a = ((a + 180) % 360 + 360) % 360 - 180; return a; };
+Engine.prototype.setLayer = function (li, patch) {
+  if (!this.scene || !this.scene.layers[li]) return;
+  const L = this.scene.layers[li];
+  const rebuild = ('singers' in patch) || ('preset' in patch) || ('mute' in patch) || ('sizeLo' in patch) || ('sizeHi' in patch) || ('looseness' in patch);
+  Object.assign(L, patch);
+  if (rebuild) this.buildLayer(li);
+  else {
+    const layer = this.layers[li];
+    for (const s of layer.singers) {
+      s.dist = clamp(L.distance + (s.distOff || 0), 0, 1); s.az = this.wrapAz(L.azimuth + (s.azBase || 0));
+      s.levelDb = (s.index === 0 ? 0 : s.levelDb - (s.lastGain || 0)) + (L.gain || 0); s.lastGain = L.gain || 0;
+      if ('midi' in patch) { s.midi = L.midi; s.baseHz = 440 * Math.pow(2, (L.midi - 69) / 12); }
+    }
+  }
+};
+Engine.prototype.setEvents = function (li, events) { if (this.scene && this.scene.layers[li]) this.scene.layers[li].events = events; };
+Engine.prototype.transport = function (on) {
+  if (on && !this.playing) { this.playing = true; this.stepIndex = 0; this.nextStep = this.time + 0.05; this.rep = 0; this.approachT = 0; }
+  if (!on && this.playing) { this.playing = false; this.stepQ = []; this.curStep = null; for (const l of this.layers || []) for (const s of l.singers) { s.events = []; if (s.gate) s.stop(); } }
+};
+Engine.prototype.schedule = function () {
+  if (!this.playing || !this.scene) return;
+  const stepDur = 60 / this.P.tempo / 4;
+  const look = 0.16;
+  const totalSteps = 16 * (this.scene.bars || 1);
+  while (this.nextStep < this.time + look) {
+    const st = this.stepIndex % totalSteps;
+    const rep = Math.floor(this.stepIndex / totalSteps);
+    const swing = (st % 2 === 1) ? this.P.swing * stepDur * 0.5 : 0;
+    const t0 = this.nextStep + swing;
+    this.scene.layers.forEach((L, li) => {
+      const layer = this.layers[li]; if (!layer || L.mute) return;
+      const lt = looseTable(L.looseness);
+      for (const ev of L.events) {
+        if (ev[0] !== st) continue;
+        const g = GESTURES[ev[1]]; if (!g) continue;
+        layer.singers.forEach((s, i) => {
+          if (g.who === 'leader' && i !== 0) return;
+          if (g.who === 'followers' && i === 0 && layer.singers.length > 1) return;
+          const hs = hash(this.seed, li * 997 + i, rep, st);
+          let off = s.lagMs / 1000 + (i === 0 ? 0.3 : 1) * h11(hs, 1, 0, 0) * lt.slip / 1000;
+          if (L.timing === 'free') off += h11(hs, 2, 0, 0) * stepDur * (1.2 + 2 * L.looseness) + (i === 0 ? 0 : h01(hs, 3, 0, 0) * stepDur);
+          const at = Math.max(this.time, t0 + Math.max(0, off));
+          const skip = i > 0 && !g.kind && h01(hs, 4, 0, 0) < lt.skip;
+          s.events.push({ at, g: skip ? GESTURES.breath : g, gname: skip ? 'breath' : ev[1], dur: (skip ? 1.5 : ev[2]) * stepDur, acc: skip ? 0.35 : ev[3] * (1 - 0.15 * h01(hs, 5, 0, 0) * L.looseness), semis: ev[4], scoop: (i === 0 ? 0.4 : 1) * lt.scoop * h01(hs, 6, 0, 0), settle: lt.settle });
+        });
+      }
+    });
+    (this.stepQ || (this.stepQ = [])).push([t0, st]);
+    this.stepIndex++; this.nextStep += stepDur;
+  }
+};
+
+Engine.prototype.process = function (outL, outR, nTotal) {
+  let off = 0;
+  while (off < nTotal) {
+    const n = Math.min(this.ctlBlock, nTotal - off);
+    this.block(outL, outR, off, n);
+    off += n;
+  }
+};
+Engine.prototype.block = function (outL, outR, off, n) {
+  const sr = this.sr, P = this.P;
+  const dt = n / sr;
+  this.schedule();
+  // shared jitter source (piecewise-linear noise near cycle rate)
+  this.sjT += dt; if (this.sjT > 0.008) { this.sjT = 0; this.sjA = this.sjB; this.sjN = hash(this.sjN || 1, 5, 9, 1); this.sjB = (h01(this.sjN, 1, 0, 0) + h01(this.sjN, 2, 0, 0) + h01(this.sjN, 3, 0, 0) + h01(this.sjN, 4, 0, 0) - 2) * 1.732; }
+  this.sharedJit = lerp(this.sjA, this.sjB, this.sjT / 0.008);
+  // approach (layers that come closer)
+  if (this.playing && this.scene) {
+    this.approachT += dt;
+    this.scene.layers.forEach((L, li) => {
+      if (!L.approach || !this.layers[li]) return;
+      const k = clamp(this.approachT / (40 * (1.05 - L.approach)), 0, 1);
+      for (const s of this.layers[li].singers) s.dist = clamp((L.distance + (s.distOff || 0)) * (1 - 0.85 * k), 0, 1);
+    });
+  }
+  const dryL = this.dryL, dryR = this.dryR, send = this.send, buf = this.buf;
+  for (let i = 0; i < n; i++) { dryL[i] = 0; dryR[i] = 0; send[i] = 0; }
+  let activeCount = 0;
+  for (const s of this.singers) {
+    // pending starts and stops (play mode)
+    if (s.pending && this.time >= s.pending.at) { const st = s.pending; s.pending = null; s.start(st.start); if (st.stopAt) s.pendingStop = st.stopAt; }
+    if (s.pendingStop && this.time >= s.pendingStop) { s.pendingStop = 0; s.stop(); }
+    // chant events
+    if (s.events && s.events.length) {
+      for (let j = 0; j < s.events.length; j++) {
+        const ev = s.events[j];
+        if (ev.at <= this.time + dt) {
+          if (ev.g.kind) s.startPerc(ev.g.kind, ev.acc);
+          else s.start({ gesture: ev.g, dur: ev.dur * sr, accent: ev.acc, semis: ev.semis, style: ev.g.style, scoop: ev.scoop, settle: ev.settle, level: 1 });
+          s.events.splice(j, 1); j--;
+        }
+      }
+    }
+    if (!s.active) { if (s.deferred) this.finishSteal(s); continue; }
+    activeCount++;
+    s.control(n);
+    s.render(n, dryL, dryR, send, buf);
+    if (s.killFade) this.finishSteal(s);
+  }
+  this.activeCount = activeCount;
+  // room
+  const wL = this.wetL, wR = this.wetR;
+  for (let i = 0; i < n; i++) { wL[i] = 0; wR[i] = 0; }
+  this.room.process(send, wL, wR, n, P.wet * 1.4);
+  // bus: tone, anti-mud safety net, DC block, level, limiter
+  const master = dbToGain(P.level) * (this.scene && this.playing ? dbToGain(P.chantLevel) : 1);
+  const lmA = 1 - Math.exp(-1 / (0.35 * sr));
+  let eLM = this.eLM, ePR = this.ePR;
+  const lsh = this.lowSh, hsh = this.highSh, lmq = this.lmEq;
+  let lmc = this.lmC || 0; const lmcT = 1 - Math.pow(10, -this.lmCut / 20), lmcD = (lmcT - lmc) / n;
+  const gaTrim = dbToGain(this.cal.afterTrim);
+  const ga = this.gritAfter, gaPre = 2.2 + 6 * (P.growl + P.rasp + P.shimmer / 12 + P.jitter / 3 + P.creak) / 3;
+  for (let i = 0; i < n; i++) {
+    let l = dryL[i] + wL[i], r = dryR[i] + wR[i];
+    if (ga) { l = Math.tanh(l * gaPre) / Math.sqrt(gaPre) * gaTrim; r = Math.tanh(r * gaPre) / Math.sqrt(gaPre) * gaTrim; }
+    l = hsh[0].tick(lsh[0].tick(l)); r = hsh[1].tick(lsh[1].tick(r));
+    const m = 0.5 * (l + r);
+    const a = this.scLM.tick(m), b = this.scPR.tick(m);
+    eLM += (a * a - eLM) * lmA; ePR += (b * b - ePR) * lmA;
+    lmc += lmcD; l -= lmc * lmq[0].tick(l); r -= lmc * lmq[1].tick(r);
+    // DC blocker
+    const dl = l - this.dc[0] + 0.9995 * this.dc[1]; this.dc[0] = l; this.dc[1] = dl;
+    const dr = r - this.dc[2] + 0.9995 * this.dc[3]; this.dc[2] = r; this.dc[3] = dr;
+    dryL[i] = dl * master; dryR[i] = dr * master;
+  }
+  this.eLM = eLM; this.ePR = ePR; this.lmC = lmc;
+  const ratio = 10 * Math.log10((this.eLM + 1e-12) / (this.ePR + 1e-12));
+  this.lmRatio = ratio;
+  const over = ratio - this.cal.lowMidTarget;
+  const cutT = over > 0 && this.eLM > 1e-8 ? Math.min(6, over * 0.6) : 0;
+  this.lmCut += (cutT - this.lmCut) * (1 - Math.exp(-dt / 0.4));
+  this.lmActive = this.lmCut > 0.5 ? 1 : 0;
+  if (cutT === 0 && this.lmCut < 0.02) this.lmCut = 0;
+  // look-ahead limiter at -1 dBFS
+  const ceil = 0.891, La = this.limLook, BL = this.limBuf[0], BR = this.limBuf[1];
+  const rel = 1 - Math.exp(-1 / (0.08 * sr)), att = 1 - Math.exp(-1 / (La * 0.25));
+  let peak = 0, ss = 0, gr = 1;
+  for (let i = 0; i < n; i++) {
+    const l = dryL[i], r = dryR[i];
+    const need = Math.min(1, ceil / (Math.max(Math.abs(l), Math.abs(r)) + 1e-12));
+    // monotonic queue of minimum gain over the look-ahead window
+    const idx = this.limIdx++;
+    while (this.limQt > this.limQh && this.limQv[(this.limQt - 1) & 1023] >= need) this.limQt--;
+    this.limQ[this.limQt & 1023] = idx; this.limQv[this.limQt & 1023] = need; this.limQt++;
+    while (this.limQ[this.limQh & 1023] <= idx - La) this.limQh++;
+    const target = this.limQv[this.limQh & 1023];
+    this.limG += (target - this.limG) * (target < this.limG ? att : rel);
+    const w = this.limW, rd = (w - La + 1024) & 1023;
+    BL[w] = l; BR[w] = r; this.limW = (w + 1) & 1023;
+    let ol = BL[rd] * this.limG, or = BR[rd] * this.limG;
+    if (ol > ceil) ol = ceil; else if (ol < -ceil) ol = -ceil;
+    if (or > ceil) or = ceil; else if (or < -ceil) or = -ceil;
+    outL[off + i] = ol; outR[off + i] = or;
+    const pk = Math.max(Math.abs(ol), Math.abs(or)); if (pk > peak) peak = pk; ss += ol * ol + or * or;
+    if (this.limG < gr) gr = this.limG;
+  }
+  this.limGR = 20 * Math.log10(gr);
+  this.tele.peak = Math.max(this.tele.peak * 0.9, peak); this.tele.rms = Math.sqrt(ss / (2 * n));
+  if (this.stepQ) while (this.stepQ.length && this.stepQ[0][0] <= this.time) this.curStep = this.stepQ.shift()[1];
+  this.time += dt; this.blockCount++;
+};
+
+// Summary for the interface, about 30 times a second.
+Engine.prototype.telemetry = function () {
+  const ss = [];
+  let focus = null;
+  for (const s of this.singers) {
+    if (!s.owner && !s.active) continue;
+    ss.push({ slot: s.slot, a: s.active ? 1 : 0, layer: s.layer, role: s.role === 'leader' ? 1 : 0, idx: s.index, lev: +(s.outLev || 0).toFixed(5), f: +s.fCur.toFixed(2), L: +s.L.toFixed(2), az: +s.az.toFixed(1), d: +s.dist.toFixed(3), lag: +(s.lagMs || 0).toFixed(1), det: +(s.detune || 0).toFixed(1), V: +(s.V || 0).toFixed(3), ph: +(s.ph || 0).toFixed(3), lod: s.lod });
+  }
+  let fs = this.singers[this.focus];
+  if (!fs || !fs.active) fs = this.singers.find(s => s.active && s.role === 'leader') || this.singers.find(s => s.active) || null;
+  if (fs) {
+    // source statistics from the cycles actually generated
+    const N = Math.min(fs.cycN, 64); let jsum = 0, ssum = 0, tsum = 0, asum = 0, cnt = 0;
+    const cyc = fs.cyc, kinds = [];
+    for (let j = 1; j < N; j++) {
+      const k0 = ((fs.cycN - j) % 64) * 3, k1 = ((fs.cycN - j - 1) % 64) * 3;
+      if (cyc[k0 + 1] <= 0 || cyc[k1 + 1] <= 0) continue;
+      jsum += Math.abs(cyc[k0] - cyc[k1]); tsum += cyc[k0];
+      ssum += Math.abs(cyc[k0 + 1] - cyc[k1 + 1]); asum += cyc[k0 + 1]; cnt++;
+    }
+    for (let j = 1; j <= Math.min(N, 40); j++) { const k = ((fs.cycN - j) % 64) * 3; kinds.push([+cyc[k].toFixed(2), +cyc[k + 1].toFixed(3), cyc[k + 2]]); }
+    focus = { slot: fs.slot, F: Array.from(fs.F).slice(0, fs.lod).map(v => Math.round(v)), B: Array.from(fs.B).slice(0, fs.lod).map(v => Math.round(v)), rd: +(fs.rdNow || 0).toFixed(3), f: +fs.fCur.toFixed(2), L: fs.L, vowel: fs.vowelNow, mouth: fs.mouthNow, pharynx: fs.Peff ? fs.Peff.pharynx : 0, ring: fs.Peff ? fs.Peff.ring : 0, jit: cnt ? jsum / cnt / (tsum / cnt) * 100 : 0, shim: cnt ? ssum / cnt / (asum / cnt) * 100 : 0, cycles: kinds, V: fs.V, reg: fs.reg || 0 };
+  }
+  return { t: this.time, singers: ss, focus, bus: { lm: +this.lmRatio.toFixed(2), cut: +this.lmCut.toFixed(2), gr: +this.limGR.toFixed(2), peak: +this.tele.peak.toFixed(4), rms: +this.tele.rms.toFixed(5) }, active: this.activeCount, step: this.playing && this.scene ? (this.curStep == null ? -1 : this.curStep) : -1, playing: this.playing };
+};
+
+// Message interface for the worklet port.
+Engine.prototype.message = function (m) {
+  switch (m.type) {
+    case 'params': if (m.presetId !== undefined) this.presetId = m.presetId; this.setParams(m.params || {}); break;
+    case 'noteOn': this.noteOn(m.midi, m.vel); break;
+    case 'noteOff': this.noteOff(m.midi); break;
+    case 'allOff': this.allOff(); break;
+    case 'panic': this.panic(); break;
+    case 'scene': this.setScene(m.scene); break;
+    case 'layer': this.setLayer(m.li, m.patch); break;
+    case 'events': this.setEvents(m.li, m.events); break;
+    case 'transport': this.transport(m.on); break;
+    case 'focus': this.focus = m.slot; break;
+    case 'focusLayer': { const l = this.layers && this.layers[m.li]; if (l && l.singers[0]) this.focus = l.singers[0].slot; break; }
+    case 'cal': Object.assign(this.cal, m.cal); break;
+  }
+};
+
+const Core = {
+  VERSION, Engine, buildShared, adoptShared, buildPulseTables, buildTubeGrid, areaFunction, tubeResonances, gridLookup, bandwidth,
+  lfParams, lfSample, PRESETS, SCENES, GESTURES, GESTURE_ORDER, PARAM_DEFS, defaultParams, looseTable, VOWEL_NAMES,
+  consts: { RD_MIN, RD_MAX, N_RD, N_LEV, N_RES, TUBE_NS, L_REF, GRID }, util: { clamp, lerp, smooth, hash, h01, fft }
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = Core;
+G.GutturCore = Core;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+
+<script>
+/* ---------- state */
+const DEF = { agency: 0.5, irr: 0.3, spacing: 0.5, fades: 0.2, faint: 0.3, smear: 0.3, wobble: 0.2, az: 30, moverRate: 0, approach: 0, frame: 0,
+  chantScene: 'procession', sep: 0.3, knockFollow: 0, chantPitch: 0, chantRate: 1, chantLen: 1, chantFill: 0, padType: 'warm',
+  pad: 0.6, chant: 0.65, glass: 0.3, air: 0.5, knocks: 0.45, mover: 0.5, breath: 0.4, verb: 0.7, cloud: 0.8, frameLvl: 0.7, master: 0.8 };
+const S = Object.assign({}, DEF);
+const QUADS = {
+  Absorbing: { set: { agency: 0.1, irr: 0.05, smear: 0.8, fades: 0, faint: 0.25, wobble: 0.1, knocks: 0.2, az: 0, approach: 0 },
+    text: 'Field, steady timing. Everything merges into a wash with steady statistics, the way rain or a sound bath does.' },
+  Engaging: { set: { agency: 0.9, irr: 0.05, smear: 0.15, fades: 0, faint: 0.1, wobble: 0.1, knocks: 0.5, az: 0, approach: 0 },
+    text: 'Agent, steady timing. Clear voices on a predictable grid, like a chant you sing inside.' },
+  Restless: { set: { agency: 0.1, irr: 0.9, smear: 0.5, fades: 0.7, faint: 0.3, wobble: 0.4, knocks: 0.35, az: 0, approach: 0 },
+    text: 'Field, irregular timing. Nothing seems to be anyone, but it never settles: gusting wind, a creaking house.' },
+  Eerie: { set: { agency: 0.85, irr: 0.85, smear: 0.3, fades: 0.6, faint: 0.7, wobble: 0.6, knocks: 0.35, az: 160, approach: 0 },
+    text: 'Agent, irregular timing. Something voice-like you can’t confirm, arriving when you can’t predict. Implied agency left unconfirmed.' }
+};
+function quadOf(a, r) { return a < 0.5 ? (r < 0.5 ? 'Absorbing' : 'Restless') : (r < 0.5 ? 'Engaging' : 'Eerie'); }
+// how restless the scene is: rises with irregular timing, more so when agency is low (Restless), less in Eerie
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const restAmt = () => clamp01((S.irr - 0.3) / 0.6) * (1 - 0.4 * S.agency);
+// slow automatic variety, biased by quadrant
+const PAD_BIAS = { Absorbing: ['glass', 'organ', 'warm', 'sub', 'strings'], Engaging: ['organ', 'warm', 'reed', 'strings', 'hollow', 'buzz'],
+  Restless: ['grain', 'fm', 'hollow', 'reed', 'buzz'], Eerie: ['grain', 'fm', 'hollow', 'reed', 'glass'] };
+const CHANT_BIAS = { Engaging: ['procession', 'drill', 'ostinato', 'murmur'], Absorbing: ['cell', 'split', 'faint'],
+  Restless: ['faint', 'cell', 'swarm', 'murmur'], Eerie: ['faint', 'swarm', 'murmur', 'split'] };
+function pickFrom(keys, fav, avoid, wFav) { const w = keys.map(k => avoid.includes(k) ? 0 : fav.includes(k) ? wFav : 1);
+  let u = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < keys.length; i++) { if (!w[i]) continue; u -= w[i]; if (u < 0) return keys[i]; }
+  return keys.find((k, i) => w[i] > 0) || keys[0]; }
+
+/* ---------- chant engine (GUTTUR core, low scenes in C minor) */
+const SYL = new Set(['daha', 'grunt', 'shout', 'pulse', 'wow', 'call', 'answer', 'phrase', 'split']);
+const FEET = steps => ({ name: 'Feet', feet: true, singers: 4, midi: 36, preset: 'chant', sizeLo: 17, sizeHi: 19, looseness: 0.2, distance: 0.3, azimuth: 0, spread: 0.6, gain: -4, events: steps.map((st, i) => [st, 'stamp', 1, i % 2 ? 0.85 : 1, 0]) });
+const CHANTS = {
+  procession: { name: 'Cult procession', note: 'Two low rows trade hums and grunts on a slow march', tempo: 66, bars: 2, trim: 2.6, layers: [
+    { name: 'Row I', singers: 8, midi: 43, preset: 'chant', sizeLo: 17.8, sizeHi: 19.8, looseness: 0.3, distance: 0.35, azimuth: -35, spread: 0.45, gain: 0, events: [[0, 'hum', 3, 1, 0], [4, 'pulse', 2, 0.8, 0], [8, 'hum', 3, 0.9, -2], [12, 'pulse', 2, 0.8, 0], [16, 'hum', 3, 1, 0], [20, 'pulse', 2, 0.8, 0], [24, 'wow', 5, 0.9, -4]] },
+    { name: 'Row II', singers: 6, midi: 36, preset: 'growl', sizeLo: 18.6, sizeHi: 20.2, looseness: 0.3, distance: 0.4, azimuth: 35, spread: 0.45, gain: -1, events: [[2, 'grunt', 2, 0.8, 0], [10, 'grunt', 2, 0.8, 0], [18, 'grunt', 2, 0.8, 0], [26, 'grunt', 2, 0.9, 0]] },
+    FEET([0, 4, 8, 12, 16, 20, 24, 28])] },
+  murmur: { name: 'Call and murmur', note: 'A low reciter calls; the rows answer under their breath', tempo: 58, bars: 2, trim: 3.2, layers: [
+    { name: 'Reciter', singers: 1, midi: 43, preset: 'weathered', sizeLo: 18.8, sizeHi: 18.8, looseness: 0.2, distance: 0.2, azimuth: 0, spread: 0, gain: -1, events: [[0, 'call', 8, 0.9, -2]] },
+    { name: 'Rows', singers: 9, midi: 36, preset: 'chant', sizeLo: 17.6, sizeHi: 20, looseness: 0.4, distance: 0.5, azimuth: 0, spread: 0.8, gain: 0, events: [[8, 'answer', 4, 0.85, 0], [14, 'hum', 2, 0.6, 0], [24, 'answer', 4, 0.9, -2], [30, 'hum', 2, 0.6, 0]] },
+    { name: 'Breathers', breathy: true, singers: 4, midi: 36, preset: 'whisper', sizeLo: 17, sizeHi: 19, looseness: 0.7, distance: 0.6, azimuth: 150, spread: 0.6, gain: -6, events: [[6, 'breath', 3, 0.7, 0], [22, 'breath', 3, 0.7, 0]] },
+    FEET([0, 8, 16, 24])] },
+  split: { name: 'Split tone', note: 'Low doubled fundamental; slow vowel sweeps lift the overtones', tempo: 60, bars: 2, trim: 3.5, layers: [
+    { name: 'Splitters', singers: 3, midi: 43, preset: 'kargyraa', sizeLo: 18.6, sizeHi: 19.8, looseness: 0.45, distance: 0.15, azimuth: 0, spread: 0.5, gain: 0, events: [[0, 'split', 16, 1, 0], [16, 'split', 16, 0.9, 0]] },
+    { name: 'Drone', singers: 2, midi: 36, preset: 'chant', sizeLo: 18, sizeHi: 19, looseness: 0.5, distance: 0.35, azimuth: 0, spread: 0.8, gain: -6, events: [[0, 'hum', 30, 0.8, 0]] },
+    FEET([0, 16])] },
+  faint: { name: 'Faint chant', note: 'Distant, breathing, untimed; some voices behind you', tempo: 70, bars: 4, trim: 13.2, layers: [
+    { name: 'Far row', singers: 8, midi: 43, preset: 'weathered', sizeLo: 17.4, sizeHi: 19.6, looseness: 0.65, distance: 0.82, azimuth: 160, spread: 0.6, gain: -3, events: [[0, 'hum', 14, 0.7, 0], [16, 'swell', 14, 0.8, 0], [32, 'hum', 12, 0.7, -2], [48, 'swell', 14, 0.75, 0]] },
+    { name: 'Breathers', breathy: true, singers: 5, midi: 43, preset: 'whisper', sizeLo: 17, sizeHi: 19, looseness: 0.8, distance: 0.7, azimuth: -150, spread: 0.7, gain: -6, events: [[6, 'breath', 4, 0.8, 0], [22, 'breath', 4, 0.7, 0], [38, 'breath', 4, 0.8, 0], [54, 'breath', 4, 0.7, 0]] },
+    { name: 'Low call', singers: 3, midi: 36, preset: 'chant', sizeLo: 18.6, sizeHi: 19.8, looseness: 0.55, distance: 0.9, azimuth: 180, spread: 0.3, gain: -5, events: [[8, 'wow', 6, 0.7, 0], [40, 'wow', 6, 0.7, 0]] },
+    FEET([0, 16, 32, 48])] },
+  swarm: { name: 'Approaching swarm', note: 'Irregular onsets; a body of voices that comes closer from behind', tempo: 84, bars: 2, trim: 9.6, layers: [
+    { name: 'Swarm', singers: 12, midi: 43, preset: 'chant', sizeLo: 16.8, sizeHi: 20, looseness: 0.85, distance: 0.95, azimuth: 170, spread: 0.5, gain: 0, swarm: true, events: [[0, 'wow', 3, 0.8, 0], [5, 'grunt', 2, 0.7, 0], [9, 'wow', 3, 0.8, 2], [14, 'grunt', 2, 0.8, 0], [18, 'wow', 4, 0.8, 0], [24, 'grunt', 2, 0.9, -2], [28, 'daha', 3, 0.8, 0]] },
+    FEET([0, 6, 9, 14, 18, 24, 28])] },
+  drill: { name: 'Low drill', note: 'A tight low unit: short grunts and pulses on every other sixteenth', tempo: 84, bars: 1, trim: 2.4, layers: [
+    { name: 'Unit', singers: 10, midi: 36, preset: 'growl', sizeLo: 18.4, sizeHi: 20.2, looseness: 0.12, distance: 0.25, azimuth: 0, spread: 0.6, gain: 0, events: [[0, 'grunt', 1, 1, 0], [2, 'pulse', 1, 0.7, 0], [4, 'grunt', 1, 0.9, 0], [6, 'pulse', 1, 0.7, 0], [8, 'grunt', 1, 1, 0], [10, 'pulse', 1, 0.7, 0], [12, 'grunt', 2, 0.9, -2], [15, 'pulse', 1, 0.6, 0]] },
+    { name: 'Answer', singers: 6, midi: 43, preset: 'chant', sizeLo: 17.6, sizeHi: 19.4, looseness: 0.2, distance: 0.35, azimuth: 30, spread: 0.5, gain: -3, events: [[3, 'pulse', 1, 0.7, 0], [11, 'pulse', 1, 0.7, 0]] },
+    FEET([0, 4, 8, 12])] },
+  ostinato: { name: 'Grunt ostinato', note: 'Doubled-pulse grunts in a 3-3-2 pattern under a low pulse row', tempo: 104, bars: 2, trim: 2.9, layers: [
+    { name: 'Bass row', singers: 6, midi: 36, preset: 'growl', sizeLo: 18.4, sizeHi: 20.2, looseness: 0.3, distance: 0.25, azimuth: -20, spread: 0.5, gain: 0, events: [[0, 'grunt', 2, 1, 0], [3, 'grunt', 2, 0.8, 0], [6, 'grunt', 2, 0.9, 0], [8, 'grunt', 2, 1, 0], [11, 'grunt', 2, 0.8, 0], [14, 'grunt', 2, 0.9, 0], [16, 'grunt', 2, 1, 0], [19, 'grunt', 2, 0.8, 0], [22, 'grunt', 2, 0.9, 0], [24, 'grunt', 2, 1, 0], [27, 'grunt', 2, 0.8, -2], [30, 'grunt', 2, 0.9, -2]] },
+    { name: 'Mid row', singers: 5, midi: 43, preset: 'chant', sizeLo: 17.4, sizeHi: 18.8, looseness: 0.35, distance: 0.3, azimuth: 30, spread: 0.5, gain: -3, events: [[2, 'pulse', 1, 0.7, 0], [10, 'pulse', 1, 0.7, 0], [18, 'pulse', 1, 0.7, 0], [26, 'pulse', 1, 0.7, 0]] },
+    FEET([0, 8, 16, 24])] },
+  cell: { name: 'Breathing cell', note: 'Hums that swell and breathe on a slow pulse, close to a field', tempo: 52, bars: 4, trim: 13, layers: [
+    { name: 'Cell', singers: 7, midi: 36, preset: 'weathered', sizeLo: 18, sizeHi: 20, looseness: 0.6, distance: 0.55, azimuth: 180, spread: 0.9, gain: -2, events: [[0, 'swell', 12, 0.7, 0], [16, 'hum', 10, 0.7, 3], [32, 'swell', 12, 0.7, 0], [48, 'hum', 10, 0.7, -2]] },
+    { name: 'Breathers', breathy: true, singers: 4, midi: 36, preset: 'whisper', sizeLo: 17, sizeHi: 19, looseness: 0.8, distance: 0.6, azimuth: -120, spread: 0.7, gain: -6, events: [[12, 'breath', 4, 0.7, 0], [28, 'breath', 4, 0.7, 0], [44, 'breath', 4, 0.7, 0], [60, 'breath', 4, 0.7, 0]] },
+    FEET([0, 16, 32, 48])] }
+};
+const wrapAz = a => ((a + 180) % 360 + 360) % 360 - 180;
+function chantScene() { const d = CHANTS[S.chantScene] || CHANTS.procession, sc = JSON.parse(JSON.stringify(d)), hum = S.agency < 0.35, rest = restAmt();
+  sc.tempo = Math.round(Math.min(180, d.tempo * (1.3 - 0.6 * S.spacing) * S.chantRate));
+  const total = 16 * (sc.bars || 1);
+  sc.layers.forEach((L, i) => {
+    if (!L.feet && !L.breathy) {
+      L.events = L.events.map(e => [e[0], e[1], Math.max(1, Math.round(e[2] * S.chantLen)), e[3], e[4]]);
+      if (S.chantFill) { const ev = L.events.slice().sort((a, b) => a[0] - b[0]), add = [];
+        ev.forEach((e, k) => { const nx = k + 1 < ev.length ? ev[k + 1][0] : ev[0][0] + total, gap = nx - e[0];
+          if (gap >= 4) add.push([(e[0] + Math.floor(gap / 2)) % total, SYL.has(e[1]) ? (e[1] === 'grunt' ? 'grunt' : 'pulse') : 'hum', Math.max(1, Math.round(Math.min(2, gap / 2 - 1) * S.chantLen)), e[3] * 0.7, e[4]]);
+          if (S.chantFill > 1 && gap >= 8) [Math.floor(gap / 4), Math.floor(3 * gap / 4)].forEach(o => add.push([(e[0] + o) % total, SYL.has(e[1]) ? 'pulse' : 'hum', 1, e[3] * 0.55, e[4]])); });
+        L.events = ev.concat(add); } }
+    if (hum && !L.feet) L.events = L.events.map(e => SYL.has(e[1]) ? [e[0], e[2] >= 6 ? 'swell' : 'hum', Math.max(e[2], 3), e[3] * 0.85, e[4]] : e);
+    L.timing = (S.irr > 0.4 || (S.sep > 0.5 && i > 0)) ? 'free' : 'grid';
+    L.looseness = Math.round(Math.min(0.95, Math.max(0.05, L.looseness * 0.35 + S.irr * 0.6 + S.sep * (i ? 0.25 : 0))) * 20) / 20;
+    L.distance = Math.min(1, lerp(L.distance, 0.97, S.faint * 0.85));
+    L.azimuth = wrapAz(L.azimuth * (0.4 + 1.2 * S.sep) + S.az);
+    L.midi += S.chantPitch; L.approach = S.approach ? 0.6 : 0;
+    if (L.feet) L.mute = !S.knockFollow;
+    // restless: the breathers come forward, every voice gets airier (breath applies when a layer is built)
+    if (L.breathy) L.gain = L.gain + 20 * Math.log10(Math.max(0.02, S.breath * 2)) + Math.round(rest * 6 * 2) / 2;
+    if (!L.feet && rest > 0.05) { const pr = GutturCore.PRESETS.find(p => p.id === L.preset), b0 = pr && pr.p.breath != null ? pr.p.breath : 0.12;
+      L.override = { breath: Math.round(Math.min(0.92, b0 + 0.4 * rest) * 20) / 20 }; }
+  });
+  return sc; }
+
+/* Two GUTTUR engines (decks) alternate: the incoming deck gets the new scene and its transport, the outgoing one
+   keeps playing for part of a bar while it fades, then stops and sleeps. If the two prove too heavy, one engine
+   swaps scenes at a phrase boundary under a short dip. */
+const CH = { next: Infinity, from: null, fromUntil: 0, single: false, swap: null, air: 0, load: [0, 0], hot: 0, peak: 0, n: 0, log: [] };
+let chantLast = null, chantDirty = false;
+const barDur = sc => 4 * 60 / sc.tempo;
+function cycleTime(sc) { const bars = sc.bars || 1, want = 2 + Math.floor(rnd() * 3); return Math.ceil(want / bars) * bars * barDur(sc); }
+function pickScene(prev) { return pickFrom(Object.keys(CHANTS), CHANT_BIAS[quadOf(S.agency, S.irr)], prev ? [prev] : [], 5); }
+const chantBase = () => ({ wet: 0.3, room: 0.55, decay: 2.4, level: -2, chantLevel: 0, body: -2, air: CH.air });
+function sendScene(d, sc) { d.send({ type: 'idle', on: false }); d.send({ type: 'params', params: Object.assign(chantBase(), { tempo: sc.tempo }) });
+  d.send({ type: 'scene', scene: sc }); d.send({ type: 'transport', on: true }); }
+function chantSync(force) { const d = N.decks && N.decks[N.live]; if (!d) return;
+  const air = Math.round(restAmt() * 6 * 4) / 4;
+  if (air !== CH.air) { CH.air = air; for (const x of N.decks) if (x.state !== 'idle') x.send({ type: 'params', params: { air } }); }
+  if (CH.swap) { chantDirty = true; return; }
+  const sc = chantScene();
+  if (force || !chantLast) { sendScene(d, sc); chantLast = sc; return; }
+  sc.layers.forEach((L, li) => { const o = chantLast.layers[li], patch = {}; if (!o) return;
+    for (const k of ['looseness', 'timing', 'distance', 'azimuth', 'midi', 'gain', 'mute', 'approach']) if (L[k] !== o[k]) patch[k] = L[k];
+    if (JSON.stringify(L.override) !== JSON.stringify(o.override)) patch.override = L.override || {};
+    if (Object.keys(patch).length) d.send({ type: 'layer', li, patch });
+    if (JSON.stringify(L.events) !== JSON.stringify(o.events)) d.send({ type: 'events', li, events: L.events }); });
+  if (sc.tempo !== chantLast.tempo) d.send({ type: 'params', params: { tempo: sc.tempo } });
+  chantLast = sc; }
+function chantHandover(now) { const out = N.decks[N.live], prev = S.chantScene, cur = chantLast;
+  if (!CH.single) { const inn = N.decks[1 - N.live];
+    if (inn.state === 'fading' && now < inn.fadeEnd) { CH.next += (cur.bars || 1) * barDur(cur); return; } }   // wait one more cycle
+  S.chantScene = pickScene(prev); const sc = chantScene(); CH.from = prev; CH.n++;
+  if (CH.single) { out.g.gain.cancelScheduledValues(now); out.g.gain.setTargetAtTime(0.2, now, 0.08);
+    CH.swap = { at: now + 0.35, sc }; CH.fromUntil = now + 1.2; CH.next = now + 0.4 + cycleTime(sc); }
+  else { const inn = N.decks[1 - N.live];
+    if (inn.state === 'fading') { inn.send({ type: 'transport', on: false }); inn.offAt = 0; }
+    sendScene(inn, sc); inn.state = 'live';
+    inn.g.gain.cancelScheduledValues(now); inn.g.gain.setValueAtTime(0, now); inn.g.gain.setTargetAtTime(1, now + 0.05, barDur(sc) * 0.3);
+    const fade = barDur(cur) * (1 + rnd());
+    out.g.gain.cancelScheduledValues(now); out.g.gain.setTargetAtTime(0, now, fade / 3.5);
+    out.state = 'fading'; out.offAt = now + fade * 0.5; out.fadeEnd = now + fade; out.idleAt = now + fade + 2.5;
+    N.live = inn.i; CH.fromUntil = now + fade; CH.next = now + 0.05 + cycleTime(sc); }
+  chantLast = sc; CH.log.push({ t: +now.toFixed(2), from: prev, to: S.chantScene, mode: CH.single ? 'single' : 'dual' }); if (CH.log.length > 40) CH.log.shift(); }
+function chantTick(now) { if (!N.decks) return;
+  for (const d of N.decks) if (d.state === 'fading') {
+    if (d.offAt && now >= d.offAt) { d.offAt = 0; d.send({ type: 'transport', on: false }); }
+    if (now >= d.idleAt) { d.state = 'idle'; d.send({ type: 'idle', on: true }); } }
+  if (CH.swap && now >= CH.swap.at) { const d = N.decks[N.live]; sendScene(d, CH.swap.sc); CH.swap = null;
+    d.g.gain.cancelScheduledValues(now); d.g.gain.setTargetAtTime(1, now + 0.05, 0.5); }
+  if (now >= CH.next) chantHandover(now); }
+function chantLoad(d, v) { CH.load[d.i] = v; const tot = N.decks.reduce((a, x) => a + (x.state === 'idle' ? 0 : CH.load[x.i]), 0); CH.peak = Math.max(CH.peak, tot);
+  CH.hot = tot > 0.6 ? CH.hot + 1 : Math.max(0, CH.hot - 1);
+  if (CH.hot >= 3 && !CH.single) { CH.single = true; console.info('chant: two engines too heavy (' + tot.toFixed(2) + '); single-engine handover'); } }
+function onChantMsg(m, d) { if (m.type === 'load') { chantLoad(d, m.v); return; } if (m.type !== 'ev') return;
+  for (const [dt, g] of m.list) { const k = g === 'stamp' || g === 'clap' ? 'knock' : g === 'breath' ? null : 'syl'; if (k) events.push({ t: m.base + dt, k }); } }
+const GLUE = "(function(){const E=GutturCore.Engine,os=E.prototype.schedule;if(E._faPatched)return;E._faPatched=1;E.prototype.schedule=function(){os.call(this);if(!this.layers)return;for(const l of this.layers){if(!l||!l.singers)continue;const s=l.singers[0];if(!s||!s.events)continue;for(const ev of s.events){if(!ev._sent){ev._sent=1;(this.evOut||(this.evOut=[])).push([ev.at-this.time,ev.gname]);}}}};})();";
+let SHARED_T = null;
+async function buildChant() { const GC = window.GutturCore; if (!SHARED_T) SHARED_T = GC.buildShared(); let wk = false;
+  const core = document.getElementById('core-src').textContent;
+  const proc = GLUE + "\nclass GFA extends AudioWorkletProcessor{constructor(o){super();const po=(o&&o.processorOptions)||{};this.eng=new GutturCore.Engine({sampleRate:sampleRate,shared:po.shared,seed:po.seed});this.idle=false;this.busy=0;this.cnt=0;this.port.onmessage=e=>{const m=e.data;if(m&&m.type==='idle'){this.idle=!!m.on;return;}try{this.eng.message(m)}catch(err){}};}process(i,o){if(this.idle)return true;const L=o[0][0],R=o[0][1]||L,a=Date.now();try{this.eng.process(L,R,L.length);}catch(e){}this.busy+=Date.now()-a;if(++this.cnt>=375){this.port.postMessage({type:'load',v:this.busy/(this.cnt*L.length/sampleRate*1000)});this.busy=0;this.cnt=0;}const q=this.eng.evOut;if(q&&q.length)this.port.postMessage({type:'ev',base:currentTime,list:q.splice(0)});return true;}}\nregisterProcessor('guttur-fa',GFA);";
+  try { const url = URL.createObjectURL(new Blob([core.replace(/^<script[^>]*>|<\/script>\s*$/g, '') + '\n' + proc], { type: 'application/javascript' }));
+    await Promise.race([ctx.audioWorklet.addModule(url), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))]); wk = true; }
+  catch (e) { wk = false; }
+  N.decks = [0, 1].map(i => chantDeck(i, wk)); N.live = 0;
+  S.chantScene = pickScene(null); const d = N.decks[0]; d.state = 'live'; d.g.gain.value = 1; N.decks[1].send({ type: 'idle', on: true });
+  chantSync(true); CH.next = ctx.currentTime + 0.05 + cycleTime(chantLast); }
+function chantDeck(i, wk) { const GC = window.GutturCore, d = { i, g: gain(0, N.chantIn), state: 'idle', offAt: 0, idleAt: 0, fadeEnd: 0 }; let node = null;
+  if (wk) try { node = new AudioWorkletNode(ctx, 'guttur-fa', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { shared: SHARED_T, seed: 17 + 40 * i } });
+    node.port.onmessage = e => onChantMsg(e.data, d); d.send = m => node.port.postMessage(m); } catch (e) { node = null; }
+  if (!node) { new Function(GLUE)(); const eng = new GC.Engine({ sampleRate: ctx.sampleRate, shared: SHARED_T, seed: 17 + 40 * i }); let idle = false, busy = 0, dur = 0;
+    node = ctx.createScriptProcessor(2048, 1, 2); node.onaudioprocess = ev => { const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1);
+      if (idle) { L.fill(0); R.fill(0); return; }
+      const a = performance.now(); eng.process(L, R, L.length); busy += performance.now() - a; dur += L.length / ctx.sampleRate * 1000;
+      if (dur >= 1000) { onChantMsg({ type: 'load', v: busy / dur }, d); busy = dur = 0; }
+      if (eng.evOut && eng.evOut.length) onChantMsg({ type: 'ev', base: ctx.currentTime, list: eng.evOut.splice(0) }, d); };
+    d.send = m => { if (m.type === 'idle') idle = !!m.on; else eng.message(m); }; }
+  node.connect(d.g); d.node = node;
+  d.send({ type: 'params', params: chantBase() }); return d; }
+
+/* ---------- audio */
+let ctx = null, N = {}, schedT = null, events = [], t0 = 0, chordI = 0, nextChord = 0, tSyl = 0, tKnock = 0, tFrame = 0, tWob = 0, appStart = 0;
+const wobList = [];
+const PROG = [[48, 55, 62, 63], [44, 51, 60, 67], [41, 48, 56, 62], [43, 50, 55, 59]], PNAMES = ['Cm add9', 'A♭ maj7', 'Fm6', 'G'];
+const VOW = { a: [730, 1090, 2440], o: [570, 840, 2410], u: [300, 870, 2240], e: [530, 1840, 2480], hum: [260, 900, 2200] };
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const rnd = Math.random, gauss = () => { const u = rnd() || 1e-9, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function noiseBuf(sec) { const b = ctx.createBuffer(2, Math.floor(ctx.sampleRate * sec), ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; } return b; }
+function impulse(sec) { const sr = ctx.sampleRate, n = Math.floor(sr * sec), b = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n, k = 0.5 + 0.45 * t; lp = lp * k + (rnd() * 2 - 1) * (1 - k); d[i] = lp * Math.pow(1 - t, 2.2) * 2.4; } } return b; }
+function glottalWave() { const n = 48, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 1 / Math.pow(k, 1.15); return ctx.createPeriodicWave(re, im); }
+function gain(v, to) { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }
+function setT(p, v, tc) { p.setTargetAtTime(v, ctx.currentTime, tc || 0.15); }
+function biquad(type, f, q) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
+async function worklet(id, name, params, ins) { const code = document.getElementById(id).textContent;
+  try { const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' })); await ctx.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(ctx, name, { numberOfInputs: 1, outputChannelCount: [2] }); const P = node.parameters; return { node, set: (k, v) => setT(P.get(k), v, 0.3) }; }
+  catch (e) { const Cls = new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', code + '\nreturn ' + name[0].toUpperCase() + name.slice(1) + ';')(class { constructor() { this.port = { postMessage: () => {} }; } }, () => {}, ctx.sampleRate);
+    const proc = new Cls(), prm = {}; for (const k in params) prm[k] = [params[k]];
+    const node = ctx.createScriptProcessor(1024, 2, 2); node.onaudioprocess = ev => { const i = ev.inputBuffer, o = ev.outputBuffer;
+      proc.process([[i.getChannelData(0), i.getChannelData(1)]], [[o.getChannelData(0), o.getChannelData(1)]], prm); };
+    return { node, proc, set: (k, v) => { prm[k][0] = v; } }; } }
+
+async function build() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; N.out = ctx.createGain(); N.out.gain.value = 0.8; comp.connect(N.out); N.out.connect(ctx.destination); N.comp = comp;
+  N.master = gain(0.85, comp); N.mix = gain(1); N.dry = gain(1, N.master); N.mix.connect(N.dry);
+  N.verb = ctx.createConvolver(); N.verb.buffer = impulse(5.5); N.verbSend = gain(0.2, N.verb); N.mix.connect(N.verbSend); N.verbOut = gain(0.8, N.master); N.verb.connect(N.verbOut);
+  const sm = await worklet('smear', 'smear', { density: 12, size: 0.15, spread: 1, pitch: 0.005 }); N.grain = sm.node; N.gset = sm.set;
+  N.grainSend = gain(0, N.grain); N.mix.connect(N.grainSend); N.grainOut = gain(1.1, N.master); N.grain.connect(N.grainOut);
+  // breaker: worn tape on the pad and the bowed glass, before the mix
+  const br = await worklet('breaker', 'breaker', { rate: 0, depth: 0 }); N.breaker = br.node; N.bset = br.set;
+  if (br.proc) br.proc.emit = (kind, off, dur) => onGlitch({ type: 'glitch', kind, t: ctx.currentTime + (1024 + off) / ctx.sampleRate, dur });
+  else N.breaker.port.onmessage = e => onGlitch(e.data);
+  N.breakIn = gain(1, N.breaker); N.breaker.connect(N.mix);
+  N.noise = noiseBuf(3); N.glw = glottalWave();
+  const layer = (name, to) => { const f = gain(1, to || N.mix), g = gain(S[name], f); return { g, f }; };
+  N.L = { pad: layer('pad', N.breakIn), chant: layer('chant'), glass: layer('glass', N.breakIn), air: layer('air'), knocks: layer('knocks') };
+  // pad: two decks, each with its own low-pass and crossfade gain
+  N.padDecks = [0, 1].map(i => { const lp = biquad('lowpass', 950, 0.6), x = gain(0, N.L.pad.g); lp.connect(x); return { i, lp, x, type: null, voices: [], until: 0, drift: 1 }; }); N.padLive = 0;
+  // chant: GUTTUR decks → low-pass → chant level
+  N.chantIn = gain(3); N.chantLP = ctx.createBiquadFilter(); N.chantLP.type = 'lowpass'; N.chantIn.connect(N.chantLP);
+  N.chantSrc = gain(S.chant); N.chantLP.connect(N.chantSrc); N.chantSrc.connect(N.L.chant.g); N.chantVerb = gain(0, N.verb); N.chantSrc.connect(N.chantVerb);
+  await buildChant();
+  // glass
+  [1, 2.756, 5.404].forEach((r, j) => [0, 1.3].forEach(d => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 311.1 * r + d; o._base = 0; o.connect(gain([0.22, 0.09, 0.04][j], N.L.glass.g)); o.start(); wobList.push(o); }));
+  // resonant air: a little band-passed noise exciting feedback combs tuned to the chord
+  buildAir();
+  // click buffer
+  const cb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.006), ctx.sampleRate), cd = cb.getChannelData(0); for (let i = 0; i < cd.length; i++) cd[i] = (rnd() * 2 - 1) * Math.pow(1 - i / cd.length, 3); N.click = cb;
+  // mover: a single voice whose pan is driven by an LFO
+  const mo = ctx.createOscillator(); mo.setPeriodicWave(N.glw); mo.frequency.value = 196; mo._base = 0; const mbp = ctx.createBiquadFilter(); mbp.type = 'bandpass'; mbp.frequency.value = 700; mbp.Q.value = 3;
+  N.moverG = gain(0); N.moverPan = ctx.createStereoPanner(); mo.connect(mbp); mbp.connect(N.moverG); N.moverG.connect(N.moverPan); N.moverPan.connect(N.mix); mo.start(); wobList.push(mo);
+  N.lfo = ctx.createOscillator(); N.lfo.frequency.value = 0.2; N.lfoG = gain(0.95, N.moverPan.pan); N.lfo.connect(N.lfoG); N.lfo.start();
+  // frame drone (dry, outside the smear)
+  N.frameG = gain(0, N.master); [65.41, 130.81].forEach((f, j) => { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(j ? 0.06 : 0.12, N.frameG)); o.start(); });
+  t0 = ctx.currentTime; nextChord = t0 + 0.1; tSyl = t0 + 1.2; tKnock = t0 + 2; tFrame = t0 + 0.5; tWob = t0; appStart = t0;
+  N.ready = true; applyAll(); schedT = setInterval(schedule, 50);
+}
+
+function buildAir() { const src = ctx.createBufferSource(); src.buffer = N.noise; src.loop = true; src.loopStart = 1.1;
+  N.airBP = biquad('bandpass', 1200, 0.9); N.airIn = gain(0.075); src.connect(N.airBP); N.airBP.connect(N.airIn); src.start();
+  // loop damping is a one-pole low-pass (gain never above 1, so the loop stays stable for any feedback below 1)
+  const a = Math.exp(-2 * Math.PI * 3000 / ctx.sampleRate); N.airLpd = a / (1 - a) / ctx.sampleRate;
+  N.airSum = gain(1); N.combs = [-0.6, 0.6, -0.25, 0.25].map(p => { const dl = ctx.createDelay(0.1), lp = ctx.createIIRFilter([1 - a], [1, -a]), fb = gain(0.93), pan = ctx.createStereoPanner();
+    dl.delayTime.value = 1 / 110; pan.pan.value = p; N.airIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(pan); pan.connect(N.airSum); return { dl, lp, fb }; });
+  const hp = biquad('highpass', 140, 0.5); N.airSum.connect(hp); N.airSwell = gain(0.4); hp.connect(N.airSwell); N.airMember = gain(0, N.L.air.g); N.airSwell.connect(N.airMember); }
+// comb loop delay = period minus the loop low-pass's own delay; DelayNode in a cycle needs at least 128 samples
+function airTune(notes, t) { const lpd = N.airLpd;
+  N.combs.forEach((c, i) => { let f = mtof(notes[i % notes.length] - 12); while (f > 300) f /= 2; c.dl.delayTime.setTargetAtTime(Math.max(130 / ctx.sampleRate, 1 / f - lpd), t, 1.6); }); }
+let airNext = 0, airBPNext = 0;
+function airTick(now) {
+  if (now >= airNext) { const p = 10 + rnd() * 20; airNext = now + p; N.airSwell.gain.setTargetAtTime(0.1 + 0.9 * Math.pow(rnd(), 0.8), now, p / 3);
+    for (const c of N.combs) c.fb.gain.setTargetAtTime(0.9 + rnd() * 0.06, now, 3); }
+  if (now >= airBPNext) { airBPNext = now + 4 + rnd() * 6; N.airBP.frequency.setTargetAtTime(500 * Math.pow(5, rnd()), now, 3 + rnd() * 3); N.airBP.Q.setTargetAtTime(0.6 + rnd() * 0.9, now, 4); } }
+
+const PADS = {
+  glass: { name: 'Glass', tone: 'mild', cut: 9000 }, organ: { name: 'Organ', tone: 'mild', cut: 9000 }, warm: { name: 'Warm', tone: 'mild', cut: 1100 },
+  sub: { name: 'Sub', tone: 'dark', cut: 700 }, hollow: { name: 'Hollow', tone: 'square', cut: 2200 }, strings: { name: 'Strings', tone: 'ensemble', cut: 2400 },
+  reed: { name: 'Reed', tone: 'pulse', cut: 3800 }, buzz: { name: 'Buzz', tone: 'bright', cut: 6000 }, fm: { name: 'FM', tone: 'metallic', cut: 9000 }, grain: { name: 'Grain', tone: 'textured', cut: 2600 }
+};
+const PAD_LVL = { glass: 0.1, organ: 0.065, warm: 0.14, sub: 0.13, hollow: 0.065, strings: 0.05, reed: 0.11, buzz: 0.045, fm: 0.09, grain: 0.09 };
+// measured loudness trims (dB): pads now change on their own, so most of the level gap between types is closed
+const PAD_TRIM = { glass: 0.9, organ: 3.2, warm: -1.1, sub: 0.1, hollow: 0.2, strings: 2.5, reed: 4.2, buzz: 2.9, fm: 3.2, grain: 1.3 };
+// how much of the resonant air belongs to each pad
+const AIRNESS = { glass: 0, organ: 0, sub: 0, warm: 0.15, buzz: 0.35, fm: 0.6, strings: 0.7, hollow: 0.75, reed: 0.85, grain: 1 };
+let organWave = null, reedWave = null;
+function waveFrom(amps) { const n = amps.length + 1, re = new Float32Array(n), im = new Float32Array(n); amps.forEach((a, k) => { im[k + 1] = a; }); return ctx.createPeriodicWave(re, im); }
+function padOsc(type, f, d, to, t, list) { const x = ctx.createOscillator(); if (typeof type === 'string') x.type = type; else x.setPeriodicWave(type);
+  x.frequency.value = f; x._base = d; x.detune.value = d; x.connect(to); x.start(t); x.onended = () => { x._dead = true; }; wobList.push(x); list.push(x); return x; }
+function padVoice(m, t, deck) { const ty = deck.type, f = mtof(m), o = [], nodes = [], lvl = (PAD_LVL[ty] || 0.1) * Math.pow(10, (PAD_TRIM[ty] || 0) / 20);
+  const G = (v, to) => { const g = gain(v, to); nodes.push(g); return g; }, g = G(0, deck.lp);
+  g.gain.setTargetAtTime(lvl, t, 1.2);
+  if (ty === 'glass') { padOsc('sine', f, 0, g, t, o); padOsc('sine', f * 2, 3, G(0.12, g), t, o); }
+  else if (ty === 'organ') { organWave = organWave || waveFrom([1, 0.6, 0.42, 0.3, 0, 0.2, 0, 0.12]); padOsc(organWave, f, -3, g, t, o); padOsc(organWave, f, 3, g, t, o); }
+  else if (ty === 'warm') [-6, 6].forEach(d => padOsc('sawtooth', f, d, g, t, o));
+  else if (ty === 'sub') { padOsc('sawtooth', f, 0, G(0.6, g), t, o); padOsc('sine', f / 2, 0, G(0.9, g), t, o); }
+  else if (ty === 'hollow') [-4, 4].forEach(d => padOsc('square', f, d, g, t, o));
+  else if (ty === 'strings') [-15, -7, 0, 7, 15].forEach(d => padOsc('sawtooth', f, d, g, t, o));
+  else if (ty === 'reed') { reedWave = reedWave || waveFrom(Array.from({ length: 40 }, (_, k) => Math.sin(Math.PI * (k + 1) * 0.18) / (k + 1)));
+    padOsc(reedWave, f, -5, g, t, o); padOsc(reedWave, f, 5, g, t, o); }
+  else if (ty === 'buzz') { [-10, 0, 10].forEach(d => padOsc('sawtooth', f, d, g, t, o)); padOsc('square', f, 0, G(0.55, g), t, o); }
+  else if (ty === 'fm') { const car = padOsc('sine', f, 0, g, t, o), mod = ctx.createOscillator(); mod.frequency.value = f * 2; const ix = G(f * 1.6, car.frequency);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12 + rnd() * 0.1; lfo.connect(G(f * 1.2, ix.gain)); mod.connect(ix); mod.start(t); lfo.start(t); o.push(mod, lfo); }
+  else if (ty === 'grain') { [-8, 8].forEach(d => padOsc('sawtooth', f, d, g, t, o)); const n = ctx.createBufferSource(); n.buffer = N.noise; n.loop = true; n.loopStart = rnd(); const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = f * 4; bp.Q.value = 6; n.connect(bp); bp.connect(G(2.2, g)); n.start(t); o.push(n); nodes.push(bp);
+    const fl = ctx.createOscillator(); fl.type = 'square'; fl.frequency.value = 11 + rnd() * 6; fl.connect(G(0.35 * lvl, g.gain)); fl.start(t); o.push(fl); }
+  return { g, o, nodes }; }
+// release a voice, stop its sources, and disconnect everything once they have ended
+function releaseVoice(v, t, tc) { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, tc); const end = t + tc * 4.5;
+  v.o.forEach(x => { try { x.stop(end); } catch (e) {} });
+  if (!v.bound && v.o[0]) { v.bound = true; v.o[0].addEventListener('ended', () => { for (const x of v.o.concat(v.nodes)) { try { x.disconnect(); } catch (e) {} } }); } }
+const cutOf = d => Math.min(12000, (PADS[d.type] || PADS.warm).cut * d.drift);
+let padIdx = 0, padLeft = 3, padLast = -99, padPrev = null, padQuad = '', padDriftAt = 0, padX = null;
+function pickPad(avoid) { return pickFrom(Object.keys(PADS), PAD_BIAS[quadOf(S.agency, S.irr)], avoid, 3); }
+function padSwitch(t) { const D = N.padDecks, out = D[N.padLive], inn = D[1 - N.padLive];
+  inn.voices.forEach(v => releaseVoice(v, t, 0.05)); inn.voices = [];
+  inn.type = pickPad([out.type, padPrev]); inn.drift = 1; inn.lp.frequency.cancelScheduledValues(t); inn.lp.frequency.setValueAtTime(cutOf(inn), t);
+  const dur = 8 + rnd() * 7, n = 64, cO = new Float32Array(n), cI = new Float32Array(n), cA = new Float32Array(n), aO = AIRNESS[out.type] || 0, aI = AIRNESS[inn.type] || 0;
+  for (let i = 0; i < n; i++) { const u = i / (n - 1) * Math.PI / 2, c = Math.cos(u), s = Math.sin(u); cO[i] = c; cI[i] = s; cA[i] = aO * c * c + aI * s * s; }
+  for (const [p, c] of [[out.x.gain, cO], [inn.x.gain, cI], [N.airMember.gain, cA]]) { p.cancelScheduledValues(t);
+    try { p.setValueCurveAtTime(c, t, dur); } catch (e) { p.setTargetAtTime(c[n - 1], t, dur / 3); } }
+  out.until = t + dur + 0.3; padPrev = out.type; N.padLive = inn.i; padLast = t; padLeft = 2 + Math.floor(rnd() * 3); padQuad = quadOf(S.agency, S.irr);
+  S.padType = inn.type; padX = { from: out.type, to: inn.type, end: t + dur }; }
+function playChord(t, idx) { padIdx = idx; const notes = PROG[idx % PROG.length], D = N.padDecks; document.getElementById('chordName').textContent = PNAMES[idx % PROG.length];
+  const live = D[N.padLive];
+  if (!live.type) { live.type = S.padType = pickPad([]); live.lp.frequency.setValueAtTime(cutOf(live), t); live.x.gain.setTargetAtTime(1, t, 0.3);
+    N.airMember.gain.setTargetAtTime(AIRNESS[live.type] || 0, t, 2); padLast = t; padQuad = quadOf(S.agency, S.irr); }
+  else if (--padLeft <= 0 && t - padLast >= 24) padSwitch(t);
+  for (const d of D) { d.voices.forEach(v => releaseVoice(v, t, 1.4)); d.voices = [];
+    if (d.type && (d.i === N.padLive || t < d.until)) d.voices = notes.map(m => padVoice(m, t, d)); }
+  airTune(notes, t); }
+function padTick(now) { const D = N.padDecks, live = D[N.padLive];
+  for (const d of D) if (d !== live && d.type && now >= d.until) { d.voices.forEach(v => releaseVoice(v, now, 0.05)); d.voices = []; d.type = null; }
+  if (now >= padDriftAt) { padDriftAt = now + 5 + rnd() * 8;
+    for (const d of D) if (d.type) { d.drift = Math.max(0.5, Math.min(1.7, d.drift * Math.exp(gauss() * 0.22))); d.lp.frequency.setTargetAtTime(cutOf(d), now, 2.5 + rnd() * 3); } }
+  const q = quadOf(S.agency, S.irr); if (q !== padQuad && live.type && now - padLast > 12) { padQuad = q; if (!PAD_BIAS[q].includes(live.type)) padLeft = Math.min(padLeft, 1); } }
+
+let glitchN = 0;
+function onGlitch(m) { if (!m || m.type !== 'glitch') return; glitchN++; events.push({ t: m.t, k: 'glitch', kind: m.kind }); }
+
+function schedule() { const now = ctx.currentTime, ahead = now + 0.3;
+  for (let i = wobList.length - 1; i >= 0; i--) if (wobList[i]._dead) wobList.splice(i, 1);
+  if (now >= nextChord - 0.05) { playChord(Math.max(now, nextChord), chordI); chordI++; nextChord += 10; }
+  padTick(now); chantTick(now); airTick(now);
+  const beat = 60 / 64;
+  // knocks
+  while (tKnock < ahead) { const K = beat * 2 * (0.5 + S.spacing * 1.8), dt = (1 - S.irr) * K + S.irr * (-Math.log(1 - rnd() * 0.97) * K);
+    if (!S.knockFollow) { knock(tKnock); events.push({ t: tKnock, k: 'knock' }); } tKnock += Math.max(0.15, dt); }
+  // frame pulse
+  while (tFrame < ahead) { if (S.frame) { thump(tFrame); events.push({ t: tFrame, k: 'frame' }); } tFrame += 1.0; }
+  // tape wobble
+  if (now >= tWob) { const w = S.wobble; for (const o of wobList) { try { o.detune.setTargetAtTime(o._base + w * 38 * gauss(), now, 0.3 + rnd() * 0.4); } catch (e) { o._dead = true; } } tWob = now + 0.25 + rnd() * 0.6; }
+  // irregular fades: presence and absence (the chant holds on more as it gets restless)
+  for (const name of ['pad', 'chant', 'glass']) { const L = N.L[name]; if (!L.next || now >= L.next) {
+    const f = S.fades * (name === 'chant' ? 1 - 0.5 * restAmt() : 1), target = f <= 0 ? 1 : (rnd() < f * 0.35 ? 0 : 1 - f * rnd() * 0.8);
+    L.f.gain.setTargetAtTime(target, now, f <= 0 ? 0.5 : 0.4 + rnd() * 2.5); L.next = now + (f <= 0 ? 1 : 2 + rnd() * 7); } }
+  if (chantDirty) { chantDirty = false; chantSync(false); }
+  events = events.filter(e => e.t > now - 10.5);
+  nowPlaying(now);
+}
+let npLast = '';
+function nowPlaying(now) { const pad = padX && now < padX.end ? PADS[padX.from].name + ' → ' + PADS[padX.to].name : (PADS[S.padType] || PADS.warm).name;
+  const ch = CH.from && now < CH.fromUntil ? CHANTS[CH.from].name + ' → ' + CHANTS[S.chantScene].name : CHANTS[S.chantScene].name;
+  const h = '<b>pad</b> ' + pad + ' · <b>chant</b> ' + ch; if (h !== npLast) { npLast = h; document.getElementById('nowPlay').innerHTML = h; } }
+function knock(t) { const o = ctx.createOscillator(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  const g = gain(0), p = ctx.createStereoPanner(); p.pan.value = S.irr * (rnd() * 2 - 1) * 0.9; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * (0.7 + 0.3 * rnd()), t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+  o.connect(g); g.connect(p); p.connect(N.L.knocks.g); o.start(t); o.stop(t + 0.4);
+  const n = ctx.createBufferSource(); n.buffer = N.click; n.playbackRate.value = 0.25; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; n.connect(lp); lp.connect(gain(0.6, p)); n.start(t); }
+function thump(t) { const o = ctx.createOscillator(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2); const g = gain(0, N.frameG);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); o.connect(g); o.start(t); o.stop(t + 0.55); }
+
+function applyAll() { if (!ctx || !N.ready) return; const rest = restAmt(), k = clamp01((S.irr - 0.3) / 0.7), lowA = 1 - S.agency;
+  for (const n of ['pad', 'glass', 'knocks', 'air']) setT(N.L[n].g.gain, S[n], 0.2);
+  // restless: chant up to about +5.5 dB and a more open low-pass; the engines' air shelf rides along in chantSync
+  setT(N.chantSrc.gain, S.chant * Math.pow(10, 5.5 * rest / 20), 0.4); setT(N.L.chant.g.gain, 1 - 0.5 * S.faint, 0.2); chantDirty = true;
+  setT(N.verbOut.gain, 0.8 * S.verb, 0.2); setT(N.grainOut.gain, 1.1 * S.cloud, 0.2); setT(N.master.gain, S.master, 0.1);
+  setT(N.chantLP.frequency, Math.min(14000, (S.approach ? 6000 : 5200 * (1 - S.faint * 0.85) + 350) * (1 + 0.7 * rest)), 0.3); setT(N.chantVerb.gain, S.faint * 0.9, 0.3);
+  setT(N.dry.gain, 1 - 0.65 * S.smear, 0.3); setT(N.verbSend.gain, 0.12 + 0.7 * S.smear, 0.3);
+  setT(N.grainSend.gain, S.smear * 1.1, 0.3); N.gset('density', 8 + 34 * S.smear); N.gset('size', 0.08 + 0.35 * S.smear); N.gset('spread', 0.3 + 2.6 * S.smear); N.gset('pitch', 0.002 + 0.01 * S.wobble);
+  // breaking tape: off below irr 0.3, a few events every ten seconds near the bottom of the map
+  N.bset('rate', k > 0 ? (0.03 + 0.3 * k * k) * (1 + 0.35 * lowA) : 0); N.bset('depth', Math.min(1, k * (0.75 + 0.3 * lowA)));
+  setT(N.moverG.gain, S.moverRate > 0 ? S.mover * 0.5 : 0, 0.2); setT(N.lfo.frequency, Math.max(0.05, S.moverRate), 0.05);
+  setT(N.frameG.gain, S.frame ? 0.55 * S.frameLvl : 0, 0.6); }
+
+async function start() { const b = document.getElementById('start');
+  if (!ctx) await build();
+  if (b.classList.contains('live')) { await ctx.suspend(); b.classList.remove('live'); document.getElementById('startTxt').textContent = 'Start the tape'; return; }
+  await ctx.resume(); b.classList.add('live'); document.getElementById('startTxt').textContent = 'Pause the tape'; }
+async function ensure() { if (!ctx || !document.getElementById('start').classList.contains('live')) await start(); }
+document.getElementById('start').addEventListener('click', start);
+
+const binds = [];
+function set(o) { Object.assign(S, o); applyAll(); refresh(); }
+function refresh() { binds.forEach(f => f()); const q = quadOf(S.agency, S.irr); const qn = document.getElementById('qName'); qn.textContent = q; qn.className = 'q' + (q === 'Eerie' ? ' eerie' : '');
+  document.getElementById('qText').textContent = QUADS[q].text; drawMap(); }
+
+/* ---------- map */
+const map = document.getElementById('map'), mg = map.getContext('2d');
+let hinted = false; const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawMap() { const W = map.width, H = map.height, P = 40; mg.clearRect(0, 0, W, H);
+  const qx = P + S.agency * (W - 2 * P), qy = P + S.irr * (H - 2 * P);
+  mg.fillStyle = css('--red-soft'); mg.fillRect(W / 2, H / 2, W / 2 - P, H / 2 - P);
+  mg.strokeStyle = css('--rule'); mg.lineWidth = 2; mg.strokeRect(P, P, W - 2 * P, H - 2 * P); mg.beginPath(); mg.moveTo(W / 2, P); mg.lineTo(W / 2, H - P); mg.moveTo(P, H / 2); mg.lineTo(W - P, H / 2); mg.stroke();
+  mg.font = '400 36px Grenze, Palatino, serif'; mg.fillStyle = css('--ink-2');
+  [['Absorbing', P + 18, P + 44], ['Engaging', W / 2 + 18, P + 44], ['Restless', P + 18, H / 2 + 44]].forEach(([s, x, y]) => mg.fillText(s, x, y));
+  mg.fillStyle = css('--red'); mg.fillText('Eerie', W / 2 + 18, H / 2 + 44);
+  mg.font = '18px "Martian Mono", monospace'; mg.fillStyle = css('--ink-3'); mg.fillText('field', P, H - 12); mg.fillText('agent', W - P - 62, H - 12); mg.save(); mg.translate(26, P); mg.rotate(Math.PI / 2); mg.fillText('steady', 0, 0); mg.restore(); mg.save(); mg.translate(26, H - P - 108); mg.rotate(Math.PI / 2); mg.fillText('irregular', 0, 0); mg.restore();
+  if (!hinted) { const t = RM ? 0.35 : (performance.now() / 1600) % 1; mg.save();
+    for (const k of [0, 0.5]) { const u = (t + k) % 1; mg.globalAlpha = 0.6 * (1 - u); mg.strokeStyle = css('--amber'); mg.lineWidth = 2; mg.beginPath(); mg.arc(qx, qy, 26 + u * 70, 0, Math.PI * 2); mg.stroke(); }
+    mg.globalAlpha = 0.9; mg.fillStyle = css('--amber'); const r = 44 + (RM ? 0 : 5 * Math.sin(performance.now() / 260));
+    for (let a = 0; a < 4; a++) { const ang = a * Math.PI / 2, cx = qx + Math.cos(ang) * r, cy = qy + Math.sin(ang) * r; mg.save(); mg.translate(cx, cy); mg.rotate(ang); mg.beginPath(); mg.moveTo(8, 0); mg.lineTo(-5, -8); mg.lineTo(-5, 8); mg.closePath(); mg.fill(); mg.restore(); }
+    mg.globalAlpha = 1; mg.font = '500 22px "Martian Mono", monospace'; mg.textAlign = 'center'; mg.fillText('drag', qx, qy - 78); mg.textAlign = 'start'; mg.restore(); }
+  mg.strokeStyle = css('--amber'); mg.lineWidth = 2.5; mg.beginPath(); mg.arc(qx, qy, 24, 0, Math.PI * 2); mg.stroke(); mg.fillStyle = css('--amber'); mg.beginPath(); mg.arc(qx, qy, 9, 0, Math.PI * 2); mg.fill(); }
+function mapAt(e) { const r = map.getBoundingClientRect(), P = 40 * r.width / map.width;
+  const x = Math.max(0, Math.min(1, (e.clientX - r.left - P) / (r.width - 2 * P))), y = Math.max(0, Math.min(1, (e.clientY - r.top - P) / (r.height - 2 * P)));
+  set({ agency: x, irr: y, fades: y * 0.8, smear: (1 - x) * 0.75, wobble: 0.1 + 0.5 * y, faint: 0.15 + 0.6 * x * y, az: Math.round(x * y * 170) }); }
+let drag = false;
+function unhint() { if (hinted) return; hinted = true; document.getElementById('mapBox').classList.remove('hint'); document.getElementById('dragHint').classList.add('done'); document.getElementById('dragTxt').textContent = 'Drag the point to move the sound'; drawMap(); }
+map.addEventListener('pointerdown', e => { unhint(); drag = true; map.setPointerCapture(e.pointerId); mapAt(e); ensure(); });
+map.addEventListener('pointermove', e => { if (drag) mapAt(e); });
+map.addEventListener('pointerup', () => { drag = false; });
+const qd = document.getElementById('quads');
+Object.keys(QUADS).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = q; b.addEventListener('click', () => { unhint(); set(Object.assign({}, QUADS[q].set)); ensure(); }); binds.push(() => b.setAttribute('aria-pressed', quadOf(S.agency, S.irr) === q ? 'true' : 'false')); qd.appendChild(b); });
+
+/* ---------- event tape */
+const tape = document.getElementById('tape'), tg = tape.getContext('2d');
+function frame() { if (!hinted && !RM) drawMap();
+  if (ctx && ctx.state === 'running') { const now = ctx.currentTime, W = tape.width, H = tape.height; tg.clearRect(0, 0, W, H);
+    const rows = { syl: [css('--amber'), 0.18], knock: [css('--red'), 0.42], glitch: [css('--violet'), 0.66], frame: [css('--teal'), 0.88] };
+    tg.strokeStyle = css('--rule'); tg.lineWidth = 1; for (let s = 0; s <= 10; s++) { const x = W - s / 10 * W; tg.beginPath(); tg.moveTo(x, 0); tg.lineTo(x, H); tg.stroke(); }
+    let nk = 0, ng = 0; for (const e of events) { if (e.t > now || !rows[e.k]) continue; const x = W - (now - e.t) / 10 * W; const [c, y] = rows[e.k]; tg.fillStyle = c; tg.fillRect(x - 2, y * H - 14, 4, 28); if (now - e.t < 10) { if (e.k === 'knock') nk++; else if (e.k === 'glitch') ng++; } }
+    document.getElementById('evRate').textContent = nk + ' knocks' + (ng ? ' · ' + ng + ' breaks' : '') + ' in 10 s';
+    const t = Math.floor(now - t0); document.getElementById('clock').textContent = [t / 3600, (t / 60) % 60, t % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':'); }
+  requestAnimationFrame(frame); }
+
+refresh(); requestAnimationFrame(frame);
+</script>
+
+</body></html>

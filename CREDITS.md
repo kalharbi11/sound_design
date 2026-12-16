@@ -8,6 +8,7 @@
 | Collision queries | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT |
 | `public/fonts/` (signs and menus) | [Barlow](https://github.com/jpt/barlow) by the Barlow Project Authors | OFL 1.1, in `public/fonts/OFL.txt` |
 | `public/works/` (the pages on the walls) | The owner's own work. They load their fonts from Google Fonts and name their sources on the page | The owner's |
+| `public/works/conjunctions/audio/narrator-detective.mp3` (a 15 s excerpt of Garth Comira reading *Ashiel Mystery*; also credited on the page) | [LibriSpeech](https://www.openslr.org/12) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `public/sound/wirescape.wasm`, `public/sound/patches/` | Wirescape, workshop commit `1ad4b63` (`docs/SOUND.md`). Includes ports of Mutable Instruments code (MIT) | GPL-3.0-only |
 
 The Wirescape engine is GPL-3.0-only and its sound is now in the site, so the public site must offer the matching source

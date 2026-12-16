@@ -1,0 +1,1358 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+/* Layout: an instrument face. Header strip, a central specimen stage with the stone, character controls on the left, play surface and movement on the right, envelope and keys along the bottom. Single light theme by request: cool greys, one verdigris accent. */
+:root {
+  --bg: #ECEDED;
+  --panel: #E3E5E5;
+  --paper: #F7F7F7;
+  --ink: #1D2021;
+  --graphite: #5B6264;
+  --faint: #959C9D;
+  --rule: #CDD1D1;
+  --grid: #E4E6E6;
+  --verdigris: #4D7A73;
+  --white: #FFFFFF;
+  --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background-color: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.12 0 0 0 0 0.12 0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+:focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
+.lab { font-stretch: 75%; font-weight: 600; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--graphite); }
+
+button { font: inherit; font-stretch: 80%; font-weight: 600; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; line-height: 1.2; }
+button:hover { background: rgba(29, 32, 33, 0.06); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+button.quiet { border-color: var(--rule); color: var(--graphite); }
+button.quiet:hover { border-color: var(--ink); color: var(--ink); }
+button.play { background: var(--ink); color: var(--white); padding: 9px 20px; font-size: 13px; }
+button.play[aria-pressed="true"] { background: var(--verdigris); border-color: var(--verdigris); }
+select { font: inherit; font-stretch: 80%; font-weight: 600; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; min-width: 0; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; cursor: pointer; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+input[type=range]::-moz-range-track { height: 1px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); margin-top: -5px; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ink); }
+input[type=range]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ink); }
+
+.app { display: grid; grid-template-columns: 296px minmax(0, 1fr) 300px; grid-template-rows: auto minmax(520px, 1fr) auto; gap: 12px; padding-inline: 16px; padding-block: 12px 16px; max-width: 1640px; margin: 0 auto; min-height: 100%; }
+
+/* header */
+.head { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+.mark { display: flex; align-items: baseline; gap: 14px; }
+.mark h1 { margin: 0; font-stretch: 62%; font-weight: 800; font-size: 40px; line-height: 0.85; letter-spacing: -0.01em; text-transform: uppercase; }
+.mark p { margin: 0; max-width: 26ch; font-stretch: 75%; font-weight: 500; font-size: 12px; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.05em; color: var(--graphite); }
+.transport { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; padding: 6px 12px; }
+.tempo { display: flex; align-items: center; gap: 8px; }
+.tempo input { width: 110px; }
+.tempo output, .read output { font-stretch: 80%; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.read { display: flex; gap: 16px; align-items: center; }
+.read div { display: flex; flex-direction: column; gap: 1px; }
+.meter { width: 70px; height: 6px; border: 1px solid var(--ink); position: relative; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); }
+.tools { display: flex; gap: 8px; align-items: center; }
+.tools label { display: flex; align-items: center; gap: 6px; }
+.tools input { width: 80px; }
+
+/* cards */
+.card { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.tab { align-self: flex-start; background: var(--panel); border-radius: 10px 10px 0 0; padding: 7px 12px 5px; }
+.body { background: var(--panel); border-radius: 0 12px 12px 12px; padding: 12px 14px; flex: 1; min-height: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* character rows */
+.char { position: relative; }
+.char canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.grp { position: relative; margin: 2px 0 2px; }
+.grp + .grp { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.row { position: relative; padding: 4px 0 4px; }
+.poles { display: flex; justify-content: space-between; }
+.poles span { font-stretch: 75%; font-weight: 600; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.track { position: relative; height: 28px; }
+.track input { position: absolute; inset: 0; height: 100%; opacity: 0; z-index: 2; }
+.cap { font-size: 11px; color: var(--graphite); line-height: 1.28; }
+
+/* stage */
+.stage { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px), linear-gradient(#DCDFDF 1px, transparent 1px), linear-gradient(90deg, #DCDFDF 1px, transparent 1px);
+  background-size: 22px 22px, 22px 22px, 110px 110px, 110px 110px; background-position: -1px -1px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#gl { image-rendering: auto; }
+#over { touch-action: none; cursor: grab; }
+#over.press { cursor: grabbing; }
+.hint { position: absolute; left: 14px; bottom: 12px; right: 14px; text-align: center; pointer-events: none; }
+
+/* play surface */
+.xy { position: relative; aspect-ratio: 1.2; width: 100%; max-width: 100%; border: 1px solid var(--ink); background: var(--paper); touch-action: none; cursor: crosshair; }
+.xy canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.axes { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px; align-items: center; margin-top: 8px; }
+.lfo { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0 4px; }
+.lfo + .lfo { border-top: 1px solid var(--rule); }
+.lfo canvas { width: 84px; height: 84px; grid-row: span 3; }
+.lfo-top { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.lfo-top select { flex: 1; }
+.mini { display: grid; grid-template-columns: 38px minmax(0, 1fr) 54px; gap: 6px; align-items: center; }
+.mini output { font-stretch: 80%; font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; color: var(--graphite); }
+
+/* bottom */
+.bottom { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+.env { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 1fr); gap: 8px 18px; align-items: center; }
+.env canvas { width: 100%; height: 92px; }
+.envs { display: grid; gap: 2px; }
+.keysbox { display: flex; flex-direction: column; gap: 8px; }
+.keys { position: relative; height: 78px; user-select: none; touch-action: none; }
+.keys .k { position: absolute; top: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; cursor: pointer; font-stretch: 75%; font-weight: 600; font-size: 10px; letter-spacing: 0.06em; }
+.keys .w { height: 100%; background: var(--paper); border: 1px solid var(--ink); margin-left: -1px; color: var(--graphite); z-index: 1; }
+.keys .b { height: 58%; background: var(--ink); z-index: 2; color: var(--faint); }
+.keys .k.on { background: var(--verdigris); color: var(--white); }
+.keys .k.cur::after { content: ""; position: absolute; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--verdigris); }
+.keys .b.cur::after { background: var(--white); }
+.keybar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+@media (min-width: 1181px) and (min-height: 800px) {
+  .app { height: 100%; }
+  .body { overflow: auto; }
+}
+@media (max-width: 1180px) {
+  .app { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto; }
+  .stage { grid-column: 1 / -1; grid-row: 2; aspect-ratio: 1.15; min-height: 420px; }
+  .bottom { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .stage { aspect-ratio: 0.9; min-height: 0; }
+  .env { grid-template-columns: 1fr; }
+  .mark h1 { font-size: 38px; }
+  .read { display: none; }
+}
+</style>
+
+<div class="app">
+  <header class="head">
+    <div class="mark"><h1>Daha</h1><p>Specimen 01. A chant instrument of eight throats</p></div>
+    <div class="transport">
+      <button class="play" id="playBtn" aria-pressed="false">Play</button>
+      <div class="seg" role="group" aria-label="Play mode"><button id="modeDrone" aria-pressed="true">Drone</button><button id="modePulse" aria-pressed="false">Pulse</button></div>
+      <div class="tempo"><span class="lab">Tempo</span><input type="range" id="bpm" min="50" max="160" step="1" aria-label="Pulse tempo"><output id="bpmOut"></output></div>
+      <div class="read">
+        <div><span class="lab">Pitch</span><output id="rPitch"></output></div>
+        <div><span class="lab">Singers</span><output id="rSing"></output></div>
+        <div><span class="lab">Level</span><span class="meter"><i id="rMeter"></i></span></div>
+      </div>
+    </div>
+    <div class="tools">
+      <label class="lab" for="vol">Vol.<input type="range" id="vol" min="0" max="1" step="0.01"></label>
+      <button class="quiet" id="newStone">New stone</button>
+      <button class="quiet" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <section class="card" id="charCard">
+    <div class="tab lab">Character</div>
+    <div class="body char" id="charBody">
+      <canvas id="charCv" aria-hidden="true"></canvas>
+      <div class="grp" id="grpA"><div class="lab">Super parameters</div></div>
+      <div class="grp" id="grpB"><div class="lab">Throat</div></div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="over" aria-label="The stone. Drag to turn it; press and hold to push the voice harder."></canvas>
+    <div class="hint lab" id="hint">Drag to turn the stone. Press and hold it to push harder.</div>
+  </section>
+
+  <div class="stack" id="rightCol">
+    <section class="card">
+      <div class="tab lab">Play surface</div>
+      <div class="body">
+        <div class="xy" id="xy"><canvas id="xyCv" aria-label="Play surface. Press and drag to sing."></canvas></div>
+        <div class="axes"><span class="lab">X</span><select id="xSel" aria-label="Left to right controls"></select><span class="lab">Y</span><select id="ySel" aria-label="Down to up controls"></select></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="tab lab">Movement</div>
+      <div class="body" id="lfoBody"></div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <section class="card">
+      <div class="tab lab">Envelope</div>
+      <div class="body env"><canvas id="envCv" aria-hidden="true"></canvas><div class="envs" id="envCtl"></div></div>
+    </section>
+    <section class="card">
+      <div class="tab lab">Keys</div>
+      <div class="body keysbox">
+        <div class="keybar"><span class="lab" id="octLabel"></span><span class="lab">Computer keys A to K</span><span><button class="quiet" id="octDown">Octave down</button> <button class="quiet" id="octUp">Octave up</button></span></div>
+        <div class="keys" id="keys" aria-label="Keyboard"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script type="x-shader/x-fragment" id="frag">
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime, uYaw, uLen, uBase, uSq, uAp, uStrain, uErosion, uPress, uEnv, uFoldT, uGrain;
+uniform vec3 uRo, uPRd;
+uniform vec4 uLobe[8];
+uniform vec4 uHA[14];
+uniform vec4 uHB[14];
+const float PLY = -1.18;
+
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float smax(float a, float b, float k) { return -smin(-a, -b, k); }
+float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+float sdCap(vec3 p, vec3 a, vec3 b, float r) { vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
+vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+
+float gFold = 0.0;
+vec3 toObj(vec3 p, out float w) {
+  vec3 q = rotY(p, uYaw);
+  float le = uLen * (1.0 - 0.1 * uPress);
+  q.y = (q.y - (uBase + le)) / le;
+  q.xz /= 1.0 + 0.07 * uPress;
+  float z = (q.y - 0.08) / 0.27;
+  w = 1.0 + uSq * 0.65 * exp(-z * z);
+  q.xz *= w;
+  return q;
+}
+float stone(vec3 p) {
+  float w; vec3 q = toObj(p, w);
+  float d = 10.0;
+  for (int i = 0; i < 8; i++) { vec4 L = uLobe[i]; if (L.w > 0.002) d = smin(d, length(q - L.xyz) - L.w, 0.3); }
+  float n1 = vnoise(q * 2.4 + vec3(0.0, uFoldT, 0.0));
+  float rid = 1.0 - abs(n1 * 2.0 - 1.0);
+  gFold = rid;
+  float n2 = vnoise(q * 5.7 + 7.3);
+  d += uStrain * 0.065 * rid * rid + 0.024 * (n2 - 0.5) + uEnv * uStrain * 0.007 * sin(uTime * 31.0 + q.y * 18.0);
+  vec2 ac = q.xy - vec2(0.06, 0.12);
+  float tun = length(ac * vec2(1.0, 0.8)) - uAp - 0.035 * (n2 - 0.5);
+  d = smax(d, -tun, 0.09);
+  for (int i = 0; i < 14; i++) { vec4 b = uHB[i]; if (b.w > 0.002) d = smax(d, -sdCap(q, uHA[i].xyz, b.xyz, b.w), 0.05); }
+  d *= min(uLen * (1.0 - 0.1 * max(uPress, 0.0)), 1.0) / w;
+  vec3 pr = p - uRo; float tt = dot(pr, uPRd); float r2 = max(dot(pr, pr) - tt * tt, 0.0);
+  d += uPress * (0.26 * exp(-r2 / 0.05) - 0.07 * exp(-r2 / 0.22));
+  return d;
+}
+vec2 map(vec3 p) {
+  float s = stone(p);
+  float pl = sdBox(p - vec3(0.0, PLY, 0.0), vec3(0.6, 0.09, 0.42)) - 0.012;
+  return s < pl ? vec2(s, 0.0) : vec2(pl, 1.0);
+}
+vec3 calcNormal(vec3 p) {
+  const vec2 k = vec2(1.0, -1.0); float e = 0.0016;
+  return normalize(k.xyy * map(p + k.xyy * e).x + k.yyx * map(p + k.yyx * e).x + k.yxy * map(p + k.yxy * e).x + k.xxx * map(p + k.xxx * e).x);
+}
+float calcAO(vec3 p, vec3 n) {
+  float o = 0.0, s = 1.0;
+  for (int i = 0; i < 5; i++) { float h = 0.02 + 0.13 * float(i) / 4.0; float d = map(p + n * h).x; o += (h - d) * s; s *= 0.82; }
+  return clamp(1.0 - 2.4 * o, 0.0, 1.0);
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 2.0;
+  vec3 ro = uRo, ta = vec3(0.0, 0.25, 0.0);
+  vec3 f = normalize(ta - ro), r = normalize(cross(f, vec3(0.0, 1.0, 0.0))), u = cross(r, f);
+  vec3 rd = normalize(f * 2.904 + r * uv.x + u * uv.y);
+  vec3 oc = ro - vec3(0.0, 0.3, 0.0);
+  float b = dot(oc, rd), c = dot(oc, oc) - 4.1, h = b * b - c;
+  vec4 col = vec4(0.0);
+  bool hit = false; float t = 0.0; vec2 res = vec2(0.0);
+  if (h > 0.0) {
+    t = max(-b - sqrt(h), 0.0); float tmax = -b + sqrt(h);
+    for (int i = 0; i < 110; i++) {
+      res = map(ro + rd * t);
+      if (res.x < 0.0008 * t) { hit = true; break; }
+      t += res.x * 0.8;
+      if (t > tmax) break;
+    }
+  }
+  if (hit) {
+    vec3 p = ro + rd * t;
+    vec3 n = calcNormal(p);
+    float ao = calcAO(p, n);
+    vec3 L = normalize(vec3(-0.55, 0.85, 0.6));
+    float sky = 0.5 + 0.5 * n.y;
+    vec3 cc;
+    if (res.y < 0.5) {
+      float w; vec3 q = toObj(p, w);
+      float gr = 46.0;
+      vec3 g = vec3(vnoise(q * gr), vnoise(q * gr + 19.1), vnoise(q * gr + 41.7)) - 0.5;
+      vec3 bn = normalize(n + uGrain * g);
+      float dif = clamp(dot(bn, L) * 0.85 + 0.15, 0.0, 1.0);
+      float tone = vnoise(q * 3.1);
+      vec3 base = mix(vec3(0.42, 0.45, 0.445), vec3(0.7, 0.72, 0.71), smoothstep(0.2, 0.85, tone));
+      float fleck = step(0.86, vnoise(q * 61.0));
+      float dark = step(0.84, vnoise(q * 47.0 + 5.0));
+      base = mix(base, vec3(0.82, 0.83, 0.82), fleck * 0.5);
+      base = mix(base, vec3(0.18, 0.2, 0.2), dark * 0.45);
+      float pit = smoothstep(0.62, 0.9, vnoise(q * 21.0 + 3.0)) * (0.2 + uErosion);
+      base *= 1.0 - pit * 0.38;
+      base = mix(base, vec3(0.76, 0.78, 0.77), uErosion * 0.28 * smoothstep(0.45, 0.9, tone));
+      base = mix(base, vec3(0.27, 0.37, 0.35), (1.0 - ao) * 0.55);
+      base *= 1.0 - uStrain * 0.32 * gFold * gFold;
+      cc = base * (0.34 * sky + 0.86 * dif) * (0.3 + 0.7 * ao);
+      float spec = pow(clamp(dot(reflect(rd, bn), L), 0.0, 1.0), 22.0) * 0.1 * (1.0 - uErosion * 0.6);
+      cc += spec;
+      cc += vec3(0.07) * pow(1.0 - clamp(dot(-rd, n), 0.0, 1.0), 3.0);
+    } else {
+      float dif = clamp(dot(n, L), 0.0, 1.0);
+      vec3 base = vec3(0.92, 0.93, 0.93);
+      cc = base * (0.62 + 0.38 * dif) * (0.45 + 0.55 * ao);
+    }
+    cc = pow(clamp(cc, 0.0, 1.0), vec3(0.82));
+    col = vec4(cc, 1.0);
+  } else if (rd.y < 0.0) {
+    float tf = (PLY - 0.09 - ro.y) / rd.y;
+    vec3 fp = ro + rd * tf;
+    vec2 qd = abs(fp.xz) - vec2(0.6, 0.42);
+    float sd = length(max(qd, 0.0)) + min(max(qd.x, qd.y), 0.0);
+    float a = 0.2 * (1.0 - smoothstep(-0.06, 0.5, sd));
+    col = vec4(0.0, 0.0, 0.0, a);
+  }
+  gl_FragColor = col;
+}
+
+</script>
+<script type="text/plain" id="engine-src">
+// ===== Daha engine: one chant voice of up to eight throats, macro controls, two LFOs, drone or pulse =====
+var DAHA_KEYS = ['strain', 'erosion', 'crowd', 'length', 'squeeze', 'opening'];
+var DAHA = (function () {
+  var VOW = [[300, 870, 2240, 3300], [500, 840, 2410, 3300], [730, 1090, 2440, 3300], [530, 1840, 2480, 3400], [270, 2290, 3010, 3500]];
+  var AYN = [800, 1200, 2450, 3300], BWS = [80, 90, 120, 150], MAXT = 8;
+  var TBL = 4096, COS = new Float32Array(TBL + 1);
+  for (var i = 0; i <= TBL; i++) COS[i] = Math.cos(2 * Math.PI * i / TBL);
+  function fcos(x) { x -= x | 0; if (x < 0) x += 1; var f = x * TBL, k = f | 0, a = COS[k]; return a + (COS[k + 1] - a) * (f - k); }
+  var SEED = 0x9E3779B9 >>> 0;
+  function rnd() { SEED ^= SEED << 13; SEED ^= SEED >>> 17; SEED ^= SEED << 5; SEED >>>= 0; return SEED / 4294967296; }
+  function gauss() { return (rnd() + rnd() + rnd() - 1.5) * 1.41; }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lfoStep(L, dt) {
+    L.ph += L.rate * dt;
+    if (L.ph >= 1) { L.ph -= Math.floor(L.ph); L.held = L.next; L.next = rnd() * 2 - 1; }
+    var v, ph = L.ph;
+    if (L.shape === 0) v = Math.sin(2 * Math.PI * ph);
+    else if (L.shape === 1) v = ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4;
+    else if (L.shape === 2) v = L.held;
+    else { var f = ph * ph * (3 - 2 * ph); v = L.held + (L.next - L.held) * f; }
+    L.val = v; return v;
+  }
+  function makeThroat() {
+    return { phase: rnd(), pf: 1, af: 1, cyc: 0, driftPh: rnd() * 6.28, prev: 0, lp: 0, nzp: 0,
+      ys1: new Float64Array(4), ys2: new Float64Array(4), A: new Float64Array(4), B: new Float64Array(4), C: new Float64Array(4),
+      r1: rnd() * 2 - 1, r2: rnd() * 2 - 1, off: rnd(), stage: 0, lvl: 0, wait: 0, scoop: 0, flPh: rnd(), flRate: 1 };
+  }
+  function Engine(sr) {
+    this.sr = sr;
+    this.p = { strain: 0.55, erosion: 0.35, crowd: 0.75, length: 0.5, squeeze: 0.3, opening: 0.55, f0: 98, attack: 0.35, decay: 0.4, sustain: 0.85, release: 1.2, volume: 0.8, mode: 0, bpm: 88, gateLen: 0.55, push: 0, gate: 0 };
+    this.s = Object.assign({}, this.p);
+    this.lfo = [0, 1].map(function () { return { on: 0, target: 'opening', shape: 0, rate: 0.2, depth: 0.3, ph: rnd(), held: 0, next: rnd() * 2 - 1, val: 0 }; });
+    this.th = []; for (var i = 0; i < MAXT; i++) this.th.push(makeThroat());
+    this.th[0].off = 0;
+    this.f0 = 98; this.gateOn = false; this.running = false; this.beat = 0; this.beatIdx = -1; this.accent = 1; this.noteT = 0;
+    this.trem = 0; this.tremT = 0; this.tremC = 0; this.tremA = 0; this.tremAT = 0; this.brk = 0; this.brkT = 0; this.brkLeft = 0; this.t = 0;
+    this.vl = new Float32Array(128); this.vr = new Float32Array(128); this.ol = new Float32Array(128); this.or = new Float32Array(128);
+    this.F = new Float64Array(4); this.mv = [0, 0, 0, 0, 0, 0]; this.pm = 0; this.visT = 0; this.n = 0; this.envMean = 0; this.c = {};
+    this.post = null;
+  }
+  var P = Engine.prototype;
+  P.msg = function (d) {
+    if (d.p) for (var k in d.p) this.p[k] = d.p[k];
+    if (d.lfo) for (var i = 0; i < 2; i++) if (d.lfo[i]) { var L = d.lfo[i], me = this.lfo[i]; ['on', 'target', 'shape', 'rate', 'depth', 'ph'].forEach(function (k) { if (L[k] !== undefined) me[k] = L[k]; }); }
+    if (d.reseed) this.th.forEach(function (t, i) { t.r1 = rnd() * 2 - 1; t.r2 = rnd() * 2 - 1; t.off = i ? rnd() : 0; });
+  };
+  P.start = function (t, i, stagger) {
+    t.wait = i === 0 ? 0 : t.off * stagger * 0.5 * this.sr;
+    t.stage = 1; t.scoop = -(stagger * 70) * (0.3 + rnd()); t.phase = rnd();
+  };
+  P.trigger = function (n, stagger) { this.gateOn = true; this.noteT = 0; for (var i = 0; i < n; i++) this.start(this.th[i], i, stagger); };
+  P.releaseAll = function () { this.gateOn = false; this.th.forEach(function (t) { if (t.stage) { t.stage = 4; t.wait = 0; } }); };
+  P.formants = function (vow, ph) {
+    vow = clamp(vow, 0, 4); var i0 = Math.min(3, Math.floor(vow)), fr = vow - i0, F = this.F;
+    for (var k = 0; k < 4; k++) F[k] = (VOW[i0][k] * (1 - fr) + VOW[i0 + 1][k] * fr) * (1 - ph) + AYN[k] * ph;
+    return F;
+  };
+  P.coeffs = function (t, F, sz, bwMul) {
+    var sr = this.sr;
+    for (var k = 0; k < 4; k++) {
+      var f = Math.min(F[k] * sz, sr * 0.45), bw = BWS[k] * bwMul;
+      var C = -Math.exp(-2 * Math.PI * bw / sr), B = 2 * Math.exp(-Math.PI * bw / sr) * Math.cos(2 * Math.PI * f / sr);
+      t.A[k] = 1 - B - C; t.B[k] = B; t.C[k] = C;
+    }
+  };
+  P.run = function (th, T, c, n, gl, gr, aRate, dRate, sus, rCoef, coup, own) {
+    var vl = this.vl, vr = this.vr;
+    var oq = c.oq, tp = oq * c.skew, inv1 = 0.5 / tp, inv2 = 0.25 / (oq - tp);
+    var jit = c.jit * 0.035, shim = c.shim * 0.4, sub = c.sub, creak = c.creak, drift = c.drift * 0.35;
+    var tiltC = c.tiltC, flut = c.flut * 0.75, breathAmt = c.breath * 0.5, tremAmp = this.tremAmpV, shared = this.shared;
+    var flInc = 45 / this.sr;
+    var A = th.A, B = th.B, C = th.C, Y1 = th.ys1, Y2 = th.ys2;
+    var invT = 1 / T, Tn = T / 6.283185;
+    var phase = th.phase, prev = th.prev, lp = th.lp, nzp = th.nzp;
+    for (var j = 0; j < n; j++) {
+      if (th.wait > 0) { th.wait--; continue; }
+      if (th.stage === 1) { th.lvl += aRate; if (th.lvl >= 1) { th.lvl = 1; th.stage = 2; } }
+      else if (th.stage === 2) { th.lvl -= dRate * (1 - sus + 0.001); if (th.lvl <= sus) { th.lvl = sus; th.stage = 3; } }
+      else if (th.stage === 3) th.lvl = sus;
+      else if (th.stage === 4) { th.lvl -= th.lvl * rCoef; if (th.lvl < 1e-4) { th.lvl = 0; th.stage = 0; break; } }
+      var g = th.lvl;
+      phase += invT / th.pf;
+      if (phase >= 1) {
+        phase -= 1;
+        var gg = coup * shared + own * gauss();
+        var pf = 1 + jit * gg;
+        var alt = Math.cos(Math.PI * th.cyc + th.driftPh);
+        th.driftPh += drift;
+        var af = (1 + shim * gauss()) * (1 - sub * 0.7 * (0.5 - 0.5 * alt));
+        pf *= 1 + sub * 0.03 * alt;
+        if (creak > 0 && rnd() < creak * 0.35) { pf *= 1 + creak * (0.4 + rnd() * 1.6); af *= 0.45 + rnd() * 0.5; }
+        th.pf = pf < 0.6 ? 0.6 : pf > 3.5 ? 3.5 : pf; th.af = af < 0.05 ? 0.05 : af > 1.8 ? 1.8 : af; th.cyc++;
+      }
+      var t = phase;
+      var flow = t < tp ? 0.5 * (1 - fcos(t * inv1)) : t < oq ? fcos((t - tp) * inv2) : 0;
+      var d = (flow - prev) * Tn; if (d > 3 || d < -3) d = 0;
+      prev = flow;
+      lp += (d - lp) * tiltC;
+      var fl = 1;
+      if (flut > 0.001) {
+        th.flPh += flInc * th.flRate; if (th.flPh >= 1) { th.flPh -= 1; th.flRate = clamp(1 + 0.3 * gauss(), 0.5, 1.6); }
+        fl = 1 - flut * (0.5 + 0.5 * fcos(th.flPh));
+      }
+      var nz = rnd() * 2 - 1, nzh = nz - nzp * 0.85; nzp = nz;
+      var x = (lp * th.af * tremAmp * fl + nzh * breathAmt * (0.2 + flow * 1.3)) * g, y;
+      y = A[0] * x + B[0] * Y1[0] + C[0] * Y2[0]; Y2[0] = Y1[0]; Y1[0] = y; x = y;
+      y = A[1] * x + B[1] * Y1[1] + C[1] * Y2[1]; Y2[1] = Y1[1]; Y1[1] = y; x = y;
+      y = A[2] * x + B[2] * Y1[2] + C[2] * Y2[2]; Y2[2] = Y1[2]; Y1[2] = y; x = y;
+      y = A[3] * x + B[3] * Y1[3] + C[3] * Y2[3]; Y2[3] = Y1[3]; Y1[3] = y; x = y;
+      vl[j] += x * gl; vr[j] += x * gr;
+    }
+    th.phase = phase; th.prev = prev; th.lp = lp; th.nzp = nzp;
+  };
+  P.process = function (Lo, Ro) {
+    var n = Lo.length, sr = this.sr, p = this.p, s = this.s, dt = n / sr;
+    if (this.vl.length !== n) { this.vl = new Float32Array(n); this.vr = new Float32Array(n); }
+    for (var k in p) if (k !== 'gate' && k !== 'mode') s[k] += (p[k] - s[k]) * (k === 'f0' ? 1 : 0.2);
+    this.t += dt;
+    // LFOs move the macro values around their set positions
+    var mv = this.mv, pm = 0;
+    for (var q = 0; q < 6; q++) mv[q] = s[DAHA_KEYS[q]];
+    for (var i = 0; i < 2; i++) {
+      var L = this.lfo[i]; if (!L.on) { L.val = 0; continue; }
+      var v = lfoStep(L, dt);
+      if (L.target === 'pitch') pm += v * L.depth * 12;
+      else { var idx = DAHA_KEYS.indexOf(L.target); if (idx >= 0) mv[idx] += v * L.depth * 0.5; }
+    }
+    for (q = 0; q < 6; q++) mv[q] = clamp(mv[q], 0, 1);
+    this.pm = pm;
+    var sE = clamp(mv[0] + s.push * 0.45, 0, 1), e = mv[1], cr = mv[2];
+    var nT = Math.max(2, Math.min(8, Math.round(2 + 6 * cr)));
+    var stagger = 0.15 + 0.6 * cr;
+    // gate: drone holds, pulse retriggers on each beat
+    var want = p.gate > 0.5;
+    if (p.mode === 1) {
+      if (want) {
+        if (!this.running) { this.running = true; this.beat = 0; this.beatIdx = -1; }
+        this.beat += dt * s.bpm / 60;
+        var bi = Math.floor(this.beat), fr = this.beat - bi;
+        if (bi !== this.beatIdx) { this.beatIdx = bi; this.accent = bi % 2 ? 0.78 : 1; this.trigger(nT, stagger * 0.6); }
+        else if (this.gateOn && fr >= s.gateLen) this.releaseAll();
+      } else { this.running = false; this.accent = 1; if (this.gateOn) this.releaseAll(); }
+    } else {
+      this.running = false; this.accent = 1;
+      if (want && !this.gateOn) this.trigger(nT, stagger);
+      else if (!want && this.gateOn) this.releaseAll();
+    }
+    // singers joining or leaving as the crowd changes
+    for (i = 0; i < 8; i++) {
+      var th = this.th[i];
+      if (i < nT) { if (this.gateOn && (th.stage === 0 || th.stage === 4) && !(p.mode === 1)) this.start(th, i, stagger); }
+      else if (th.stage >= 1 && th.stage <= 3) { th.stage = 4; th.wait = 0; }
+    }
+    this.n = nT;
+    // slow shared motion
+    if (--this.tremC <= 0) { this.tremT = gauss(); this.tremAT = gauss(); this.tremC = Math.round((0.12 + rnd() * 0.1) * sr / n); }
+    this.trem += (this.tremT - this.trem) * 0.12; this.tremA += (this.tremAT - this.tremA) * 0.12;
+    var tremor = 0.5 * e;
+    this.tremAmpV = 1 + tremor * 0.18 * this.tremA;
+    var breaks = Math.max(0, sE - 0.75) * 0.3;
+    if (this.brkLeft <= 0 && this.gateOn && rnd() < breaks * 1.1 * dt) { this.brkT = rnd() < 0.5 ? 700 : -1200; this.brkLeft = 0.05 + rnd() * 0.12; }
+    if (this.brkLeft > 0) { this.brkLeft -= dt; if (this.brkLeft <= 0) this.brkT = 0; }
+    this.brk += (this.brkT - this.brk) * 0.5;
+    this.shared = gauss();
+    this.noteT += dt;
+    // pitch glide
+    var target = s.f0 * Math.pow(2, pm / 12);
+    this.f0 *= Math.pow(target / this.f0, 1 - Math.exp(-dt / 0.08));
+    // voice character from the macros
+    var envMean = 0, act = 0;
+    for (i = 0; i < 8; i++) if (this.th[i].stage) { envMean += this.th[i].lvl; act++; }
+    envMean = act ? envMean / act : 0; this.envMean = envMean;
+    var eff = clamp((0.42 + 0.5 * sE) * this.accent * (0.6 + 0.4 * envMean), 0, 1);
+    var link = 0.4 + 0.9 * eff, c = this.c;
+    c.jit = (0.08 + 0.5 * sE + 0.2 * e) * link; c.shim = (0.08 + 0.45 * sE + 0.15 * e) * link;
+    c.sub = clamp((0.1 + 0.75 * Math.pow(sE, 1.3)) * (0.3 + eff), 0, 1);
+    c.creak = 0.4 * Math.pow(e, 1.5); c.breath = 0.12 + 0.6 * e; c.drift = 0.15; c.flut = Math.max(0, sE - 0.45) * 0.9 * (0.3 + eff);
+    var tense = clamp(0.4 + 0.45 * sE + (eff - 0.5) * 0.4, 0, 1);
+    c.oq = 0.85 - 0.42 * tense; c.skew = 0.55 + 0.3 * tense;
+    c.tiltC = 1 - Math.exp(-2 * Math.PI * (900 + 5200 * tense * tense + 600 * eff) / sr);
+    var drive = Math.max(0, sE - 0.55) * 1.5;
+    var spread = 0.15 + 0.45 * cr, sizeVar = 0.2 + 0.6 * cr, coup = clamp(0.6 - 0.4 * cr, 0, 1), own = Math.sqrt(1 - coup * coup), lowRows = cr > 0.45;
+    var size = 0.8 + 0.6 * mv[3], pharynx = mv[4], vowel = 0.2 + 1.9 * mv[5];
+    var F = this.formants(vowel, pharynx), bwMul = 1 + 0.5 * pharynx;
+    var vibC = this.trem * tremor * 45 + this.brk;
+    var aRate = 1 / Math.max(0.002, s.attack) / sr, dRate = 1 / Math.max(0.005, s.decay) / sr;
+    var rCoef = 1 - Math.exp(-1 / (Math.max(0.01, s.release) * 0.4 * sr)), sus = clamp(s.sustain, 0, 1);
+    var vl = this.vl, vr = this.vr; vl.fill(0); vr.fill(0);
+    for (i = 0; i < 8; i++) {
+      th = this.th[i]; if (!th.stage) continue;
+      var sz = (1 / size) / (1 + sizeVar * 0.22 * th.r2);
+      this.coeffs(th, F, sz, bwMul);
+      var det = spread * 30 * th.r1 + ((lowRows && i % 2 === 1) ? -1200 : 0);
+      th.scoop *= Math.pow(0.9997, n);
+      var T = sr / (this.f0 * Math.pow(2, (vibC + det + th.scoop) / 1200));
+      var pan = -0.8 + 1.6 * i / 7;
+      this.run(th, T, c, n, (1 - pan) * 0.7, (1 + pan) * 0.7, aRate, dRate, sus, rCoef, coup, own);
+    }
+    var pitchComp = clamp(Math.pow(this.f0 / 130, 0.4), 0.6, 1.8);
+    var gain = 0.2 / Math.sqrt(nT) * pitchComp * (0.1 + 0.9 * eff);
+    var drv = 1 + drive * 14 * (0.25 + eff), dn = 0.3 + 0.7 / drv, vol = s.volume;
+    for (var j = 0; j < n; j++) {
+      var a = vl[j] * gain, b = vr[j] * gain;
+      if (drv > 1.05) { a = Math.tanh(drv * a + 0.15 * drv * a * a) * dn; b = Math.tanh(drv * b + 0.15 * drv * b * b) * dn; }
+      Lo[j] = Math.tanh(a * 1.2) * vol; Ro[j] = Math.tanh(b * 1.2) * vol;
+    }
+    this.visT += n;
+    if (this.visT >= 512 && this.post) {
+      this.visT = 0;
+      this.post({ type: 'vis', mv: mv.slice(), push: s.push, env: envMean, n: nT, f0: this.f0, pm: pm, lfo: [this.lfo[0].ph, this.lfo[0].val, this.lfo[1].ph, this.lfo[1].val], beat: this.beat, gate: this.gateOn ? 1 : 0, mode: p.mode });
+    }
+  };
+  return { Engine: Engine, lfoStep: lfoStep, clamp: clamp };
+})();
+if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor !== 'undefined') {
+  class DahaProc extends AudioWorkletProcessor {
+    constructor() { super(); this.e = new DAHA.Engine(sampleRate); this.e.post = (m) => this.port.postMessage(m); this.port.onmessage = (ev) => this.e.msg(ev.data); }
+    process(i, o) { const L = o[0][0], R = o[0][1] || L; this.e.process(L, R); return true; }
+  }
+  registerProcessor('daha', DahaProc);
+}
+
+</script>
+<script>
+// ===== Daha engine: one chant voice of up to eight throats, macro controls, two LFOs, drone or pulse =====
+var DAHA_KEYS = ['strain', 'erosion', 'crowd', 'length', 'squeeze', 'opening'];
+var DAHA = (function () {
+  var VOW = [[300, 870, 2240, 3300], [500, 840, 2410, 3300], [730, 1090, 2440, 3300], [530, 1840, 2480, 3400], [270, 2290, 3010, 3500]];
+  var AYN = [800, 1200, 2450, 3300], BWS = [80, 90, 120, 150], MAXT = 8;
+  var TBL = 4096, COS = new Float32Array(TBL + 1);
+  for (var i = 0; i <= TBL; i++) COS[i] = Math.cos(2 * Math.PI * i / TBL);
+  function fcos(x) { x -= x | 0; if (x < 0) x += 1; var f = x * TBL, k = f | 0, a = COS[k]; return a + (COS[k + 1] - a) * (f - k); }
+  var SEED = 0x9E3779B9 >>> 0;
+  function rnd() { SEED ^= SEED << 13; SEED ^= SEED >>> 17; SEED ^= SEED << 5; SEED >>>= 0; return SEED / 4294967296; }
+  function gauss() { return (rnd() + rnd() + rnd() - 1.5) * 1.41; }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lfoStep(L, dt) {
+    L.ph += L.rate * dt;
+    if (L.ph >= 1) { L.ph -= Math.floor(L.ph); L.held = L.next; L.next = rnd() * 2 - 1; }
+    var v, ph = L.ph;
+    if (L.shape === 0) v = Math.sin(2 * Math.PI * ph);
+    else if (L.shape === 1) v = ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4;
+    else if (L.shape === 2) v = L.held;
+    else { var f = ph * ph * (3 - 2 * ph); v = L.held + (L.next - L.held) * f; }
+    L.val = v; return v;
+  }
+  function makeThroat() {
+    return { phase: rnd(), pf: 1, af: 1, cyc: 0, driftPh: rnd() * 6.28, prev: 0, lp: 0, nzp: 0,
+      ys1: new Float64Array(4), ys2: new Float64Array(4), A: new Float64Array(4), B: new Float64Array(4), C: new Float64Array(4),
+      r1: rnd() * 2 - 1, r2: rnd() * 2 - 1, off: rnd(), stage: 0, lvl: 0, wait: 0, scoop: 0, flPh: rnd(), flRate: 1 };
+  }
+  function Engine(sr) {
+    this.sr = sr;
+    this.p = { strain: 0.55, erosion: 0.35, crowd: 0.75, length: 0.5, squeeze: 0.3, opening: 0.55, f0: 98, attack: 0.35, decay: 0.4, sustain: 0.85, release: 1.2, volume: 0.8, mode: 0, bpm: 88, gateLen: 0.55, push: 0, gate: 0 };
+    this.s = Object.assign({}, this.p);
+    this.lfo = [0, 1].map(function () { return { on: 0, target: 'opening', shape: 0, rate: 0.2, depth: 0.3, ph: rnd(), held: 0, next: rnd() * 2 - 1, val: 0 }; });
+    this.th = []; for (var i = 0; i < MAXT; i++) this.th.push(makeThroat());
+    this.th[0].off = 0;
+    this.f0 = 98; this.gateOn = false; this.running = false; this.beat = 0; this.beatIdx = -1; this.accent = 1; this.noteT = 0;
+    this.trem = 0; this.tremT = 0; this.tremC = 0; this.tremA = 0; this.tremAT = 0; this.brk = 0; this.brkT = 0; this.brkLeft = 0; this.t = 0;
+    this.vl = new Float32Array(128); this.vr = new Float32Array(128); this.ol = new Float32Array(128); this.or = new Float32Array(128);
+    this.F = new Float64Array(4); this.mv = [0, 0, 0, 0, 0, 0]; this.pm = 0; this.visT = 0; this.n = 0; this.envMean = 0; this.c = {};
+    this.post = null;
+  }
+  var P = Engine.prototype;
+  P.msg = function (d) {
+    if (d.p) for (var k in d.p) this.p[k] = d.p[k];
+    if (d.lfo) for (var i = 0; i < 2; i++) if (d.lfo[i]) { var L = d.lfo[i], me = this.lfo[i]; ['on', 'target', 'shape', 'rate', 'depth', 'ph'].forEach(function (k) { if (L[k] !== undefined) me[k] = L[k]; }); }
+    if (d.reseed) this.th.forEach(function (t, i) { t.r1 = rnd() * 2 - 1; t.r2 = rnd() * 2 - 1; t.off = i ? rnd() : 0; });
+  };
+  P.start = function (t, i, stagger) {
+    t.wait = i === 0 ? 0 : t.off * stagger * 0.5 * this.sr;
+    t.stage = 1; t.scoop = -(stagger * 70) * (0.3 + rnd()); t.phase = rnd();
+  };
+  P.trigger = function (n, stagger) { this.gateOn = true; this.noteT = 0; for (var i = 0; i < n; i++) this.start(this.th[i], i, stagger); };
+  P.releaseAll = function () { this.gateOn = false; this.th.forEach(function (t) { if (t.stage) { t.stage = 4; t.wait = 0; } }); };
+  P.formants = function (vow, ph) {
+    vow = clamp(vow, 0, 4); var i0 = Math.min(3, Math.floor(vow)), fr = vow - i0, F = this.F;
+    for (var k = 0; k < 4; k++) F[k] = (VOW[i0][k] * (1 - fr) + VOW[i0 + 1][k] * fr) * (1 - ph) + AYN[k] * ph;
+    return F;
+  };
+  P.coeffs = function (t, F, sz, bwMul) {
+    var sr = this.sr;
+    for (var k = 0; k < 4; k++) {
+      var f = Math.min(F[k] * sz, sr * 0.45), bw = BWS[k] * bwMul;
+      var C = -Math.exp(-2 * Math.PI * bw / sr), B = 2 * Math.exp(-Math.PI * bw / sr) * Math.cos(2 * Math.PI * f / sr);
+      t.A[k] = 1 - B - C; t.B[k] = B; t.C[k] = C;
+    }
+  };
+  P.run = function (th, T, c, n, gl, gr, aRate, dRate, sus, rCoef, coup, own) {
+    var vl = this.vl, vr = this.vr;
+    var oq = c.oq, tp = oq * c.skew, inv1 = 0.5 / tp, inv2 = 0.25 / (oq - tp);
+    var jit = c.jit * 0.035, shim = c.shim * 0.4, sub = c.sub, creak = c.creak, drift = c.drift * 0.35;
+    var tiltC = c.tiltC, flut = c.flut * 0.75, breathAmt = c.breath * 0.5, tremAmp = this.tremAmpV, shared = this.shared;
+    var flInc = 45 / this.sr;
+    var A = th.A, B = th.B, C = th.C, Y1 = th.ys1, Y2 = th.ys2;
+    var invT = 1 / T, Tn = T / 6.283185;
+    var phase = th.phase, prev = th.prev, lp = th.lp, nzp = th.nzp;
+    for (var j = 0; j < n; j++) {
+      if (th.wait > 0) { th.wait--; continue; }
+      if (th.stage === 1) { th.lvl += aRate; if (th.lvl >= 1) { th.lvl = 1; th.stage = 2; } }
+      else if (th.stage === 2) { th.lvl -= dRate * (1 - sus + 0.001); if (th.lvl <= sus) { th.lvl = sus; th.stage = 3; } }
+      else if (th.stage === 3) th.lvl = sus;
+      else if (th.stage === 4) { th.lvl -= th.lvl * rCoef; if (th.lvl < 1e-4) { th.lvl = 0; th.stage = 0; break; } }
+      var g = th.lvl;
+      phase += invT / th.pf;
+      if (phase >= 1) {
+        phase -= 1;
+        var gg = coup * shared + own * gauss();
+        var pf = 1 + jit * gg;
+        var alt = Math.cos(Math.PI * th.cyc + th.driftPh);
+        th.driftPh += drift;
+        var af = (1 + shim * gauss()) * (1 - sub * 0.7 * (0.5 - 0.5 * alt));
+        pf *= 1 + sub * 0.03 * alt;
+        if (creak > 0 && rnd() < creak * 0.35) { pf *= 1 + creak * (0.4 + rnd() * 1.6); af *= 0.45 + rnd() * 0.5; }
+        th.pf = pf < 0.6 ? 0.6 : pf > 3.5 ? 3.5 : pf; th.af = af < 0.05 ? 0.05 : af > 1.8 ? 1.8 : af; th.cyc++;
+      }
+      var t = phase;
+      var flow = t < tp ? 0.5 * (1 - fcos(t * inv1)) : t < oq ? fcos((t - tp) * inv2) : 0;
+      var d = (flow - prev) * Tn; if (d > 3 || d < -3) d = 0;
+      prev = flow;
+      lp += (d - lp) * tiltC;
+      var fl = 1;
+      if (flut > 0.001) {
+        th.flPh += flInc * th.flRate; if (th.flPh >= 1) { th.flPh -= 1; th.flRate = clamp(1 + 0.3 * gauss(), 0.5, 1.6); }
+        fl = 1 - flut * (0.5 + 0.5 * fcos(th.flPh));
+      }
+      var nz = rnd() * 2 - 1, nzh = nz - nzp * 0.85; nzp = nz;
+      var x = (lp * th.af * tremAmp * fl + nzh * breathAmt * (0.2 + flow * 1.3)) * g, y;
+      y = A[0] * x + B[0] * Y1[0] + C[0] * Y2[0]; Y2[0] = Y1[0]; Y1[0] = y; x = y;
+      y = A[1] * x + B[1] * Y1[1] + C[1] * Y2[1]; Y2[1] = Y1[1]; Y1[1] = y; x = y;
+      y = A[2] * x + B[2] * Y1[2] + C[2] * Y2[2]; Y2[2] = Y1[2]; Y1[2] = y; x = y;
+      y = A[3] * x + B[3] * Y1[3] + C[3] * Y2[3]; Y2[3] = Y1[3]; Y1[3] = y; x = y;
+      vl[j] += x * gl; vr[j] += x * gr;
+    }
+    th.phase = phase; th.prev = prev; th.lp = lp; th.nzp = nzp;
+  };
+  P.process = function (Lo, Ro) {
+    var n = Lo.length, sr = this.sr, p = this.p, s = this.s, dt = n / sr;
+    if (this.vl.length !== n) { this.vl = new Float32Array(n); this.vr = new Float32Array(n); }
+    for (var k in p) if (k !== 'gate' && k !== 'mode') s[k] += (p[k] - s[k]) * (k === 'f0' ? 1 : 0.2);
+    this.t += dt;
+    // LFOs move the macro values around their set positions
+    var mv = this.mv, pm = 0;
+    for (var q = 0; q < 6; q++) mv[q] = s[DAHA_KEYS[q]];
+    for (var i = 0; i < 2; i++) {
+      var L = this.lfo[i]; if (!L.on) { L.val = 0; continue; }
+      var v = lfoStep(L, dt);
+      if (L.target === 'pitch') pm += v * L.depth * 12;
+      else { var idx = DAHA_KEYS.indexOf(L.target); if (idx >= 0) mv[idx] += v * L.depth * 0.5; }
+    }
+    for (q = 0; q < 6; q++) mv[q] = clamp(mv[q], 0, 1);
+    this.pm = pm;
+    var sE = clamp(mv[0] + s.push * 0.45, 0, 1), e = mv[1], cr = mv[2];
+    var nT = Math.max(2, Math.min(8, Math.round(2 + 6 * cr)));
+    var stagger = 0.15 + 0.6 * cr;
+    // gate: drone holds, pulse retriggers on each beat
+    var want = p.gate > 0.5;
+    if (p.mode === 1) {
+      if (want) {
+        if (!this.running) { this.running = true; this.beat = 0; this.beatIdx = -1; }
+        this.beat += dt * s.bpm / 60;
+        var bi = Math.floor(this.beat), fr = this.beat - bi;
+        if (bi !== this.beatIdx) { this.beatIdx = bi; this.accent = bi % 2 ? 0.78 : 1; this.trigger(nT, stagger * 0.6); }
+        else if (this.gateOn && fr >= s.gateLen) this.releaseAll();
+      } else { this.running = false; this.accent = 1; if (this.gateOn) this.releaseAll(); }
+    } else {
+      this.running = false; this.accent = 1;
+      if (want && !this.gateOn) this.trigger(nT, stagger);
+      else if (!want && this.gateOn) this.releaseAll();
+    }
+    // singers joining or leaving as the crowd changes
+    for (i = 0; i < 8; i++) {
+      var th = this.th[i];
+      if (i < nT) { if (this.gateOn && (th.stage === 0 || th.stage === 4) && !(p.mode === 1)) this.start(th, i, stagger); }
+      else if (th.stage >= 1 && th.stage <= 3) { th.stage = 4; th.wait = 0; }
+    }
+    this.n = nT;
+    // slow shared motion
+    if (--this.tremC <= 0) { this.tremT = gauss(); this.tremAT = gauss(); this.tremC = Math.round((0.12 + rnd() * 0.1) * sr / n); }
+    this.trem += (this.tremT - this.trem) * 0.12; this.tremA += (this.tremAT - this.tremA) * 0.12;
+    var tremor = 0.5 * e;
+    this.tremAmpV = 1 + tremor * 0.18 * this.tremA;
+    var breaks = Math.max(0, sE - 0.75) * 0.3;
+    if (this.brkLeft <= 0 && this.gateOn && rnd() < breaks * 1.1 * dt) { this.brkT = rnd() < 0.5 ? 700 : -1200; this.brkLeft = 0.05 + rnd() * 0.12; }
+    if (this.brkLeft > 0) { this.brkLeft -= dt; if (this.brkLeft <= 0) this.brkT = 0; }
+    this.brk += (this.brkT - this.brk) * 0.5;
+    this.shared = gauss();
+    this.noteT += dt;
+    // pitch glide
+    var target = s.f0 * Math.pow(2, pm / 12);
+    this.f0 *= Math.pow(target / this.f0, 1 - Math.exp(-dt / 0.08));
+    // voice character from the macros
+    var envMean = 0, act = 0;
+    for (i = 0; i < 8; i++) if (this.th[i].stage) { envMean += this.th[i].lvl; act++; }
+    envMean = act ? envMean / act : 0; this.envMean = envMean;
+    var eff = clamp((0.42 + 0.5 * sE) * this.accent * (0.6 + 0.4 * envMean), 0, 1);
+    var link = 0.4 + 0.9 * eff, c = this.c;
+    c.jit = (0.08 + 0.5 * sE + 0.2 * e) * link; c.shim = (0.08 + 0.45 * sE + 0.15 * e) * link;
+    c.sub = clamp((0.1 + 0.75 * Math.pow(sE, 1.3)) * (0.3 + eff), 0, 1);
+    c.creak = 0.4 * Math.pow(e, 1.5); c.breath = 0.12 + 0.6 * e; c.drift = 0.15; c.flut = Math.max(0, sE - 0.45) * 0.9 * (0.3 + eff);
+    var tense = clamp(0.4 + 0.45 * sE + (eff - 0.5) * 0.4, 0, 1);
+    c.oq = 0.85 - 0.42 * tense; c.skew = 0.55 + 0.3 * tense;
+    c.tiltC = 1 - Math.exp(-2 * Math.PI * (900 + 5200 * tense * tense + 600 * eff) / sr);
+    var drive = Math.max(0, sE - 0.55) * 1.5;
+    var spread = 0.15 + 0.45 * cr, sizeVar = 0.2 + 0.6 * cr, coup = clamp(0.6 - 0.4 * cr, 0, 1), own = Math.sqrt(1 - coup * coup), lowRows = cr > 0.45;
+    var size = 0.8 + 0.6 * mv[3], pharynx = mv[4], vowel = 0.2 + 1.9 * mv[5];
+    var F = this.formants(vowel, pharynx), bwMul = 1 + 0.5 * pharynx;
+    var vibC = this.trem * tremor * 45 + this.brk;
+    var aRate = 1 / Math.max(0.002, s.attack) / sr, dRate = 1 / Math.max(0.005, s.decay) / sr;
+    var rCoef = 1 - Math.exp(-1 / (Math.max(0.01, s.release) * 0.4 * sr)), sus = clamp(s.sustain, 0, 1);
+    var vl = this.vl, vr = this.vr; vl.fill(0); vr.fill(0);
+    for (i = 0; i < 8; i++) {
+      th = this.th[i]; if (!th.stage) continue;
+      var sz = (1 / size) / (1 + sizeVar * 0.22 * th.r2);
+      this.coeffs(th, F, sz, bwMul);
+      var det = spread * 30 * th.r1 + ((lowRows && i % 2 === 1) ? -1200 : 0);
+      th.scoop *= Math.pow(0.9997, n);
+      var T = sr / (this.f0 * Math.pow(2, (vibC + det + th.scoop) / 1200));
+      var pan = -0.8 + 1.6 * i / 7;
+      this.run(th, T, c, n, (1 - pan) * 0.7, (1 + pan) * 0.7, aRate, dRate, sus, rCoef, coup, own);
+    }
+    var pitchComp = clamp(Math.pow(this.f0 / 130, 0.4), 0.6, 1.8);
+    var gain = 0.2 / Math.sqrt(nT) * pitchComp * (0.1 + 0.9 * eff);
+    var drv = 1 + drive * 14 * (0.25 + eff), dn = 0.3 + 0.7 / drv, vol = s.volume;
+    for (var j = 0; j < n; j++) {
+      var a = vl[j] * gain, b = vr[j] * gain;
+      if (drv > 1.05) { a = Math.tanh(drv * a + 0.15 * drv * a * a) * dn; b = Math.tanh(drv * b + 0.15 * drv * b * b) * dn; }
+      Lo[j] = Math.tanh(a * 1.2) * vol; Ro[j] = Math.tanh(b * 1.2) * vol;
+    }
+    this.visT += n;
+    if (this.visT >= 512 && this.post) {
+      this.visT = 0;
+      this.post({ type: 'vis', mv: mv.slice(), push: s.push, env: envMean, n: nT, f0: this.f0, pm: pm, lfo: [this.lfo[0].ph, this.lfo[0].val, this.lfo[1].ph, this.lfo[1].val], beat: this.beat, gate: this.gateOn ? 1 : 0, mode: p.mode });
+    }
+  };
+  return { Engine: Engine, lfoStep: lfoStep, clamp: clamp };
+})();
+if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor !== 'undefined') {
+  class DahaProc extends AudioWorkletProcessor {
+    constructor() { super(); this.e = new DAHA.Engine(sampleRate); this.e.post = (m) => this.port.postMessage(m); this.port.onmessage = (ev) => this.e.msg(ev.data); }
+    process(i, o) { const L = o[0][0], R = o[0][1] || L; this.e.process(L, R); return true; }
+  }
+  registerProcessor('daha', DahaProc);
+}
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const INK = '#1D2021', GRAPH = '#5B6264', FAINT = '#959C9D', RULE = '#CDD1D1', VERD = '#4D7A73', PAPER = '#F7F7F7', PANEL = '#E3E5E5', WHITE = '#FFFFFF';
+const FONT = '"Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const noteName = f => { const m = Math.round(69 + 12 * Math.log2(f / 440)); return NN[(m % 12 + 12) % 12] + (Math.floor(m / 12) - 1); };
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------- state ----------------
+const K6 = ['strain', 'erosion', 'crowd', 'length', 'squeeze', 'opening'];
+const DEFAULTS = { strain: 0.55, erosion: 0.35, crowd: 0.75, length: 0.5, squeeze: 0.3, opening: 0.55, f0: 98, attack: 0.35, decay: 0.4, sustain: 0.85, release: 1.2, volume: 0.8, mode: 0, bpm: 88, gateLen: 0.55 };
+const P = Object.assign({}, DEFAULTS);
+const LFO_DEF = [{ on: 1, target: 'opening', shape: 0, rate: 0.12, depth: 0.32 }, { on: 0, target: 'length', shape: 3, rate: 0.07, depth: 0.4 }];
+const lfos = LFO_DEF.map(o => Object.assign({}, o));
+const ROWS = [
+  { k: 'strain', g: 0, lo: 'Calm', hi: 'Strained', cap: 'Breath pressure, rasp, growl, scream. Folds and cracks the surface.' },
+  { k: 'erosion', g: 0, lo: 'Intact', hi: 'Eroded', cap: 'Air leak, creak, tremor. Opens holes through the stone.' },
+  { k: 'crowd', g: 0, lo: 'One', hi: 'Many', cap: 'Two to eight throats, entry offsets, body sizes. Adds lobes.' },
+  { k: 'length', g: 1, lo: 'Short', hi: 'Long', cap: 'Throat length: a bigger, darker body. Raises the form.' },
+  { k: 'squeeze', g: 1, lo: 'Open', hi: 'Squeezed ع', cap: 'Pharynx narrowing. Pinches a waist into the form.' },
+  { k: 'opening', g: 1, lo: 'Closed u', hi: 'Open a', cap: 'Mouth and vowel. Widens the aperture.' }
+];
+const NAMES = { strain: 'Strain', erosion: 'Erosion', crowd: 'Crowd', length: 'Length', squeeze: 'Squeeze', opening: 'Opening', pitch: 'Pitch' };
+
+// ---------------- audio ----------------
+let ctx = null, node = null, starting = null;
+let vis = null, visAt = 0;
+const post = m => { if (node) node.port.postMessage(m); };
+function sendP(keys) { const o = {}; (keys || Object.keys(DEFAULTS)).forEach(k => o[k] = P[k]); post({ p: o }); }
+function sendLfo() { post({ lfo: lfos }); }
+function onVis(d) { if (d.type === 'vis') { vis = d; visAt = performance.now(); } }
+async function startWorklet() {
+  const src = $('engine-src').textContent;
+  try { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'application/javascript' }))); }
+  catch (e) { await ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,' + encodeURIComponent(src)); }
+  const w = new AudioWorkletNode(ctx, 'daha', { outputChannelCount: [2] });
+  w.port.onmessage = e => onVis(e.data);
+  return w;
+}
+function startFallback() {
+  const e = new DAHA.Engine(ctx.sampleRate); e.post = onVis;
+  const sp = ctx.createScriptProcessor(1024, 1, 2);
+  sp.onaudioprocess = ev => {
+    const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1);
+    for (let o = 0; o < L.length; o += 128) e.process(L.subarray(o, o + 128), R.subarray(o, o + 128));
+  };
+  return { port: { postMessage: d => e.msg(d) }, connect: x => sp.connect(x) };
+}
+function ensureAudio() {
+  if (node) { if (ctx.state === 'suspended') ctx.resume(); return Promise.resolve(true); }
+  if (starting) return starting;
+  starting = (async () => {
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const resumed = ctx.resume();
+      try { if (!ctx.audioWorklet) throw 0; node = await startWorklet(); } catch (e) { node = startFallback(); }
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3;
+      node.connect(comp); comp.connect(ctx.destination);
+      await resumed;
+      // carry the local LFO phase over so the stone does not jump
+      lfos.forEach((L, i) => { L.ph = localL[i].ph; });
+      sendP(); post({ lfo: lfos.map((L, i) => Object.assign({ ph: localL[i].ph }, L)) }); post({ p: { gate: gateNow } });
+      return true;
+    } catch (err) { starting = null; $('hint').textContent = 'Sound could not start. Reload the page and press Play again.'; return false; }
+  })();
+  return starting;
+}
+
+// ---------------- gate sources ----------------
+let playing = false, padHeld = false, stoneHold = false, gateNow = 0;
+const keysHeld = new Set();
+async function updateGate() {
+  const g = (playing || padHeld || stoneHold || keysHeld.size) ? 1 : 0;
+  if (g && !node) await ensureAudio();
+  if (g !== gateNow) { gateNow = g; post({ p: { gate: g } }); }
+}
+$('playBtn').addEventListener('click', () => { playing = !playing; $('playBtn').setAttribute('aria-pressed', String(playing)); $('playBtn').textContent = playing ? 'Playing' : 'Play'; updateGate(); });
+function setMode(m) {
+  P.mode = m; $('modeDrone').setAttribute('aria-pressed', String(m === 0)); $('modePulse').setAttribute('aria-pressed', String(m === 1));
+  $('bpm').disabled = m === 0; $('bpm').parentElement.style.opacity = m === 0 ? 0.45 : 1; sendP(['mode']);
+}
+$('modeDrone').addEventListener('click', () => setMode(0));
+$('modePulse').addEventListener('click', () => setMode(1));
+const bpm = $('bpm');
+bpm.addEventListener('input', () => { P.bpm = +bpm.value; $('bpmOut').textContent = P.bpm + ' bpm'; sendP(['bpm']); });
+$('vol').addEventListener('input', e => { P.volume = +e.target.value; sendP(['volume']); });
+
+// ---------------- character rows ----------------
+const rowEls = {};
+ROWS.forEach(r => {
+  const host = r.g === 0 ? $('grpA') : $('grpB');
+  const el = document.createElement('div'); el.className = 'row';
+  el.innerHTML = `<div class="poles"><span>${r.lo}</span><span>${r.hi}</span></div><div class="track"><input type="range" min="0" max="1" step="0.005" id="r_${r.k}" aria-label="${NAMES[r.k]}, ${r.lo} to ${r.hi}"></div><div class="cap">${r.cap}</div>`;
+  host.appendChild(el);
+  const inp = el.querySelector('input');
+  inp.addEventListener('input', () => { P[r.k] = +inp.value; sendP([r.k]); });
+  inp.addEventListener('focus', () => { focusRow = r.k; }); inp.addEventListener('blur', () => { if (focusRow === r.k) focusRow = null; });
+  rowEls[r.k] = { el, inp, track: el.querySelector('.track') };
+});
+let focusRow = null;
+function refreshRows() { ROWS.forEach(r => { rowEls[r.k].inp.value = P[r.k]; }); }
+
+// ---------------- XY pad ----------------
+const xSel = $('xSel'), ySel = $('ySel');
+K6.forEach(k => { xSel.add(new Option(NAMES[k], k)); ySel.add(new Option(NAMES[k], k)); });
+let padX = 'opening', padY = 'strain';
+xSel.value = padX; ySel.value = padY;
+xSel.addEventListener('change', () => { padX = xSel.value; }); ySel.addEventListener('change', () => { padY = ySel.value; });
+(() => {
+  const xy = $('xy');
+  const move = e => {
+    const r = xy.getBoundingClientRect();
+    P[padX] = clamp((e.clientX - r.left) / r.width, 0, 1); P[padY] = clamp(1 - (e.clientY - r.top) / r.height, 0, 1);
+    refreshRows(); sendP([padX, padY]);
+  };
+  xy.addEventListener('pointerdown', e => { e.preventDefault(); xy.setPointerCapture(e.pointerId); padHeld = true; move(e); updateGate(); });
+  xy.addEventListener('pointermove', e => { if (padHeld) move(e); });
+  const up = () => { if (padHeld) { padHeld = false; updateGate(); } };
+  xy.addEventListener('pointerup', up); xy.addEventListener('pointercancel', up);
+})();
+
+// ---------------- LFOs ----------------
+const SHAPES = ['Wave', 'Triangle', 'Steps', 'Drift'];
+const RATE = { min: 0.02, max: 8 };
+const rateTo = x => RATE.min * Math.pow(RATE.max / RATE.min, x);
+const rateFrom = v => Math.log(v / RATE.min) / Math.log(RATE.max / RATE.min);
+const lfoUI = [];
+lfos.forEach((L, i) => {
+  const box = document.createElement('div'); box.className = 'lfo';
+  box.innerHTML = `<canvas width="168" height="168" aria-hidden="true"></canvas>
+    <div class="lfo-top"><button aria-pressed="false">LFO ${i + 1}</button><select aria-label="LFO ${i + 1} moves"></select></div>
+    <div class="mini"><span class="lab">Shape</span><select aria-label="LFO ${i + 1} shape"></select><span></span></div>
+    <div class="mini"><span class="lab">Rate</span><input type="range" min="0" max="1" step="0.001" aria-label="LFO ${i + 1} rate"><output></output></div>
+    <div class="mini" style="grid-column:2"><span class="lab">Depth</span><input type="range" min="0" max="1" step="0.005" aria-label="LFO ${i + 1} depth"><output></output></div>`;
+  $('lfoBody').appendChild(box);
+  const [btn] = box.querySelectorAll('button'); const [tgt, shp] = box.querySelectorAll('select'); const [rate, depth] = box.querySelectorAll('input[type=range]'); const [rOut, dOut] = box.querySelectorAll('output');
+  [...K6, 'pitch'].forEach(k => tgt.add(new Option(NAMES[k], k)));
+  SHAPES.forEach((s, j) => shp.add(new Option(s, j)));
+  const refresh = () => {
+    btn.setAttribute('aria-pressed', String(!!L.on)); tgt.value = L.target; shp.value = String(L.shape);
+    rate.value = rateFrom(L.rate); depth.value = L.depth;
+    rOut.textContent = L.rate < 1 ? (1 / L.rate).toFixed(1) + ' s' : L.rate.toFixed(1) + ' Hz';
+    dOut.textContent = L.target === 'pitch' ? '±' + (L.depth * 12).toFixed(1) + ' st' : '±' + Math.round(L.depth * 50) + '%';
+  };
+  btn.addEventListener('click', () => { L.on = L.on ? 0 : 1; refresh(); sendLfo(); });
+  tgt.addEventListener('change', () => { L.target = tgt.value; if (L.target === 'pitch' && L.depth > 0.3) L.depth = 0.08; refresh(); sendLfo(); });
+  shp.addEventListener('change', () => { L.shape = +shp.value; sendLfo(); });
+  rate.addEventListener('input', () => { L.rate = rateTo(+rate.value); refresh(); sendLfo(); });
+  depth.addEventListener('input', () => { L.depth = +depth.value; refresh(); sendLfo(); });
+  refresh();
+  lfoUI.push({ refresh, cv: box.querySelector('canvas'), trail: [] });
+});
+// a local copy of the LFOs keeps the stone moving before sound starts
+const localL = [0, 1].map(() => ({ ph: Math.random(), held: 0, next: Math.random() * 2 - 1, val: 0, rate: 0, shape: 0 }));
+
+// ---------------- envelope ----------------
+const ENV = [
+  { k: 'attack', label: 'Attack', min: 0.005, max: 3, fmt: v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s' },
+  { k: 'decay', label: 'Decay', min: 0.02, max: 3, fmt: v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s' },
+  { k: 'sustain', label: 'Sustain', min: 0, max: 1, lin: true, fmt: v => Math.round(v * 100) + '%' },
+  { k: 'release', label: 'Release', min: 0.05, max: 4, fmt: v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s' }
+];
+const envRefresh = [];
+ENV.forEach(c => {
+  const row = document.createElement('div'); row.className = 'mini';
+  row.innerHTML = `<span class="lab">${c.label.slice(0, 3)}</span><input type="range" min="0" max="1" step="0.001" aria-label="${c.label}"><output></output>`;
+  $('envCtl').appendChild(row);
+  const inp = row.querySelector('input'), out = row.querySelector('output');
+  const to = x => c.lin ? c.min + (c.max - c.min) * x : c.min * Math.pow(c.max / c.min, x);
+  const from = v => c.lin ? (v - c.min) / (c.max - c.min) : Math.log(v / c.min) / Math.log(c.max / c.min);
+  inp.addEventListener('input', () => { P[c.k] = to(+inp.value); out.textContent = c.fmt(P[c.k]); sendP([c.k]); envDirty = true; });
+  envRefresh.push(() => { inp.value = from(P[c.k]); out.textContent = c.fmt(P[c.k]); });
+});
+let envDirty = true;
+
+// ---------------- keys ----------------
+let octave = 2; const keyEls = [];
+const KB = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k'], BLK = [1, 3, 6, 8, 10];
+function buildKeys() {
+  const host = $('keys'); host.innerHTML = ''; keyEls.length = 0;
+  const whites = []; for (let i = 0; i <= 12; i++) if (!BLK.includes(i % 12)) whites.push(i);
+  const ww = 100 / whites.length;
+  for (let i = 0; i <= 12; i++) {
+    const black = BLK.includes(i % 12), midi = 12 * (octave + 1) + i;
+    const el = document.createElement('div'); el.className = 'k ' + (black ? 'b' : 'w');
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', noteName(mtof(midi)));
+    if (!black) { const wi = whites.indexOf(i); el.style.left = wi * ww + '%'; el.style.width = ww + '%'; el.textContent = KB[i].toUpperCase(); }
+    else { const wi = whites.indexOf(i - 1); el.style.left = ((wi + 1) * ww - ww * 0.3) + '%'; el.style.width = ww * 0.6 + '%'; }
+    const key = { el, midi };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); keyDown(key); });
+    el.addEventListener('pointerup', () => keyUp(key)); el.addEventListener('pointercancel', () => keyUp(key));
+    host.appendChild(el); keyEls.push(key);
+  }
+  $('octLabel').textContent = 'C' + octave + ' to C' + (octave + 1);
+  markCur();
+}
+function markCur() { keyEls.forEach(k => k.el.classList.toggle('cur', Math.abs(mtof(k.midi) - P.f0) < 0.5)); }
+function keyDown(k) { if (keysHeld.has(k.midi)) return; keysHeld.add(k.midi); k.el.classList.add('on'); P.f0 = mtof(k.midi); sendP(['f0']); markCur(); updateGate(); }
+function keyUp(k) { if (!keysHeld.has(k.midi)) return; keysHeld.delete(k.midi); k.el.classList.remove('on'); updateGate(); }
+buildKeys();
+$('octDown').addEventListener('click', () => { if (octave > 1) { octave--; buildKeys(); } });
+$('octUp').addEventListener('click', () => { if (octave < 4) { octave++; buildKeys(); } });
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName; if (tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  const i = KB.indexOf(e.key.toLowerCase()); if (i >= 0 && keyEls[i]) { e.preventDefault(); keyDown(keyEls[i]); }
+});
+window.addEventListener('keyup', e => { const i = KB.indexOf(e.key.toLowerCase()); if (i >= 0 && keyEls[i]) keyUp(keyEls[i]); });
+window.addEventListener('blur', () => { keyEls.forEach(keyUp); });
+
+// ---------------- stone geometry (shared by shader and annotations) ----------------
+const LOBES = [[0, -0.62, 0, 0.4], [0.05, 0.05, 0, 0.44], [-0.3, 0.46, 0.05, 0.33], [0.32, -0.25, 0.1, 0.3], [0.22, 0.6, -0.12, 0.28], [-0.36, -0.18, -0.1, 0.27], [0.03, 0.86, 0.05, 0.22], [0.45, 0.22, -0.05, 0.24]];
+let seed = 412, geo = null;
+function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildGeo() {
+  const r = mul(seed);
+  const lobes = LOBES.map(([x, y, z, rad], i) => { const a = r() * 6.283; return { c: [x + (r() - 0.5) * 0.08, y + (r() - 0.5) * 0.06, z + (r() - 0.5) * 0.08], r: rad * (0.92 + r() * 0.16), dir: [Math.cos(a), (r() - 0.5) * 0.4, Math.sin(a)], sz: r() * 2 - 1 }; });
+  const holes = [];
+  for (let i = 0; i < 14; i++) {
+    const c = [(r() - 0.5) * 0.9, -0.75 + r() * 1.65, (r() - 0.5) * 0.4];
+    const d = [(r() - 0.5) * 1.2, (r() - 0.5) * 0.8, 1]; const dl = Math.hypot(...d); d.forEach((v, k) => d[k] = v / dl);
+    if (r() < 0.35) { d.reverse(); }
+    const hl = i % 3 === 0 ? 0.2 : 0.85;
+    if (hl > 0.5) c[2] *= 0.3;
+    holes.push({ a: c.map((v, k) => v - d[k] * hl), b: c.map((v, k) => v + d[k] * hl), c, rmax: 0.07 + r() * 0.1, th: (i + r() * 0.7) / 14 * 0.88 });
+  }
+  geo = { lobes, holes };
+}
+buildGeo();
+function lobeState(crowd) {
+  const N = 2 + 6 * crowd;
+  return geo.lobes.map((L, i) => {
+    const on = i < 2 ? 1 : clamp(N - i, 0, 1);
+    const c = L.c.map((v, k) => v + L.dir[k] * crowd * 0.09);
+    return { c, r: L.r * (1 + L.sz * crowd * 0.22) * Math.sqrt(on), on };
+  });
+}
+function holeState(er) { return geo.holes.map(H => { const t = clamp((er - H.th) / 0.18, 0, 1); return { a: H.a, b: H.b, c: H.c, r: H.rmax * t * t * (3 - 2 * t) }; }); }
+
+// ---------------- WebGL stone ----------------
+const gl = $('gl').getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
+let prog = null, U = {}, glOK = false;
+(() => {
+  if (!gl) return;
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+  const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, $('frag').textContent);
+  if (!v || !f) return;
+  prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return; }
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uRes', 'uTime', 'uYaw', 'uLen', 'uBase', 'uSq', 'uAp', 'uStrain', 'uErosion', 'uPress', 'uEnv', 'uFoldT', 'uGrain', 'uRo', 'uPRd', 'uLobe', 'uHA', 'uHB'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  gl.clearColor(0, 0, 0, 0);
+  glOK = true;
+})();
+const RO = [0, 0.34, 4.8], TA = [0, 0.25, 0], FL = 2.904;
+function camBasis() {
+  const f = [TA[0] - RO[0], TA[1] - RO[1], TA[2] - RO[2]]; const fl = Math.hypot(...f); f.forEach((v, i) => f[i] = v / fl);
+  const r = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; const rl = Math.hypot(...r); r.forEach((v, i) => r[i] = v / rl);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  return { f, r, u };
+}
+const CAM = camBasis();
+function project(p, W, H) {
+  const v = [p[0] - RO[0], p[1] - RO[1], p[2] - RO[2]];
+  const z = v[0] * CAM.f[0] + v[1] * CAM.f[1] + v[2] * CAM.f[2];
+  const x = (v[0] * CAM.r[0] + v[1] * CAM.r[1] + v[2] * CAM.r[2]) / z * FL;
+  const y = (v[0] * CAM.u[0] + v[1] * CAM.u[1] + v[2] * CAM.u[2]) / z * FL;
+  return [W / 2 + x * H / 2, H / 2 - y * H / 2];
+}
+function rayDir(px, py, W, H) {
+  const x = (px - W / 2) / (H / 2), y = (H / 2 - py) / (H / 2);
+  const d = [0, 1, 2].map(i => CAM.f[i] * FL + CAM.r[i] * x + CAM.u[i] * y); const l = Math.hypot(...d);
+  return d.map(v => v / l);
+}
+const rotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]]; };
+function objToWorld(q, S) {
+  const z = (q[1] - 0.08) / 0.27, w = 1 + S.squeeze * 0.65 * Math.exp(-z * z);
+  const p = [q[0] / w, q[1] * S.len + S.yShift, q[2] / w];
+  return rotY(p, -S.yaw);
+}
+
+// ---------------- interaction on the stone ----------------
+const over = $('over');
+let yaw = 0.35, yawVel = 0, press = 0, pressVel = 0, pressTarget = 0, ptr = null, dragging = false, pressPx = [0, 0];
+over.addEventListener('pointerdown', e => {
+  e.preventDefault(); over.setPointerCapture(e.pointerId);
+  const r = over.getBoundingClientRect();
+  ptr = { x: e.clientX, y: e.clientY, lx: e.clientX }; dragging = false;
+  pressPx = [e.clientX - r.left, e.clientY - r.top]; pressTarget = 1; stoneHold = true; over.classList.add('press'); updateGate();
+});
+over.addEventListener('pointermove', e => {
+  if (!ptr) return;
+  const dx = e.clientX - ptr.lx; ptr.lx = e.clientX;
+  if (!dragging && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 7) { dragging = true; pressTarget = 0; stoneHold = false; updateGate(); }
+  if (dragging) { yaw += dx * 0.009; yawVel = dx * 0.009 * 60; }
+});
+const stoneUp = () => { if (!ptr) return; ptr = null; pressTarget = 0; over.classList.remove('press'); if (stoneHold) { stoneHold = false; updateGate(); } };
+over.addEventListener('pointerup', stoneUp); over.addEventListener('pointercancel', stoneUp);
+
+// ---------------- buttons ----------------
+$('newStone').addEventListener('click', () => { seed = (seed * 48271 + 11) % 2147483647; buildGeo(); post({ reseed: true }); });
+$('resetBtn').addEventListener('click', () => {
+  Object.assign(P, DEFAULTS); lfos.forEach((L, i) => Object.assign(L, LFO_DEF[i])); padX = 'opening'; padY = 'strain'; xSel.value = padX; ySel.value = padY;
+  refreshAll(); sendP(); sendLfo(); setMode(0);
+});
+function refreshAll() {
+  refreshRows(); envRefresh.forEach(f => f()); lfoUI.forEach(u => u.refresh());
+  bpm.value = P.bpm; $('bpmOut').textContent = P.bpm + ' bpm'; $('vol').value = P.volume; markCur(); envDirty = true;
+}
+
+// ---------------- drawing helpers ----------------
+function fitCv(cv) {
+  const r = cv.getBoundingClientRect(), d = DPR(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+}
+function txt(g, s, x, y, o = {}) {
+  g.font = `${o.w || 600} ${o.size || 10.5}px ${FONT}`; try { g.fontStretch = o.stretch || 'condensed'; } catch (e) {}
+  g.fillStyle = o.color || GRAPH; g.textAlign = o.align || 'left'; g.textBaseline = o.base || 'alphabetic';
+  if (o.space !== false && g.letterSpacing !== undefined) g.letterSpacing = o.ls || '0.08em';
+  g.fillText(o.upper === false ? s : s.toUpperCase(), x, y);
+  if (g.letterSpacing !== undefined) g.letterSpacing = '0px';
+}
+
+// ---------------- live values ----------------
+const M = {}; K6.forEach(k => M[k] = P[k]);
+let lfoVals = [[0, 0], [0, 0]], envLvl = 0, pushNow = 0, curF0 = P.f0, singers = 7;
+function lfoLocalStep(dt) {
+  const mv = {}; K6.forEach(k => mv[k] = P[k]);
+  lfos.forEach((L, i) => {
+    const s = localL[i]; s.rate = L.rate; s.shape = L.shape; s.on = L.on; s.depth = L.depth; s.target = L.target;
+    if (!L.on) { lfoVals[i] = [s.ph, 0]; return; }
+    const v = DAHA.lfoStep(s, dt); lfoVals[i] = [s.ph, v];
+    if (L.target !== 'pitch') mv[L.target] = clamp(mv[L.target] + v * L.depth * 0.5, 0, 1);
+  });
+  return mv;
+}
+function liveTargets(dt, now) {
+  const fresh = vis && now - visAt < 250;
+  let mv;
+  if (fresh) {
+    mv = {}; K6.forEach((k, i) => mv[k] = vis.mv[i]);
+    lfoVals = [[vis.lfo[0], vis.lfo[1]], [vis.lfo[2], vis.lfo[3]]];
+    lfos.forEach((L, i) => { localL[i].ph = vis.lfo[i * 2]; });
+    envLvl = vis.env; curF0 = vis.f0; singers = vis.n;
+  } else {
+    mv = lfoLocalStep(dt); envLvl += (0 - envLvl) * 0.1; curF0 = P.f0; singers = Math.round(2 + 6 * mv.crowd);
+  }
+  return mv;
+}
+
+// ---------------- render loop ----------------
+let last = performance.now(), foldT = 0, scale = 0.75, ftAcc = 0, ftN = 0, lastSent = { push: 0 };
+const S = { len: 1.1, yShift: 0, yaw: 0, squeeze: 0 };
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const tgt = liveTargets(dt, now);
+  const ease = 1 - Math.exp(-dt * 16);
+  K6.forEach(k => M[k] += (tgt[k] - M[k]) * ease);
+  // press spring, like soft clay
+  pressVel += ((pressTarget - press) * 170 - pressVel * 13) * dt; press += pressVel * dt;
+  const push = Math.max(0, press);
+  if (Math.abs(push - lastSent.push) > 0.01) { lastSent.push = push; post({ p: { push } }); }
+  pushNow = push;
+  // rotation
+  if (!ptr || !dragging) { yawVel *= Math.pow(0.08, dt); yaw += yawVel * dt + (REDUCE ? 0 : dt * 0.06); }
+  const strainVis = clamp(M.strain + push * 0.45, 0, 1);
+  foldT += dt * (0.04 + 0.4 * strainVis);
+  S.len = 0.8 + 0.6 * M.length; S.yShift = (-1.18 + 0.09) + 1.0 * S.len - 0.03; S.yaw = yaw; S.squeeze = M.squeeze;
+  drawStone(now, strainVis, push);
+  drawOverlay(now);
+  drawChar(now);
+  drawXY();
+  drawLfos();
+  if (envDirty) { drawEnv(); envDirty = false; }
+  $('rPitch').textContent = noteName(curF0) + ' ' + Math.round(curF0) + ' Hz';
+  $('rSing').textContent = singers;
+  $('rMeter').style.width = Math.round(clamp(envLvl, 0, 1) * 100) + '%';
+}
+function drawStone(now, strainVis, push) {
+  if (!glOK) return;
+  const cv = $('gl'), rect = cv.getBoundingClientRect();
+  const s = scale * DPR(), W = Math.max(1, Math.round(rect.width * s)), H = Math.max(1, Math.round(rect.height * s));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const t0 = performance.now();
+  gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, now / 1000); gl.uniform1f(U.uYaw, yaw);
+  gl.uniform1f(U.uLen, S.len); gl.uniform1f(U.uBase, -1.18 + 0.09 - 0.03); gl.uniform1f(U.uSq, M.squeeze);
+  gl.uniform1f(U.uAp, 0.035 + 0.3 * M.opening); gl.uniform1f(U.uStrain, strainVis); gl.uniform1f(U.uErosion, M.erosion);
+  gl.uniform1f(U.uPress, press); gl.uniform1f(U.uEnv, envLvl); gl.uniform1f(U.uFoldT, foldT); gl.uniform1f(U.uGrain, 0.55 + 0.65 * M.erosion);
+  gl.uniform3f(U.uRo, RO[0], RO[1], RO[2]);
+  const pr = rayDir(pressPx[0], pressPx[1], rect.width, rect.height); gl.uniform3f(U.uPRd, pr[0], pr[1], pr[2]);
+  const lobes = lobeState(M.crowd), holes = holeState(M.erosion);
+  const lv = new Float32Array(32), ha = new Float32Array(56), hb = new Float32Array(56);
+  lobes.forEach((L, i) => { lv.set([L.c[0], L.c[1], L.c[2], L.r], i * 4); });
+  holes.forEach((h, i) => { ha.set([h.a[0], h.a[1], h.a[2], 0], i * 4); hb.set([h.b[0], h.b[1], h.b[2], h.r], i * 4); });
+  gl.uniform4fv(U.uLobe, lv); gl.uniform4fv(U.uHA, ha); gl.uniform4fv(U.uHB, hb);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // keep the frame smooth by adjusting resolution
+  ftAcc += performance.now() - t0 + 0; ftN++;
+  if (ftN >= 20) {
+    const avgFrame = frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, frameTimes.length);
+    if (avgFrame > 24 && scale > 0.42) scale = Math.max(0.42, scale * 0.85);
+    else if (avgFrame < 17.5 && scale < 1) scale = Math.min(1, scale * 1.06);
+    ftAcc = 0; ftN = 0; frameTimes.length = 0;
+  }
+  geoCache = { lobes, holes };
+}
+const frameTimes = []; let lastStamp = performance.now();
+function stamp(now) { frameTimes.push(now - lastStamp); lastStamp = now; if (frameTimes.length > 40) frameTimes.shift(); }
+let geoCache = null;
+
+// specimen annotations around the stone
+function drawOverlay(now) {
+  const { g, w, h } = fitCv(over);
+  if (!geoCache) return;
+  const SS = Object.assign({}, S); const narrow = w < 560;
+  const lead = (lx, ly, px, py, side) => {
+    g.strokeStyle = GRAPH; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath();
+    const ex = side < 0 ? lx + 12 : lx - 12; g.moveTo(side < 0 ? lx + 4 : lx - 4, ly); g.lineTo(ex, ly); g.lineTo(px, py); g.stroke(); g.setLineDash([]);
+    g.fillStyle = INK; g.beginPath(); g.arc(px, py, 2.4, 0, 6.283); g.fill();
+  };
+  const label = (side, y, code, name, value, px, py, alpha) => {
+    g.globalAlpha = alpha;
+    if (narrow) return;
+    const x = side < 0 ? 16 : w - 46, al = side < 0 ? 'left' : 'right';
+    txt(g, code, x, y - 14, { color: FAINT, align: al, size: 9.5 });
+    txt(g, name, x, y, { color: INK, align: al, size: 11 });
+    txt(g, value, x, y + 13, { color: GRAPH, align: al, size: 10.5, w: 500 });
+    const lw = Math.max(g.measureText(name.toUpperCase()).width, 60);
+    lead(side < 0 ? x + lw + 6 : x - lw - 6, y - 4, px, py, side);
+    g.globalAlpha = 1;
+  };
+  // aperture
+  const ap = project(objToWorld([0.06, 0.12, 0], SS), w, h);
+  const facing = Math.abs(Math.cos(yaw));
+  const vow = ['u', 'o', 'a'][Math.round(M.opening * 2)];
+  label(-1, h * 0.3, 'A-01  aperture', 'Opening', Math.round(M.opening * 100) + '%, vowel ' + vow, ap[0], ap[1], 0.25 + 0.75 * clamp((facing - 0.2) / 0.5, 0, 1));
+  // waist
+  const zq = 0, wq = 1 + M.squeeze * 0.65;
+  const waist = project(objToWorld([0.5, 0.08, 0.0], SS), w, h);
+  label(-1, h * 0.62, 'W-02  waist', 'Squeeze', Math.round(M.squeeze * 100) + '%', waist[0], waist[1], 1);
+  // holes
+  const act = geoCache.holes.filter(hh => hh.r > 0.025);
+  let hp = null;
+  const pick = (pts, ty) => pts.reduce((best, q) => { const s = Math.abs(q[1] - ty) + 0.4 * Math.abs(q[0] - w * 0.62); return !best || s < best.s ? { p: q, s } : best; }, null);
+  if (act.length) { const pk = pick(act.map(hh => project(objToWorld(hh.c, SS), w, h)).filter(q => q[0] > w * 0.4), h * 0.26); if (pk) hp = pk.p; }
+  label(1, h * 0.26, 'H-03  perforation', 'Erosion', act.length + (act.length === 1 ? ' hole' : ' holes') + ', ' + Math.round(M.erosion * 100) + '%', hp ? hp[0] : w * 0.62, hp ? hp[1] : h * 0.4, hp ? 1 : 0.35);
+  // lobes
+  const lpts = geoCache.lobes.filter(l => l.on > 0.5).map(l => project(objToWorld(l.c, SS), w, h));
+  const lpk = pick(lpts.filter(q => q[0] > w * 0.45).length ? lpts.filter(q => q[0] > w * 0.45) : lpts, h * 0.58), lp = lpk.p;
+  label(1, h * 0.58, 'L-04  lobes', 'Crowd', singers + ' singers', lp[0], lp[1], 1);
+  // height ruler
+  const top = Math.max(...geoCache.lobes.filter(l => l.r > 0.01).map(l => l.c[1] + l.r));
+  const pTop = project(objToWorld([0, top, 0], SS), w, h), pBot = project([0, -1.09, 0], w, h);
+  if (!narrow) {
+    const rx = w - 20;
+    g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(rx, pTop[1]); g.lineTo(rx, pBot[1]); g.stroke();
+    const n = 8; for (let i = 0; i <= n; i++) { const y = pBot[1] + (pTop[1] - pBot[1]) * i / n; g.beginPath(); g.moveTo(rx, y); g.lineTo(rx - (i % 4 === 0 ? 8 : 4), y); g.stroke(); }
+    g.setLineDash([2, 3]); g.strokeStyle = RULE; g.beginPath(); g.moveTo(rx - 10, pTop[1]); g.lineTo(pTop[0] + 20, pTop[1]); g.stroke(); g.setLineDash([]);
+    g.save(); g.translate(rx + 9, (pTop[1] + pBot[1]) / 2); g.rotate(-Math.PI / 2); txt(g, 'Length ' + S.len.toFixed(2) + '×', 0, 0, { color: INK, align: 'center', size: 10.5 }); g.restore();
+  }
+  // corner metadata
+  txt(g, 'Fig. 1  Specimen', 16, 22, { color: INK, size: 11 });
+  txt(g, 'DHA-01 / seed ' + String(seed % 10000).padStart(4, '0'), 16, 36, { color: FAINT, size: 9.5 });
+  // orientation dial
+  const cx = 34, cy = h - 54, R = 15;
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.beginPath(); g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3)); g.stroke(); }
+  const ya = -yaw - Math.PI / 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ya) * (R - 2), cy + Math.sin(ya) * (R - 2)); g.stroke();
+  const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
+  txt(g, Math.round(deg) + '°', cx + R + 8, cy + 4, { color: GRAPH, size: 10 });
+  // mode readout
+  const pulse = P.mode === 1;
+  const beatPh = vis && pulse ? vis.beat % 1 : 0;
+  txt(g, pulse ? 'Pulse ' + P.bpm + ' bpm' : 'Drone', w - 16, h - 44, { color: INK, align: 'right', size: 11 });
+  txt(g, gateNow ? 'sounding' : 'silent', w - 16, h - 30, { color: gateNow ? VERD : FAINT, align: 'right', size: 10 });
+  if (pulse && gateNow) { g.fillStyle = VERD; g.globalAlpha = Math.max(0.15, 1 - beatPh * 2.5); g.beginPath(); g.arc(w - 16 - 92, h - 48, 4, 0, 6.283); g.fill(); g.globalAlpha = 1; }
+}
+
+// semantic-differential rows
+function drawChar() {
+  const body = $('charBody'), cv = $('charCv');
+  const { g, w, h } = fitCv(cv);
+  const br = body.getBoundingClientRect();
+  const pts = [];
+  ROWS.forEach(r => {
+    const tr = rowEls[r.k].track.getBoundingClientRect();
+    const x0 = tr.left - br.left + 8, x1 = tr.right - br.left - 8, y = tr.top - br.top + tr.height / 2;
+    pts.push({ r, x0, x1, y, x: x0 + (x1 - x0) * P[r.k], xm: x0 + (x1 - x0) * M[r.k] });
+  });
+  // tracks
+  g.strokeStyle = INK; g.lineWidth = 1;
+  pts.forEach(p => { g.beginPath(); g.moveTo(p.x0, p.y); g.lineTo(p.x1, p.y); g.moveTo(p.x0, p.y - 5); g.lineTo(p.x0, p.y + 5); g.moveTo(p.x1, p.y - 5); g.lineTo(p.x1, p.y + 5); g.stroke(); });
+  // white bands joining the set positions, one per group
+  [0, 1].forEach(gi => {
+    const ps = pts.filter(p => p.r.g === gi);
+    g.strokeStyle = WHITE; g.fillStyle = WHITE; g.lineWidth = 20; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(ps[0].x, ps[0].y);
+    for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], b = ps[i], dy = b.y - a.y; g.bezierCurveTo(a.x, a.y + dy * 0.55, b.x, b.y - dy * 0.55, b.x, b.y); }
+    g.stroke();
+    ps.forEach(p => { g.beginPath(); g.arc(p.x, p.y, 15, 0, 6.283); g.fill(); });
+  });
+  // LFO ranges and moving dots
+  pts.forEach(p => {
+    const L = lfos.find(l => l.on && l.target === p.r.k);
+    if (L) { const span = (p.x1 - p.x0) * L.depth * 0.5; g.strokeStyle = VERD; g.lineWidth = 3; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(clamp(p.x - span, p.x0, p.x1), p.y); g.lineTo(clamp(p.x + span, p.x0, p.x1), p.y); g.stroke(); g.globalAlpha = 1; }
+    if (Math.abs(p.xm - p.x) > 1.5 || p.r.k === 'strain' && pushNow > 0.02) {
+      const xm = p.r.k === 'strain' ? p.x0 + (p.x1 - p.x0) * clamp(M.strain + pushNow * 0.45, 0, 1) : p.xm;
+      g.fillStyle = VERD; g.beginPath(); g.arc(xm, p.y, 4.5, 0, 6.283); g.fill();
+    }
+    g.fillStyle = INK; g.beginPath(); g.arc(p.x, p.y, focusRow === p.r.k ? 9 : 7.5, 0, 6.283); g.fill();
+    if (focusRow === p.r.k) { g.strokeStyle = VERD; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, 12, 0, 6.283); g.stroke(); }
+  });
+}
+function drawXY() {
+  const { g, w, h } = fitCv($('xyCv'));
+  g.strokeStyle = '#E2E5E5'; g.lineWidth = 1;
+  for (let i = 1; i < 10; i++) { const x = Math.round(w * i / 10) + 0.5, y = Math.round(h * i / 10) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.strokeStyle = RULE; g.beginPath(); g.moveTo(w / 2 + 0.5, 0); g.lineTo(w / 2 + 0.5, h); g.moveTo(0, h / 2 + 0.5); g.lineTo(w, h / 2 + 0.5); g.stroke();
+  const x = P[padX] * w, y = (1 - P[padY]) * h, xm = M[padX] * w, ym = (1 - (padY === 'strain' ? clamp(M.strain + pushNow * 0.45, 0, 1) : M[padY])) * h;
+  g.strokeStyle = INK; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.setLineDash([]);
+  if (Math.hypot(xm - x, ym - y) > 2) { g.strokeStyle = VERD; g.lineWidth = 1.5; g.beginPath(); g.arc(xm, ym, 7, 0, 6.283); g.stroke(); g.beginPath(); g.moveTo(x, y); g.lineTo(xm, ym); g.stroke(); }
+  g.fillStyle = padHeld ? VERD : INK; g.beginPath(); g.arc(x, y, 7, 0, 6.283); g.fill();
+  txt(g, NAMES[padX] + ' →', w - 8, h - 8, { align: 'right', color: GRAPH, size: 10 });
+  g.save(); g.translate(14, 8); g.rotate(Math.PI / 2); txt(g, NAMES[padY] + ' ↑ up', 0, 0, { color: GRAPH, size: 10 }); g.restore();
+}
+function drawLfos() {
+  lfoUI.forEach((u, i) => {
+    const { g, w, h } = fitCv(u.cv); const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 4;
+    const L = lfos[i], [ph, v] = lfoVals[i];
+    g.strokeStyle = RULE; g.lineWidth = 1;
+    [1, 0.66, 0.33].forEach(k => { g.beginPath(); g.arc(cx, cy, R * k, 0, 6.283); g.stroke(); });
+    for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; g.beginPath(); g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a) * (R - (k % 6 ? 3 : 6)), cy + Math.sin(a) * (R - (k % 6 ? 3 : 6))); g.stroke(); }
+    const a = ph * 6.283 - Math.PI / 2, rr = R * (0.2 + 0.8 * (v + 1) / 2);
+    if (L.on) { u.trail.push([a, rr]); if (u.trail.length > 60) u.trail.shift(); } else u.trail.length = 0;
+    g.fillStyle = VERD; u.trail.forEach(([ta, tr], k) => { g.globalAlpha = k / u.trail.length * 0.5; g.fillRect(cx + Math.cos(ta) * tr - 1, cy + Math.sin(ta) * tr - 1, 2, 2); }); g.globalAlpha = 1;
+    g.strokeStyle = L.on ? INK : FAINT; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke();
+    g.fillStyle = L.on ? VERD : FAINT; g.beginPath(); g.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 4, 0, 6.283); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, 2, 0, 6.283); g.fill();
+  });
+}
+function drawEnv() {
+  const { g, w, h } = fitCv($('envCv'));
+  const L = 6, R = w - 6, T = 14, B = h - 18;
+  const A = P.attack, D = P.decay, Sv = P.sustain, hold = Math.max(0.5, (A + D) * 0.8), Rl = P.release, tot = A + D + hold + Rl;
+  const X = t => L + (R - L) * t / tot, Y = v => B - (B - T) * v;
+  const env = t => t < A ? t / A : t < A + D ? 1 - (1 - Sv) * (t - A) / D : t < A + D + hold ? Sv : Sv * Math.exp(-(t - A - D - hold) / (Rl * 0.4));
+  g.strokeStyle = '#E2E5E5'; g.lineWidth = 1; for (let i = 0; i <= 4; i++) { const y = Math.round(T + (B - T) * i / 4) + 0.5; g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); }
+  // hatched sustain region
+  g.save(); g.beginPath(); g.rect(X(A + D), Y(Sv), X(A + D + hold) - X(A + D), B - Y(Sv)); g.clip();
+  g.strokeStyle = RULE; g.beginPath(); for (let k = -200; k < 400; k += 6) { g.moveTo(X(A + D) + k, B); g.lineTo(X(A + D) + k + (B - T), T); } g.stroke(); g.restore();
+  g.strokeStyle = INK; g.lineWidth = 1.3; g.setLineDash([5, 4]); g.beginPath();
+  for (let i = 0; i <= 200; i++) { const t = tot * i / 200, x = X(t), y = Y(env(t)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]);
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(L, B + 0.5); g.lineTo(R, B + 0.5); g.stroke();
+  [['A', 0, A], ['D', A, A + D], ['S', A + D, A + D + hold], ['R', A + D + hold, tot]].forEach(([n, a, b]) => { g.beginPath(); g.moveTo(X(a), B); g.lineTo(X(a), B + 5); g.stroke(); txt(g, n, (X(a) + X(b)) / 2, h - 4, { align: 'center', size: 10, color: GRAPH }); });
+  txt(g, P.mode === 1 ? 'Shapes each pulse' : 'Shapes the drone start and end', L, 10, { size: 9.5, color: FAINT });
+}
+
+// ---------------- start ----------------
+setMode(0); refreshAll();
+if (!glOK) $('hint').textContent = 'This browser could not draw the stone. The sound still works.';
+document.fonts && document.fonts.ready.then(() => { envDirty = true; });
+window.addEventListener('resize', () => { envDirty = true; });
+function loop(now) { stamp(now); frame(now); requestAnimationFrame(loop); }
+requestAnimationFrame(function first(now) { last = now; lastStamp = now; requestAnimationFrame(loop); });
+
+</script>
+
+</body></html>

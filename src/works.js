@@ -13,10 +13,15 @@ export const rooms = [
   {
     name: 'Room and Field',
     text: 'Placeholder. A few lines about this room go here.',
+    left: { id: 'field-and-agent', title: 'Field and Agent', line: 'A dark scene of pads and a low chant' },
+    right: { id: 'sound-perception', title: 'Sound Perception in Space', line: 'A review of how sound is perceived in a room' },
   },
   {
     name: 'Sound Design',
     text: 'Placeholder. A few lines about this room go here.',
+    left: { id: 'daha', title: 'Daha', line: 'A chant instrument of eight throats' },
+    front: { id: 'wirescape', title: 'Wirescape', line: 'A modular synth in your browser', url: 'https://kalharbi11.github.io/wirescape-lab/' },
+    right: { id: 'conjunctions', title: 'Conjunctions', line: 'A voice and a warm pad joined into one sound' },
   },
 ];
 
