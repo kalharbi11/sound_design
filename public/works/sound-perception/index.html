@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound Perception in Space</title>
+<link rel="icon" href="data:,">
+<style>
+/* The paper "Sound Perception in Space" as a page, in the style of Chant and Field and Agent: same fonts, colours and paper layout. Verdigris marks links and state, cinnabar the eerie. */
+@font-face { font-family: 'Grenze'; font-weight: 300 500; font-display: swap; src: url(fonts/grenze.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-display: swap; src: url(fonts/im-fell-english.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-display: swap; src: url(fonts/im-fell-english-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Martian Mono'; font-weight: 300 500; font-stretch: 75% 112.5%; font-display: swap; src: url(fonts/martian-mono.woff2) format('woff2'); }
+:root {
+  --bg: #e3e1db; --panel: #d4d1c8; --panel-2: #c8c4ba; --ink: #1b1c1a; --ink-2: #44453f; --ink-3: #6d6d66;
+  --rule: rgba(27, 28, 26, 0.3); --grid: rgba(27, 28, 26, 0.08); --amber: #2f7563; --amber-soft: rgba(47, 117, 99, 0.18); --red: #a3402c; --red-soft: rgba(163, 64, 44, 0.14);
+  --ochre: #b27a12; --ochre-soft: rgba(178, 122, 18, 0.16); --link: #266454; color-scheme: light;
+  --f-display: 'Grenze', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif; --f-text: 'IM Fell English', 'Iowan Old Style', Georgia, serif; --f-data: 'Martian Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121310; --panel: #1c1d19; --panel-2: #262722; --ink: #e2ded3; --ink-2: #b3afa4; --ink-3: #8a877d;
+  --rule: rgba(226, 222, 211, 0.24); --grid: rgba(226, 222, 211, 0.07); --amber: #7cc0aa; --amber-soft: rgba(124, 192, 170, 0.17); --red: #e08068; --red-soft: rgba(224, 128, 104, 0.15);
+  --ochre: #dcae4c; --ochre-soft: rgba(220, 174, 76, 0.14); --link: #7cc0aa; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121310; --panel: #1c1d19; --panel-2: #262722; --ink: #e2ded3; --ink-2: #b3afa4; --ink-3: #8a877d;
+  --rule: rgba(226, 222, 211, 0.24); --grid: rgba(226, 222, 211, 0.07); --amber: #7cc0aa; --amber-soft: rgba(124, 192, 170, 0.17); --red: #e08068; --red-soft: rgba(224, 128, 104, 0.15);
+  --ochre: #dcae4c; --ochre-soft: rgba(220, 174, 76, 0.14); --link: #7cc0aa; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-text); font-size: 17.5px; line-height: 1.6; overflow-wrap: break-word;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+a { color: var(--link); text-decoration: none; border-bottom: 1px dotted var(--amber); }
+a:hover { color: var(--ink); }
+
+.wrap { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 760px); justify-content: center; gap: 0 44px; }
+@media (min-width: 1000px) {
+  .wrap { grid-template-columns: 216px minmax(0, 760px); grid-template-rows: auto auto 1fr; }
+  header { grid-column: 1 / -1; }
+  .toc { grid-column: 1; grid-row: 2 / span 2; align-self: start; position: sticky; top: 18px; }
+  .open { grid-column: 2; grid-row: 2; } main { grid-column: 2; grid-row: 3; }
+}
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 20px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+h1 { font-family: var(--f-display); font-weight: 300; font-size: clamp(44px, 7vw, 74px); line-height: 0.9; margin: 0 0 10px; letter-spacing: 0.02em; text-wrap: balance; }
+.stamp { margin: 0; font-family: var(--f-data); color: var(--link); font-size: 12px; line-height: 1.45; letter-spacing: 0.06em; }
+.hbtns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 2px; padding: 9px 12px; cursor: pointer; font-family: var(--f-data); font-stretch: 80%; font-size: 11px; line-height: 1.45; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn:hover { border-color: var(--ink-3); }
+
+.toc { font-size: 15px; line-height: 1.3; }
+.toc ul { list-style: none; margin: 0; padding: 10px 0; border-block: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 7px 18px; }
+.toc a { color: var(--ink); border: 0; }
+.toc a:hover, .toc a[aria-current] { color: var(--link); }
+@media (min-width: 1000px) {
+  .toc { padding-top: 26px; }
+  .toc ul { display: grid; gap: 0; border: 0; padding: 0; }
+  .toc a { display: block; padding: 4px 0 4px 11px; border-left: 1px solid var(--rule); }
+  .toc a[aria-current] { border-left-color: var(--amber); box-shadow: inset 1px 0 0 var(--amber); }
+}
+
+.sec { padding: 26px 0 8px; scroll-margin-top: 0; }
+main .sec { border-top: 1px solid var(--grid); }
+h2 { font-family: var(--f-display); font-weight: 400; font-size: 31px; line-height: 1.05; margin: 0 0 14px; text-wrap: balance; }
+h2 i, h3 i { font-style: normal; color: var(--link); margin-right: 5px; }
+h3 { font-family: var(--f-display); font-weight: 400; font-size: 23px; line-height: 1.1; margin: 26px 0 8px; }
+p { margin: 0 0 14px; }
+b { font-family: var(--f-display); font-weight: 500; font-size: 1.04em; letter-spacing: 0.005em; }
+em.di { color: var(--link); }
+.cite { color: inherit; }
+.cite:hover { color: var(--link); }
+#abstract { padding-bottom: 14px; }
+#abstract p:first-of-type { border-left: 2px solid var(--amber); padding: 2px 0 2px 16px; color: var(--ink-2); }
+main ul, main ol { margin: 0 0 16px; padding-left: 24px; }
+main li { margin: 0 0 9px; }
+main li::marker { color: var(--link); }
+main ol > li::marker { font-family: var(--f-display); }
+.eq { margin: 4px 0 16px; padding: 14px 10px; border-block: 1px solid var(--rule); overflow-x: auto; }
+math { font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math; font-size: 19px; }
+
+/* tables: scroll inside themselves when the page is narrow */
+.tw { margin: 20px 0 26px; }
+.tc { margin: 0 0 8px; }
+.ts { overflow-x: auto; border: 1px solid var(--rule); border-radius: 2px; box-shadow: 0 1px 0 var(--rule); 
+  background: linear-gradient(90deg, var(--panel) 30%, transparent) 0 0 / 36px 100% no-repeat local, linear-gradient(270deg, var(--panel) 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+    linear-gradient(90deg, var(--rule), transparent) 0 0 / 12px 100% no-repeat scroll, linear-gradient(270deg, var(--rule), transparent) 100% 0 / 12px 100% no-repeat scroll, var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 540px; font-size: 15.5px; line-height: 1.42; }
+.t2 { min-width: 480px; } .t4 { min-width: 680px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; font-weight: 400; }
+tr > * + * { border-left: 1px solid var(--grid); }
+tbody tr { border-top: 1px solid var(--rule); }
+thead th { font-family: var(--f-data); font-stretch: 80%; font-size: 11px; line-height: 1.5; letter-spacing: 0.03em; color: var(--ink-2); background: var(--panel-2); vertical-align: bottom; }
+tbody th { font-family: var(--f-display); font-size: 17.5px; line-height: 1.2; }
+tbody th em { font-family: var(--f-text); font-size: 16px; }
+.t1 th:first-child { width: 22%; } .t1 th:nth-child(2) { width: 43%; }
+.t2 th:first-child { width: 20%; } .t2 th:nth-child(2) { width: 40%; }
+.t3 th:first-child { width: 30%; } .t3 th:nth-child(2) { width: 38%; }
+.t4 thead th:first-child { width: 34px; } .t4 th:nth-child(2) { width: 15%; } .t4 th:nth-child(3) { width: 29%; } .t4 th:nth-child(4) { width: 27%; }
+.t4 td:first-child { font-family: var(--f-display); font-size: 17.5px; line-height: 1.2; color: var(--link); }
+
+/* figures: drawn twice, for a wide and a narrow column; only one is shown */
+figure { margin: 22px 0 26px; }
+figcaption { font-size: 15px; line-height: 1.45; font-style: italic; color: var(--ink-2); margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--grid); }
+.ft { font-family: var(--f-display); font-size: 21px; line-height: 1.15; margin: 0 0 14px; }
+.fn { font-size: 15.5px; line-height: 1.4; margin: 10px 0 0; } .fn + .fn { margin-top: 2px; } .fn.d { color: var(--ink-2); }
+svg { width: 100%; height: auto; overflow: visible; }
+svg.w { display: none; } svg.n { display: block; max-width: 400px; margin: 0 auto; }
+@media (min-width: 660px) { svg.w { display: block; } svg.n { display: none; } }
+svg text { fill: var(--ink); font-family: var(--f-text); font-size: 15.5px; }
+svg text.b { font-family: var(--f-display); font-weight: 500; font-size: 17.5px; }
+svg text.d { fill: var(--ink-2); }
+svg text.m { font-family: var(--f-data); font-stretch: 80%; font-size: 10.5px; fill: var(--link); letter-spacing: 0.04em; }
+svg text.n { font-family: var(--f-display); font-weight: 500; font-size: 16px; }
+svg text.sm { font-size: 14px; } svg text.b.sm { font-size: 16px; }
+svg text.rt { fill: var(--red); }
+.bx { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+.bx.red { fill: var(--red-soft); stroke: var(--red); stroke-width: 1.5; }
+.bx.acc, .bx.grn { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.5; }
+.bx.amb { fill: var(--ochre-soft); stroke: var(--ochre); stroke-width: 1.5; }
+.bx.sol { fill: color-mix(in srgb, var(--amber) 20%, var(--panel)); }
+.ring { fill: none; stroke: var(--ink-3); } .ring.red { stroke: var(--red); stroke-width: 1.5; }
+.rl { fill: none; stroke: var(--red); stroke-width: 1.5; }
+.ln { fill: none; stroke: var(--ink-3); stroke-width: 1.3; } .lnh { fill: var(--ink-3); }
+.ln.ds { stroke-dasharray: 5 4; } .ln.ft { stroke: var(--rule); }
+.ac { fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linejoin: round; } .ach { fill: var(--amber); }
+.dot.grn { fill: var(--amber); } .dot.amb { fill: var(--ochre); } .dot.red { fill: var(--red); }
+.room { fill: var(--panel); stroke: var(--ink-3); stroke-width: 1.3; }
+.spk { fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.2; } .spk.on { fill: var(--amber); stroke: var(--amber); }
+.ph { fill: var(--rule); fill-opacity: 0.5; stroke: var(--ink-3); stroke-dasharray: 4 3; }
+.vis { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.5; } .arm { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.3; }
+.wv { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.5; } .wall { stroke: var(--ink-3); stroke-width: 2.5; }
+
+.refs ul { list-style: none; padding: 0; }
+.refs li { font-size: 16px; line-height: 1.48; color: var(--ink-2); margin: 0 0 9px; padding-left: 18px; text-indent: -18px; scroll-margin-top: 40vh; }
+.refs li em { color: var(--ink); }
+.refs li a { font-family: var(--f-data); font-stretch: 80%; font-size: 11.5px; overflow-wrap: anywhere; }
+.refs li:target { background: var(--amber-soft); box-shadow: -6px 0 0 var(--amber-soft), 6px 0 0 var(--amber-soft), -7px 0 0 var(--amber); color: var(--ink); }
+.back { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+[hidden] { display: none !important; }
+@media (max-width: 600px) { body { font-size: 17px; line-height: 1.55; } h2 { font-size: 28px; } main ul, main ol { padding-left: 20px; } }
+@media print { .toc, .hbtns, .back { display: none; } body { background: none; } }
+</style>
+</head><body>
+<div class="wrap">
+<header>
+<div>
+<h1>Sound Perception in Space</h1>
+<p class="stamp">Dec 16, 2026 · khalid</p>
+</div>
+<div class="hbtns">
+<button class="btn" id="theme" type="button">Dark mode</button>
+<a class="btn" href="sound-perception-in-space.pdf" download>Download PDF</a>
+</div>
+</header>
+<div class="open">
+<section class="sec" id="abstract">
+<h2>Abstract</h2>
+<p>A sound installation with four corner loudspeakers and slowly moving organic objects. This paper reviews research in psychoacoustics, affective science, multisensory perception and soundscape studies to explain why such a room may feel calm, unsettling or eerie, and how those states can be designed. It proposes that listeners continually ask four questions of a sound: what it is, where it is, when it will recur, and whether they are safe. Comfort follows when these are answered; the eerie arises mainly when identity and location remain open together. The review covers threat and recovery cues, the spatial limits of a four-channel room, audiovisual binding, animacy from motion, perceptual completion of faint voices, and room acoustics. It closes with precedent works, nine testable design studies and the ethical limits of the approach.</p>
+<p><b>Keywords:</b> sound installation, spatial audio, the eerie, audiovisual integration, animacy, soundscape, chant</p>
+</section>
+</div>
+<nav class="toc" aria-label="Contents">
+<ul>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Measuring comfort: soundscape dimensions</a></li>
+<li><a href="#s3">3. Threat cues and their release</a></li>
+<li><a href="#s4">4. Spatial hearing in a four-channel room</a></li>
+<li><a href="#s5">5. When sound and sight disagree</a></li>
+<li><a href="#s6">6. Animacy and the uncanny</a></li>
+<li><a href="#s7">7. Faintness and perceptual completion</a></li>
+<li><a href="#s8">8. Room acoustics and the body</a></li>
+<li><a href="#s9">9. Precedents</a></li>
+<li><a href="#s10">10. Proposed studies</a></li>
+<li><a href="#s11">11. Limitations and ethical considerations</a></li>
+<li><a href="#s12">12. Conclusion</a></li>
+<li><a href="#ref">References</a></li>
+</ul>
+</nav>
+<main>
+<section class="sec" id="s1">
+<h2><i>1.</i> Introduction</h2>
+<p>A companion paper on <em>Throat</em> (the Theory notes) examined how a voice-like sound is produced. This paper turns to how it is received. In a four-speaker room, whether a listener feels held or watched depends less on the signal itself than on how the perceptual system interprets it.</p>
+<p>The paper organises that interpretation around four questions (Figure 1). The framework is the author’s synthesis rather than an established model; each later section links one or more of the questions to published findings and then to a design decision.</p>
+<figure id="fig-1">
+<p class="ft">Four questions a listener asks of a sound</p>
+<svg class="w" viewBox="0 0 760 270" role="img" aria-label="Four numbered rows. 1, What is it? Can the source be identified, or only heard? 2, Where is it? Can it be placed, and is it approaching? 3, When will it recur? Is the timing predictable? 4, Am I safe? Is the setting chosen and framed as art? Rows 1 and 2 are shaded and bracketed: both left open, the eerie. Below: all four answered, comfort; any one left open, unease.">
+<rect x="1" y="1" width="568" height="46" rx="2" class="bx red"/>
+<circle cx="26" cy="24" r="13" class="ring red"/>
+<text x="26" y="29" class="n" text-anchor="middle">1</text>
+<text x="52" y="30" class="b">What is it?</text>
+<text x="212" y="30" class="d">Can the source be identified, or only heard?</text>
+<rect x="1" y="55" width="568" height="46" rx="2" class="bx red"/>
+<circle cx="26" cy="78" r="13" class="ring red"/>
+<text x="26" y="83" class="n" text-anchor="middle">2</text>
+<text x="52" y="84" class="b">Where is it?</text>
+<text x="212" y="84" class="d">Can it be placed, and is it approaching?</text>
+<rect x="1" y="109" width="568" height="46" rx="2" class="bx"/>
+<circle cx="26" cy="132" r="13" class="ring"/>
+<text x="26" y="137" class="n" text-anchor="middle">3</text>
+<text x="52" y="138" class="b">When will it recur?</text>
+<text x="212" y="138" class="d">Is the timing predictable?</text>
+<rect x="1" y="163" width="568" height="46" rx="2" class="bx"/>
+<circle cx="26" cy="186" r="13" class="ring"/>
+<text x="26" y="191" class="n" text-anchor="middle">4</text>
+<text x="52" y="192" class="b">Am I safe?</text>
+<text x="212" y="192" class="d">Is the setting chosen and framed as art?</text>
+<path d="M580 5H594V97H580" class="rl"/>
+<text x="608" y="47" class="b">Both left open:</text>
+<text x="608" y="69" class="t">the eerie</text>
+<rect x="1" y="227" width="280" height="42" rx="2" class="bx grn"/>
+<text x="141" y="254" class="t" text-anchor="middle">All four answered: comfort</text>
+<rect x="289" y="227" width="280" height="42" rx="2" class="bx amb"/>
+<text x="429" y="254" class="t" text-anchor="middle">Any one left open: unease</text>
+</svg>
+<svg class="n" viewBox="0 0 330 424" role="img" aria-label="Four numbered rows. 1, What is it? Can the source be identified, or only heard? 2, Where is it? Can it be placed, and is it approaching? 3, When will it recur? Is the timing predictable? 4, Am I safe? Is the setting chosen and framed as art? Rows 1 and 2 are shaded and bracketed: both left open, the eerie. Below: all four answered, comfort; any one left open, unease.">
+<rect x="1" y="1" width="236" height="80" rx="2" class="bx red"/>
+<circle cx="22" cy="23" r="12" class="ring red"/>
+<text x="22" y="28" class="n" text-anchor="middle">1</text>
+<text x="44" y="29" class="b">What is it?</text>
+<text x="44" y="50" class="d">Can the source be identified,</text>
+<text x="44" y="69" class="d">or only heard?</text>
+<rect x="1" y="89" width="236" height="80" rx="2" class="bx red"/>
+<circle cx="22" cy="111" r="12" class="ring red"/>
+<text x="22" y="116" class="n" text-anchor="middle">2</text>
+<text x="44" y="117" class="b">Where is it?</text>
+<text x="44" y="138" class="d">Can it be placed, and is it</text>
+<text x="44" y="157" class="d">approaching?</text>
+<rect x="1" y="177" width="236" height="60" rx="2" class="bx"/>
+<circle cx="22" cy="199" r="12" class="ring"/>
+<text x="22" y="204" class="n" text-anchor="middle">3</text>
+<text x="44" y="205" class="b">When will it recur?</text>
+<text x="44" y="226" class="d">Is the timing predictable?</text>
+<rect x="1" y="245" width="236" height="80" rx="2" class="bx"/>
+<circle cx="22" cy="267" r="12" class="ring"/>
+<text x="22" y="272" class="n" text-anchor="middle">4</text>
+<text x="44" y="273" class="b">Am I safe?</text>
+<text x="44" y="294" class="d">Is the setting chosen and</text>
+<text x="44" y="313" class="d">framed as art?</text>
+<path d="M243 5H253V165H243" class="rl"/>
+<text x="262" y="74.5" class="b">Both left</text>
+<text x="262" y="93.5" class="b">open:</text>
+<text x="262" y="113.5" class="t">the eerie</text>
+<rect x="1" y="339" width="328" height="38" rx="2" class="bx grn"/>
+<text x="165" y="364" class="t" text-anchor="middle">All four answered: comfort</text>
+<rect x="1" y="385" width="328" height="38" rx="2" class="bx amb"/>
+<text x="165" y="410" class="t" text-anchor="middle">Any one left open: unease</text>
+</svg>
+<figcaption>Figure 1. Four questions a listener asks of an unfamiliar sound. Shaded: the pair whose joint failure produces the eerie.</figcaption>
+</figure>
+<p>Comfort is the state in which all four questions are answered, and discomfort follows when any one stays open. The eerie, in Fisher’s (<a class="cite" href="#ref-fisher-2016">2016</a>) sense of presence where there should be none, arises mainly when the first two stay open together.</p>
+<p><b>Method.</b> The paper is a narrative literature review. Empirical claims cite their sources in APA (7th edition) style. Passages headed <em>Design implication</em> are the author’s extrapolations from those sources to the installation and have not yet been tested.</p>
+</section>
+<section class="sec" id="s2">
+<h2><i>2.</i> Measuring comfort: soundscape dimensions</h2>
+<p>Soundscape research offers a standard map of how an acoustic environment feels. It complements the agent–field model developed in the Theory notes (Figure 2): the soundscape map measures the affective outcome, whereas the agent–field map describes its likely cause.</p>
+<figure id="fig-2">
+<p class="ft">The eerie: a source-like sound with irregular timing</p>
+<svg class="w" viewBox="0 0 760 268" role="img" aria-label="A two by two map. Across: field, diffuse with no source, to agent, a locatable source. Down: steady to irregular timing. Field and steady is Absorbing: sound bath, rain, tape loops. Agent and steady is Engaging: whisper at the ear, a chant one can join. Field and irregular is Restless: gusting wind, a creaking house. Agent and irregular, highlighted, is Eerie: faint chant, a swarm closing in, footsteps behind.">
+<text x="44" y="15" class="t">Field: diffuse, no source</text>
+<text x="759" y="15" class="b sm" text-anchor="end">Agent: a locatable source</text>
+<path d="M44 24L751 24" class="ln"/><path d="M759.0 24.0L751.0 27.6L751.0 20.4Z" class="lnh"/>
+<path d="M32 34L32 258" class="ln"/><path d="M32.0 266.0L28.4 258.0L35.6 258.0Z" class="lnh"/>
+<text x="23" y="90" class="t" text-anchor="middle" transform="rotate(-90 23 90)">Steady timing</text>
+<text x="23" y="210" class="b sm" text-anchor="middle" transform="rotate(-90 23 210)">Irregular timing</text>
+<rect x="44" y="34" width="353.5" height="112" rx="2" class="bx"/>
+<text x="62" y="62" class="b">Absorbing</text>
+<text x="62" y="84" class="d">Sound bath</text>
+<text x="62" y="104" class="d">Rain; tape loops</text>
+<rect x="405.5" y="34" width="353.5" height="112" rx="2" class="bx"/>
+<text x="423.5" y="62" class="b">Engaging</text>
+<text x="423.5" y="84" class="d">Whisper at the ear</text>
+<text x="423.5" y="104" class="d">A chant one can join</text>
+<rect x="44" y="154" width="353.5" height="112" rx="2" class="bx"/>
+<text x="62" y="182" class="b">Restless</text>
+<text x="62" y="204" class="d">Gusting wind</text>
+<text x="62" y="224" class="d">A creaking house</text>
+<rect x="405.5" y="154" width="353.5" height="112" rx="2" class="bx red"/>
+<text x="423.5" y="182" class="b rt">Eerie</text>
+<text x="423.5" y="204" class="t">Faint chant</text>
+<text x="423.5" y="224" class="t">A swarm closing in</text>
+<text x="423.5" y="244" class="t">Footsteps behind</text>
+</svg>
+<svg class="n" viewBox="0 0 330 260" role="img" aria-label="A two by two map. Across: field, diffuse with no source, to agent, a locatable source. Down: steady to irregular timing. Field and steady is Absorbing: sound bath, rain, tape loops. Agent and steady is Engaging: whisper at the ear, a chant one can join. Field and irregular is Restless: gusting wind, a creaking house. Agent and irregular, highlighted, is Eerie: faint chant, a swarm closing in, footsteps behind.">
+<text x="33" y="15" class="t sm">Field: diffuse, no source</text>
+<text x="329" y="15" class="b sm" text-anchor="end">Agent: a locatable source</text>
+<path d="M33 24L321 24" class="ln"/><path d="M329.0 24.0L321.0 27.6L321.0 20.4Z" class="lnh"/>
+<path d="M21 34L21 250" class="ln"/><path d="M21.0 258.0L17.4 250.0L24.6 250.0Z" class="lnh"/>
+<text x="14" y="88" class="t" text-anchor="middle" transform="rotate(-90 14 88)">Steady timing</text>
+<text x="14" y="204" class="b sm" text-anchor="middle" transform="rotate(-90 14 204)">Irregular timing</text>
+<rect x="33" y="34" width="144" height="108" rx="2" class="bx"/>
+<text x="42" y="62" class="b">Absorbing</text>
+<text x="42" y="84" class="d">Sound bath</text>
+<text x="42" y="104" class="d">Rain; tape loops</text>
+<rect x="185" y="34" width="144" height="108" rx="2" class="bx"/>
+<text x="194" y="62" class="b">Engaging</text>
+<text x="194" y="84" class="d">Whisper at the ear</text>
+<text x="194" y="104" class="d">A chant one can join</text>
+<rect x="33" y="150" width="144" height="108" rx="2" class="bx"/>
+<text x="42" y="178" class="b">Restless</text>
+<text x="42" y="200" class="d">Gusting wind</text>
+<text x="42" y="220" class="d">A creaking house</text>
+<rect x="185" y="150" width="144" height="108" rx="2" class="bx red"/>
+<text x="194" y="178" class="b rt">Eerie</text>
+<text x="194" y="200" class="t">Faint chant</text>
+<text x="194" y="220" class="t">A swarm closing in</text>
+<text x="194" y="240" class="t">Footsteps behind</text>
+</svg>
+<p class="fn t">A safe frame shifts every quadrant toward pleasure.</p>
+<p class="fn d">Soundscape surveys would class the eerie quadrant as monotonous; what defines it is an unexplained source.</p>
+<figcaption>Figure 2. Agent–field model from the Theory notes. Horizontal axis: whether a sound implies a source (agent) or a diffuse texture (field). Vertical axis: regularity of timing.</figcaption>
+</figure>
+<p>Axelsson, Nilsson and Berglund (<a class="cite" href="#ref-axelsson-2010">2010</a>) asked 100 listeners to rate 50 recorded urban soundscapes on 116 attribute scales. Principal components analysis yielded three components: pleasantness (50% of variance), eventfulness (18%) and familiarity (6%). The first two resemble the valence and arousal axes of Russell’s (<a class="cite" href="#ref-russell-1980">1980</a>) circumplex model of affect, and Cain, Jennings and Poxon (<a class="cite" href="#ref-cain-2013">2013</a>) describe a comparable space with calmness and vibrancy as its axes. The two-dimensional model now underlies the ISO 12913 soundscape standard (International Organization for Standardization [ISO], <a class="cite" href="#ref-iso-2018">2018</a>, <a class="cite" href="#ref-iso-2019">2019</a>), whose quadrants are commonly labelled calm, vibrant, chaotic and monotonous.</p>
+<p><em class="di">Design implication.</em> Eventfulness plausibly tracks how many agent-like events reach attention, while pleasantness depends on whether those events are identified and appraised as harmless. The soundscape model has one blind spot for this project. A faint chant beneath a quiet room would score low on both dimensions and be classed as monotonous, yet listeners are likely to find it eerie. The deciding variable is not the number of events but whether the single event present can be explained. The agent–field model is therefore the better design tool, and the soundscape model the better evaluation tool.</p>
+<p>For evaluation, the ISO questionnaire asks listeners to rate eight attributes (pleasant, vibrant, eventful, chaotic, annoying, monotonous, uneventful and calm) on a five-point scale (<a class="cite" href="#ref-iso-2018">ISO, 2018</a>). It is short enough to administer at the exit and gives a published, comparable measure of whether two versions of the room were experienced differently.</p>
+</section>
+<section class="sec" id="s3">
+<h2><i>3.</i> Threat cues and their release</h2>
+<p>Discomfort arises from a small set of cues that the body treats as possible threat, and most of them operate at low sound levels. Comfort is largely the absence of those cues, plus a few active signals of safety. Because the alarm system responds to change and uncertainty more than to loudness, the research supports a subtle, low-level approach.</p>
+<h3 id="s3-1"><i>3.1</i> Alarm cues</h3>
+<p>The Theory notes cover roughness, irregular timing, rising loudness and sound from behind. Table 1 adds further cues relevant to the installation.</p>
+<div class="tw" id="table-1">
+<p class="tc"><b>Table 1.</b> <em>Low-level alarm cues and their use in the installation</em></p>
+<div class="ts" tabindex="0" role="region" aria-label="Table 1. Low-level alarm cues and their use in the installation"><table class="t1">
+<thead><tr><th scope="col">Cue</th><th scope="col">Finding</th><th scope="col">Design use</th></tr></thead><tbody>
+<tr><th scope="row">Change after steadiness</th><td>Any change in a steady sound triggers an orienting response; an identical repeated sound gradually stops doing so (<a class="cite" href="#ref-sokolov-1963">Sokolov, 1963</a>).</td><td>Hold a texture for minutes, then change one small element: a voice drops out, or a pulse shifts slightly.</td></tr>
+<tr><th scope="row">Energy at 2–5 kHz</th><td>Of 74 sounds rated by 13 listeners, the most unpleasant (e.g., a knife on a bottle) carried energy in this band, where hearing is most sensitive; the amygdala modulated auditory cortex responses to them (<a class="cite" href="#ref-kumar-2012">Kumar et al., 2012</a>).</td><td>A faint scraped or breathy layer in this band beneath the chant, never a loud squeal.</td></tr>
+<tr><th scope="row">Approach</th><td>Approaching unpleasant sounds produced stronger emotional responses than receding ones; for neutral or pleasant sounds, direction mattered little (<a class="cite" href="#ref-tajadura-jimenez-2010">Tajadura-Jiménez et al., 2010</a>).</td><td>Approach amplifies a feeling rather than creating it: let warm sounds come close and uneasy ones drift in slowly.</td></tr>
+<tr><th scope="row">Approach and personal space</th><td>Approaching sounds with negative emotional content enlarged the boundary of peripersonal space (<a class="cite" href="#ref-ferri-2015">Ferri et al., 2015</a>).</td><td>An uneasy sound moving toward the centre is felt at a greater distance than a neutral one.</td></tr>
+<tr><th scope="row">Infrasound (below 20 Hz)</th><td>One case study attributed reports of unease in a laboratory to a 19 Hz standing wave produced by a fan (<a class="cite" href="#ref-tandy-1998">Tandy &amp; Lawrence, 1998</a>); replications are mixed.</td><td>A lead rather than a tool: standard subwoofers cannot reproduce it, and high levels cause nausea.</td></tr>
+</tbody></table></div></div>
+<h3 id="s3-2"><i>3.2</i> Recovery and release</h3>
+<p>Four findings describe how the alarm is switched off.</p>
+<ul>
+<li><b>Tempo entrains physiology.</b> Breathing rate, heart rate and blood pressure rose with musical tempo regardless of style, and fell with slower music (<a class="cite" href="#ref-bernardi-2006">Bernardi et al., 2006</a>). In a follow-up study, cardiovascular signals tracked crescendos and decrescendos, and phrases with a period of about 10 seconds entrained the body’s own 0.1 Hz cardiovascular rhythm (<a class="cite" href="#ref-bernardi-2009">Bernardi et al., 2009</a>).</li>
+<li><b>Silence after sound relaxes most.</b> Short pauses between pieces lowered heart rate, blood pressure and ventilation below the pre-music baseline (<a class="cite" href="#ref-bernardi-2006">Bernardi et al., 2006</a>).</li>
+<li><b>Natural, steady textures speed recovery.</b> After a stressful arithmetic task, skin conductance in 40 participants recovered faster during fountain and birdsong recordings than during road-traffic noise (<a class="cite" href="#ref-alvarsson-2010">Alvarsson et al., 2010</a>). The authors relate this to attention restoration theory (<a class="cite" href="#ref-kaplan-1995">Kaplan, 1995</a>): natural sound holds attention without demanding it.</li>
+<li><b>Tension followed by release is felt as pleasure.</b> Huron’s (<a class="cite" href="#ref-huron-2006">2006</a>) ITPRA theory divides an expectant response into imagination, tension, prediction, reaction and appraisal. A fast negative reaction followed by a safe appraisal produces pleasure by contrast. This gives the Theory notes’ “safe frame” a temporal order: alarm first, safety second.</li>
+</ul>
+<p><em class="di">Design implication.</em> The room’s emotional arc can be built from these mechanisms alone (Figure 3): a steady field, one small change, a slow approach from behind, silence, and finally a swell with a period of about 10 seconds that visitors’ breathing can follow.</p>
+<figure id="fig-3">
+<p class="ft">Proposed arc: alarm first, then release</p>
+<svg class="w" viewBox="0 0 760 146" role="img" aria-label="Five stages joined by arrows. Stage 1, steady field: calm, nothing new to track. Stage 2, a small change: alert, orienting response. Stage 3, slow approach: tense, looming from behind. Stage 4, silence: calmest, below baseline (Bernardi, 2006). Stage 5, breath swell: calm, 10 second period, breath follows.">
+<text x="1" y="11" class="m">Stage 1</text>
+<rect x="1" y="20" width="130" height="124" rx="2" class="bx"/>
+<text x="13" y="47" class="b">Steady field</text>
+<circle cx="18" cy="70" r="5" class="dot grn"/>
+<text x="31" y="75" class="t">Calm</text>
+<text x="13" y="105" class="d">Nothing new</text>
+<text x="13" y="125" class="d">to track</text>
+<path d="M134 82L148 82" class="ln"/><path d="M156.0 82.0L148.0 85.6L148.0 78.4Z" class="lnh"/>
+<text x="158" y="11" class="m">Stage 2</text>
+<rect x="158" y="20" width="130" height="124" rx="2" class="bx"/>
+<text x="170" y="47" class="b">A small change</text>
+<circle cx="175" cy="70" r="5" class="dot amb"/>
+<text x="188" y="75" class="t">Alert</text>
+<text x="170" y="105" class="d">Orienting</text>
+<text x="170" y="125" class="d">response</text>
+<path d="M291 82L305 82" class="ln"/><path d="M313.0 82.0L305.0 85.6L305.0 78.4Z" class="lnh"/>
+<text x="315" y="11" class="m">Stage 3</text>
+<rect x="315" y="20" width="130" height="124" rx="2" class="bx"/>
+<text x="327" y="47" class="b">Slow approach</text>
+<circle cx="332" cy="70" r="5" class="dot red"/>
+<text x="345" y="75" class="t">Tense</text>
+<text x="327" y="105" class="d">Looming from</text>
+<text x="327" y="125" class="d">behind</text>
+<path d="M448 82L462 82" class="ln"/><path d="M470.0 82.0L462.0 85.6L462.0 78.4Z" class="lnh"/>
+<text x="472" y="11" class="m">Stage 4</text>
+<rect x="472" y="20" width="130" height="124" rx="2" class="bx"/>
+<text x="484" y="47" class="b">Silence</text>
+<circle cx="489" cy="70" r="5" class="dot grn"/>
+<text x="502" y="75" class="t">Calmest</text>
+<text x="484" y="105" class="d">Below baseline</text>
+<text x="484" y="125" class="d">(Bernardi, 2006)</text>
+<path d="M605 82L619 82" class="ln"/><path d="M627.0 82.0L619.0 85.6L619.0 78.4Z" class="lnh"/>
+<text x="629" y="11" class="m">Stage 5</text>
+<rect x="629" y="20" width="130" height="124" rx="2" class="bx"/>
+<text x="641" y="47" class="b">Breath swell</text>
+<circle cx="646" cy="70" r="5" class="dot grn"/>
+<text x="659" y="75" class="t">Calm</text>
+<text x="641" y="105" class="d">10 s period;</text>
+<text x="641" y="125" class="d">breath follows</text>
+</svg>
+<svg class="n" viewBox="0 0 330 470" role="img" aria-label="Five stages joined by arrows. Stage 1, steady field: calm, nothing new to track. Stage 2, a small change: alert, orienting response. Stage 3, slow approach: tense, looming from behind. Stage 4, silence: calmest, below baseline (Bernardi, 2006). Stage 5, breath swell: calm, 10 second period, breath follows.">
+<rect x="1" y="1" width="328" height="76" rx="2" class="bx"/>
+<text x="13" y="19" class="m">Stage 1</text>
+<text x="13" y="41" class="b">Steady field</text>
+<circle cx="18" cy="59" r="5" class="dot grn"/>
+<text x="30" y="64" class="t">Calm</text>
+<text x="170" y="41" class="d">Nothing new</text>
+<text x="170" y="62" class="d">to track</text>
+<path d="M165 79L165 89" class="ln"/><path d="M165.0 97.0L161.4 89.0L168.6 89.0Z" class="lnh"/>
+<rect x="1" y="99" width="328" height="76" rx="2" class="bx"/>
+<text x="13" y="117" class="m">Stage 2</text>
+<text x="13" y="139" class="b">A small change</text>
+<circle cx="18" cy="157" r="5" class="dot amb"/>
+<text x="30" y="162" class="t">Alert</text>
+<text x="170" y="139" class="d">Orienting</text>
+<text x="170" y="160" class="d">response</text>
+<path d="M165 177L165 187" class="ln"/><path d="M165.0 195.0L161.4 187.0L168.6 187.0Z" class="lnh"/>
+<rect x="1" y="197" width="328" height="76" rx="2" class="bx"/>
+<text x="13" y="215" class="m">Stage 3</text>
+<text x="13" y="237" class="b">Slow approach</text>
+<circle cx="18" cy="255" r="5" class="dot red"/>
+<text x="30" y="260" class="t">Tense</text>
+<text x="170" y="237" class="d">Looming from</text>
+<text x="170" y="258" class="d">behind</text>
+<path d="M165 275L165 285" class="ln"/><path d="M165.0 293.0L161.4 285.0L168.6 285.0Z" class="lnh"/>
+<rect x="1" y="295" width="328" height="76" rx="2" class="bx"/>
+<text x="13" y="313" class="m">Stage 4</text>
+<text x="13" y="335" class="b">Silence</text>
+<circle cx="18" cy="353" r="5" class="dot grn"/>
+<text x="30" y="358" class="t">Calmest</text>
+<text x="170" y="335" class="d">Below baseline</text>
+<text x="170" y="356" class="d">(Bernardi, 2006)</text>
+<path d="M165 373L165 383" class="ln"/><path d="M165.0 391.0L161.4 383.0L168.6 383.0Z" class="lnh"/>
+<rect x="1" y="393" width="328" height="76" rx="2" class="bx"/>
+<text x="13" y="411" class="m">Stage 5</text>
+<text x="13" y="433" class="b">Breath swell</text>
+<circle cx="18" cy="451" r="5" class="dot grn"/>
+<text x="30" y="456" class="t">Calm</text>
+<text x="170" y="433" class="d">10 s period;</text>
+<text x="170" y="454" class="d">breath follows</text>
+</svg>
+<p class="fn d">Dot colour shows the intended state: green calm, amber alert, red tense.</p>
+<figcaption>Figure 3. Proposed emotional arc in five stages, with the mechanism behind each stage.</figcaption>
+</figure>
+</section>
+<section class="sec" id="s4">
+<h2><i>4.</i> Spatial hearing in a four-channel room</h2>
+<p>A four-corner loudspeaker layout localises sound precisely at the corners and poorly between them, and visitors who stand off-centre hear a different mix from the one composed. Both properties are usually treated as flaws; here they are treated as controls (Figure 4).</p>
+<figure id="fig-4">
+<p class="ft">Corners give clear images; wall midpoints give diffuse ones</p>
+<svg class="w" viewBox="0 0 760 344" role="img" aria-label="Square room seen from above, front at the top, with a speaker in each corner and a dashed oval at the middle of each wall. A visitor stands near the rear-right corner. A solid arrow comes from that nearest speaker, which arrives first and wins; a dashed arrow comes from the far front-left speaker, which arrives later and is fused into the first arrival.">
+<text x="162" y="13" class="d" text-anchor="middle">Front</text>
+<rect x="12" y="32" width="300" height="300" rx="2" class="room"/>
+<rect x="19" y="39" width="17" height="17" rx="2" class="spk"/>
+<rect x="288" y="39" width="17" height="17" rx="2" class="spk"/>
+<rect x="19" y="308" width="17" height="17" rx="2" class="spk"/>
+<rect x="288" y="308" width="17" height="17" rx="2" class="spk"/>
+<ellipse cx="162" cy="32" rx="46" ry="10" class="ph"/>
+<ellipse cx="162" cy="332" rx="46" ry="10" class="ph"/>
+<ellipse cx="12" cy="182" rx="10" ry="46" class="ph"/>
+<ellipse cx="312" cy="182" rx="10" ry="46" class="ph"/>
+<path d="M28 48L223.9 250" class="ln ds"/><path d="M229.5 255.8L221.3 252.5L226.5 247.5Z" class="lnh"/>
+<path d="M296 316L254.2 279" class="ac"/><path d="M248.2 273.7L256.6 276.3L251.8 281.7Z" class="ach"/>
+<circle cx="238.5" cy="265.1" r="10" class="vis"/>
+<text x="232.5" y="294.1" class="t" text-anchor="middle">Visitor</text>
+<rect x="366" y="45" width="17" height="17" rx="2" class="spk"/>
+<text x="406" y="58" class="t">Corner speaker: a clear, placeable image</text>
+<text x="406" y="78" class="d">reads as a source (agent)</text>
+<ellipse cx="374" cy="113" rx="16" ry="8" class="ph"/>
+<text x="406" y="118" class="t">Wall midpoint: an unstable phantom image</text>
+<text x="406" y="138" class="d">reads as a diffuse field</text>
+<path d="M358 173L382 173" class="ac"/><path d="M390.0 173.0L382.0 176.6L382.0 169.4Z" class="ach"/>
+<text x="406" y="178" class="t">Nearest speaker arrives first and wins</text>
+<text x="406" y="198" class="d">precedence effect</text>
+<path d="M358 233L382 233" class="ln ds"/><path d="M390.0 233.0L382.0 236.6L382.0 229.4Z" class="lnh"/>
+<text x="406" y="238" class="t">Farther speakers arrive later</text>
+<text x="406" y="258" class="d">and are fused into the first arrival</text>
+<text x="358" y="300" class="t">A visitor 2 m nearer one corner hears it about 6 ms early</text>
+<text x="358" y="320" class="d">(sound travels about 2.9 ms per metre).</text>
+</svg>
+<svg class="n" viewBox="0 0 330 666" role="img" aria-label="Square room seen from above, front at the top, with a speaker in each corner and a dashed oval at the middle of each wall. A visitor stands near the rear-right corner. A solid arrow comes from that nearest speaker, which arrives first and wins; a dashed arrow comes from the far front-left speaker, which arrives later and is fused into the first arrival.">
+<text x="165" y="13" class="d" text-anchor="middle">Front</text>
+<rect x="20" y="32" width="290" height="290" rx="2" class="room"/>
+<rect x="27" y="39" width="17" height="17" rx="2" class="spk"/>
+<rect x="286" y="39" width="17" height="17" rx="2" class="spk"/>
+<rect x="27" y="298" width="17" height="17" rx="2" class="spk"/>
+<rect x="286" y="298" width="17" height="17" rx="2" class="spk"/>
+<ellipse cx="165" cy="32" rx="46" ry="10" class="ph"/>
+<ellipse cx="165" cy="322" rx="46" ry="10" class="ph"/>
+<ellipse cx="20" cy="177" rx="10" ry="46" class="ph"/>
+<ellipse cx="310" cy="177" rx="10" ry="46" class="ph"/>
+<path d="M36 48L224.3 242.3" class="ln ds"/><path d="M229.9 248.0L221.7 244.8L226.9 239.7Z" class="lnh"/>
+<path d="M294 306L254.7 271.2" class="ac"/><path d="M248.7 265.9L257.1 268.5L252.3 273.9Z" class="ach"/>
+<circle cx="238.95" cy="257.33" r="10" class="vis"/>
+<text x="232.95" y="286.33" class="t" text-anchor="middle">Visitor</text>
+<rect x="9" y="363" width="17" height="17" rx="2" class="spk"/>
+<text x="46" y="376" class="t">Corner speaker: a clear, placeable image</text>
+<text x="46" y="396" class="d">reads as a source (agent)</text>
+<ellipse cx="17" cy="431" rx="16" ry="8" class="ph"/>
+<text x="46" y="436" class="t">Wall midpoint: an unstable phantom image</text>
+<text x="46" y="456" class="d">reads as a diffuse field</text>
+<path d="M1 491L25 491" class="ac"/><path d="M33.0 491.0L25.0 494.6L25.0 487.4Z" class="ach"/>
+<text x="46" y="496" class="t">Nearest speaker arrives first and wins</text>
+<text x="46" y="516" class="d">precedence effect</text>
+<path d="M1 551L25 551" class="ln ds"/><path d="M33.0 551.0L25.0 554.6L25.0 547.4Z" class="lnh"/>
+<text x="46" y="556" class="t">Farther speakers arrive later</text>
+<text x="46" y="576" class="d">and are fused into the first arrival</text>
+<text x="1" y="618" class="t">A visitor 2 m nearer one corner hears it</text>
+<text x="1" y="638" class="t">about 6 ms early</text>
+<text x="1" y="658" class="d">(sound travels about 2.9 ms per metre).</text>
+</svg>
+<figcaption>Figure 4. Plan of the four-channel room. Corner sources form clear images; positions between adjacent speakers form diffuse ones. An off-centre listener localises to the nearest speaker.</figcaption>
+</figure>
+<p><b>Corners and sides.</b> With loudspeakers 90° apart, phantom images between neighbouring speakers tend to collapse into one speaker or fail to form, and lateral positions are the least stable (<a class="cite" href="#ref-gerzon-1985">Gerzon, 1985</a>; <a class="cite" href="#ref-theile-1977">Theile &amp; Plenge, 1977</a>). <em class="di">Design implication:</em> a sound sent to one corner alone forms a clear point and reads as an agent, while the same sound panned to the middle of a wall forms a diffuse direction that is hard to name. Discrete corners can therefore signal presence, and phantom positions doubt.</p>
+<p><b>Precedence.</b> The auditory system localises a sound by its first-arriving wavefront and suppresses later copies (<a class="cite" href="#ref-litovsky-1999">Litovsky et al., 1999</a>). The fusion window is about 1–5 ms for clicks and extends to roughly 40 ms for speech and sustained sounds, and a lagging copy can be about 10 dB louder before it dominates (<a class="cite" href="#ref-truax-1999">Truax, 1999</a>). Sound travels about 2.9 ms per metre, so a visitor 2 m closer to one corner hears that speaker about 6 ms early and tends to localise the whole mix there (<a class="cite" href="#ref-mckenzie-nd">McKenzie &amp; Flindell, n.d.</a>). Two uses follow:</p>
+<ul>
+<li><b>Steering.</b> Send one sound to two corners and delay one by 10–20 ms. The leading corner is heard as the source, while the lagging one adds body without being heard as a second location.</li>
+<li><b>Accepting divergence.</b> Each listening position yields a private version of the room. Walking becomes a way of altering what is heard, which suits an installation better than a fixed sweet spot.</li>
+</ul>
+<p><b>Front and back.</b> With the head still, listeners often confuse front and back, particularly for low-pass or narrowband sounds; small head rotations resolve most of these confusions (<a class="cite" href="#ref-mcanally-2014">McAnally &amp; Martin, 2014</a>; <a class="cite" href="#ref-wallach-1940">Wallach, 1940</a>; <a class="cite" href="#ref-wightman-1999">Wightman &amp; Kistler, 1999</a>). <em class="di">Design implication:</em> spectrum controls how placeable a sound is. A dark, narrowband drone is hard to place and invites a head turn, whereas a bright knock or breath snaps to its corner. Head turns are also observable orienting responses.</p>
+<p><b>Distance.</b> Perceived distance depends mainly on level, high-frequency attenuation and the ratio of direct to reverberant energy (<a class="cite" href="#ref-zahorik-2005">Zahorik et al., 2005</a>). Lowering the direct signal while keeping the reverberation makes a source seem distant without moving it; dry, close and bright sound seems near.</p>
+</section>
+<section class="sec" id="s5">
+<h2><i>5.</i> When sound and sight disagree</h2>
+<p>In the planned installation, a robotic arm strikes a surface while the matching sound plays from a different corner. Research on multisensory integration suggests the brain treats this as a decision about whether sight and sound share one cause, and that the decision can be made to fail in a controlled way. Temporal synchrony favours one cause; spatial separation favours two.</p>
+<h3 id="s5-1"><i>5.1</i> Mechanisms</h3>
+<ul>
+<li><b>Synchresis.</b> Chion (<a class="cite" href="#ref-chion-1994">1994</a>) named the spontaneous fusion of a sound and an image that occur at the same instant. It operates regardless of plausibility, which is why dubbed footsteps and punches fuse with almost any sound. Synchrony is its only requirement.</li>
+<li><b>Ventriloquism.</b> When a sound and a visual event are close in time and space, the sound is heard at the visual location (<a class="cite" href="#ref-alais-2004">Alais &amp; Burr, 2004</a>). When the source is visible, vision readily overrides auditory precedence cues (<a class="cite" href="#ref-truax-1999">Truax, 1999</a>).</li>
+<li><b>Causal inference.</b> Körding et al. (<a class="cite" href="#ref-kording-2007">2007</a>) showed that the brain does not simply average visual and auditory locations. It first infers whether the signals had one cause or two: small spatial discrepancies are fused, and larger ones are increasingly attributed to separate events. This model predicted human judgements better than averaging models.</li>
+<li><b>An asymmetric temporal window.</b> Audiovisual signals are bound when they arrive within a window of up to a few hundred milliseconds, and the window is wider when vision leads (<a class="cite" href="#ref-vroomen-2010">Vroomen &amp; Keetels, 2010</a>). This mirrors natural conditions, where light outruns sound; a sound that precedes its visible cause falls outside expectation.</li>
+<li><b>Schizophonia.</b> Schafer (<a class="cite" href="#ref-schafer-1977">1977</a>) coined the term for sound separated from its source by recording and loudspeakers, and intended it to sound unsettling. The arm-and-speaker split makes schizophonia visible.</li>
+</ul>
+<h3 id="s5-2"><i>5.2</i> Predicted experience</h3>
+<p><em class="di">Design implication.</em> With the arm at front-left and the sound at rear-right at the same instant, synchrony argues for one event and a separation of roughly 180° argues for two (Figure 5). The brain is likely to infer two: something behind the listener responded at the exact moment the arm struck. This is an unseen agent with perfect timing, close to Fisher’s (<a class="cite" href="#ref-fisher-2016">2016</a>) eerie and to Chion’s (<a class="cite" href="#ref-chion-1999">1999</a>) acousmêtre, the voice whose source is never shown.</p>
+<figure id="fig-5">
+<p class="ft">Seen in front, heard behind</p>
+<svg class="w" viewBox="0 0 760 326" role="img" aria-label="Square room seen from above, front at the top. The visitor stands in the middle facing front, sees the arm strike at front-left and at the same instant hears a sound from the rear-right speaker, about 180 degrees apart. Beside the plan: synchrony favours one event, separation favours two, and the likely percept is a hidden second agent.">
+<text x="151" y="13" class="d" text-anchor="middle">Front</text>
+<rect x="1" y="24" width="300" height="300" rx="2" class="room"/>
+<rect x="8" y="31" width="17" height="17" rx="2" class="spk"/>
+<rect x="277" y="31" width="17" height="17" rx="2" class="spk"/>
+<rect x="8" y="300" width="17" height="17" rx="2" class="spk"/>
+<rect x="277" y="300" width="17" height="17" rx="2" class="spk on"/>
+<ellipse cx="84.1" cy="55.5" rx="25" ry="9" class="arm"/>
+<path d="M84.1 41.5L84.1 33.5" class="ln"/>
+<path d="M70.1 43.5L66.1 36.5" class="ln"/>
+<path d="M98.1 43.5L102.1 36.5" class="ln"/>
+<text x="84.1" y="83.5" class="t" text-anchor="middle">Arm</text>
+<path d="M91.1 92.5L138.4 160.3" class="ln ds"/><path d="M143.0 166.9L135.5 162.4L141.4 158.3Z" class="lnh"/>
+<path d="M144 171.9L151 159.9L158 171.9" class="ln"/>
+<circle cx="151" cy="180.9" r="12" class="vis"/>
+<path d="M285 308L166.8 196.4" class="ac"/><path d="M161.0 190.9L169.3 193.8L164.3 199.0Z" class="ach"/>
+<text x="109.1" y="139.5" class="d" text-anchor="end">sees</text>
+<text x="133" y="185.9" class="t" text-anchor="end">Visitor</text>
+<text x="256" y="243" class="b" text-anchor="middle">hears</text>
+<text x="19.75" y="282" class="d">Same instant, about 180° apart</text>
+<rect x="340" y="57" width="419" height="64" rx="2" class="bx"/>
+<text x="354" y="84" class="b">Synchrony favours one event</text>
+<text x="354" y="106" class="d">Simultaneous sight and sound fuse (Chion, 1994).</text>
+<rect x="340" y="135" width="419" height="64" rx="2" class="bx"/>
+<text x="354" y="162" class="b">Separation favours two events</text>
+<text x="354" y="184" class="d">A wide gap suggests two causes (Körding et al., 2007).</text>
+<path d="M549.5 202L549.5 216" class="ln"/><path d="M549.5 224.0L545.9 216.0L553.1 216.0Z" class="lnh"/>
+<rect x="340" y="227" width="419" height="64" rx="2" class="bx acc"/>
+<text x="354" y="254" class="b">Likely percept: a hidden second agent</text>
+<text x="354" y="276" class="t">Something behind responded as the arm struck.</text>
+</svg>
+<svg class="n" viewBox="0 0 330 591" role="img" aria-label="Square room seen from above, front at the top. The visitor stands in the middle facing front, sees the arm strike at front-left and at the same instant hears a sound from the rear-right speaker, about 180 degrees apart. Beside the plan: synchrony favours one event, separation favours two, and the likely percept is a hidden second agent.">
+<text x="165" y="13" class="d" text-anchor="middle">Front</text>
+<rect x="20" y="24" width="290" height="290" rx="2" class="room"/>
+<rect x="27" y="31" width="17" height="17" rx="2" class="spk"/>
+<rect x="286" y="31" width="17" height="17" rx="2" class="spk"/>
+<rect x="27" y="290" width="17" height="17" rx="2" class="spk"/>
+<rect x="286" y="290" width="17" height="17" rx="2" class="spk on"/>
+<ellipse cx="100.33" cy="54.45" rx="25" ry="9" class="arm"/>
+<path d="M100.33 40.45L100.33 32.45" class="ln"/>
+<path d="M86.33 42.45L82.33 35.45" class="ln"/>
+<path d="M114.33 42.45L118.33 35.45" class="ln"/>
+<text x="100.33" y="82.45" class="t" text-anchor="middle">Arm</text>
+<path d="M107.3 91.5L152.4 155.1" class="ln ds"/><path d="M157.0 161.7L149.4 157.2L155.3 153.1Z" class="lnh"/>
+<path d="M158 166.67L165 154.67L172 166.67" class="ln"/>
+<circle cx="165" cy="175.67" r="12" class="vis"/>
+<path d="M294 298L180.8 191.2" class="ac"/><path d="M175.0 185.7L183.3 188.5L178.3 193.8Z" class="ach"/>
+<text x="125.33" y="135.65" class="d" text-anchor="end">sees</text>
+<text x="147" y="180.67" class="t" text-anchor="end">Visitor</text>
+<text x="266.5" y="235.7" class="b" text-anchor="middle">hears</text>
+<text x="38.125" y="273.4" class="d">Same instant, about 180° apart</text>
+<rect x="1" y="336" width="328" height="64" rx="2" class="bx"/>
+<text x="15" y="363" class="b">Synchrony favours one event</text>
+<text x="15" y="385" class="d">Simultaneous sight and sound fuse (Chion, 1994).</text>
+<rect x="1" y="414" width="328" height="84" rx="2" class="bx"/>
+<text x="15" y="441" class="b">Separation favours two events</text>
+<text x="15" y="463" class="d">A wide gap suggests two causes</text>
+<text x="15" y="483" class="d">(Körding et al., 2007).</text>
+<path d="M165 501L165 515" class="ln"/><path d="M165.0 523.0L161.4 515.0L168.6 515.0Z" class="lnh"/>
+<rect x="1" y="526" width="328" height="64" rx="2" class="bx acc"/>
+<text x="15" y="553" class="b">Likely percept: a hidden second agent</text>
+<text x="15" y="575" class="t">Something behind responded as the arm struck.</text>
+</svg>
+<figcaption>Figure 5. Room plan for the arm study. The strike is seen at front-left while the knock plays from the rear-right corner, so synchrony and spatial separation compete.</figcaption>
+</figure>
+<p>Four factors are expected to decide which interpretation prevails (Table 2).</p>
+<div class="tw" id="table-2">
+<p class="tc"><b>Table 2.</b> <em>Factors that bind the sound to the arm or split it from the arm</em></p>
+<div class="ts" tabindex="0" role="region" aria-label="Table 2. Factors that bind the sound to the arm or split it from the arm"><table class="t2">
+<thead><tr><th scope="col">Factor</th><th scope="col">Favours one event (sound stays on the arm)</th><th scope="col">Favours two events (a hidden second agent)</th></tr></thead><tbody>
+<tr><th scope="row">Timbre</th><td>Dark, soft, diffuse</td><td>Bright, with a sharp attack</td></tr>
+<tr><th scope="row">Angle from the arm</th><td>Same or adjacent corner</td><td>Diagonal, behind the listener</td></tr>
+<tr><th scope="row">Timing</th><td>0–100 ms after the strike</td><td>Before the strike, or 300 ms or more after it</td></tr>
+<tr><th scope="row">Repetition</th><td>Identical each time</td><td>Varies between strikes</td></tr>
+</tbody></table></div></div>
+<p>Four variations are worth testing:</p>
+<ol>
+<li><b>Reply.</b> The arm strikes; the rear corner answers 0.5–1 s later with the same sound, suggesting two agents in dialogue, one of them invisible.</li>
+<li><b>Early sound.</b> The sound leads the strike by 100–200 ms, presenting an effect before its cause. This is predicted to feel wrong in a way visitors cannot name.</li>
+<li><b>Migrating source.</b> Over ten strikes the sound moves corner by corner from the arm to behind the listener. Early strikes should fuse and later ones split; the point of splitting is the point at which the room becomes inhabited.</li>
+<li><b>Missing sound.</b> The arm strikes in silence and the knock arrives later, out of sync. This is Fisher’s (<a class="cite" href="#ref-fisher-2016">2016</a>) other form of the eerie: absence where there should be presence.</li>
+</ol>
+<p>Repeated exposure to a fixed audiovisual offset shifts later auditory localisation toward it, an effect known as the ventriloquism aftereffect (<a class="cite" href="#ref-recanzone-1998">Recanzone, 1998</a>). In a long-running installation, regular visitors may learn a fixed mapping and lose the effect; varying the mapping keeps causal inference open.</p>
+</section>
+<section class="sec" id="s6">
+<h2><i>6.</i> Animacy and the uncanny</h2>
+<p>Within seconds of seeing them move, visitors will judge the organic objects as alive or not, and that judgement decides whether the room reads as a field or as a crowd of agents. The same rules appear to apply to sounds moving between loudspeakers (Figure 6).</p>
+<figure id="fig-6">
+<p class="ft">Motion, not form, signals life</p>
+<svg class="w" viewBox="0 0 760 279" role="img" aria-label="Two panels. Left, an even oval path: uniform glide, constant speed and direction, a pan, a field. Right, highlighted, a zigzag path with dots at its pauses heading for the listener: darts, pauses, turns, self-propelled motion, an agent. Below, a line from clearly machine, comfortable, to clearly creature, comfortable, with the middle marked uncertain: uncanny.">
+<rect x="1" y="1" width="376" height="150" rx="2" class="bx"/>
+<ellipse cx="75" cy="76" rx="58" ry="33" class="ln"/>
+<path d="M128 71H138L133 81Z" class="lnh"/>
+<text x="161" y="60" class="b">Uniform glide</text>
+<text x="161" y="83" class="d">Constant speed and</text>
+<text x="161" y="103" class="d">direction: a pan, a field</text>
+<rect x="383" y="1" width="376" height="150" rx="2" class="bx acc"/>
+<path d="M399 122L432 46L466 101L499 30" class="ac"/>
+<path d="M499 30L525.8 61.9" class="ac"/><path d="M531.0 68.0L523.1 64.2L528.6 59.6Z" class="ach"/>
+<circle cx="432" cy="46" r="4.5" class="dot grn"/>
+<circle cx="499" cy="30" r="4.5" class="dot grn"/>
+<circle cx="545" cy="90" r="9" class="vis"/>
+<text x="571" y="40" class="b">Darts, pauses, turns</text>
+<text x="571" y="62" class="t">Self-propelled motion</text>
+<text x="571" y="81" class="t">toward the listener:</text>
+<text x="571" y="100" class="t">an agent</text>
+<text x="571" y="125" class="d">Dots mark pauses</text>
+<text x="1" y="187" class="b">Machine–creature uncertainty</text>
+<rect x="284" y="208" width="192" height="22" rx="2" class="bx acc"/>
+<path d="M1 219L759 219" class="ln"/>
+<path d="M1 212L1 226" class="ln"/>
+<path d="M759 212L759 226" class="ln"/>
+<text x="1" y="251" class="t">Clearly machine</text>
+<text x="1" y="271" class="d">comfortable</text>
+<text x="380" y="251" class="b" text-anchor="middle">Uncertain: uncanny</text>
+<text x="380" y="271" class="d" text-anchor="middle">(Jentsch; Mori)</text>
+<text x="759" y="251" class="t" text-anchor="end">Clearly creature</text>
+<text x="759" y="271" class="d" text-anchor="end">comfortable</text>
+</svg>
+<svg class="n" viewBox="0 0 330 393" role="img" aria-label="Two panels. Left, an even oval path: uniform glide, constant speed and direction, a pan, a field. Right, highlighted, a zigzag path with dots at its pauses heading for the listener: darts, pauses, turns, self-propelled motion, an agent. Below, a line from clearly machine, comfortable, to clearly creature, comfortable, with the middle marked uncertain: uncanny.">
+<rect x="1" y="1" width="328" height="128" rx="2" class="bx"/>
+<ellipse cx="65" cy="65" rx="48" ry="28" class="ln"/>
+<path d="M108 60H118L113 70Z" class="lnh"/>
+<text x="137" y="49" class="b">Uniform glide</text>
+<text x="137" y="72" class="d">Constant speed and</text>
+<text x="137" y="92" class="d">direction: a pan, a field</text>
+<rect x="1" y="137" width="328" height="128" rx="2" class="bx acc"/>
+<path d="M17 239.3L44.7 175.5L73.3 221.7L101 162" class="ac"/>
+<path d="M101 162L122.8 187.9" class="ac"/><path d="M127.9 194.0L120.0 190.2L125.5 185.6Z" class="ach"/>
+<circle cx="44.7" cy="175.5" r="4.5" class="dot grn"/>
+<circle cx="101" cy="162" r="4.5" class="dot grn"/>
+<circle cx="139.6" cy="212.4" r="7.56" class="vis"/>
+<text x="159" y="165" class="b">Darts, pauses, turns</text>
+<text x="159" y="187" class="t">Self-propelled motion</text>
+<text x="159" y="206" class="t">toward the listener:</text>
+<text x="159" y="225" class="t">an agent</text>
+<text x="159" y="250" class="d">Dots mark pauses</text>
+<text x="1" y="301" class="b">Machine–creature uncertainty</text>
+<rect x="119" y="322" width="92" height="22" rx="2" class="bx acc"/>
+<path d="M1 333L329 333" class="ln"/>
+<path d="M1 326L1 340" class="ln"/>
+<path d="M329 326L329 340" class="ln"/>
+<text x="1" y="365" class="t sm">Clearly machine</text>
+<text x="1" y="385" class="d sm">comfortable</text>
+<text x="165" y="365" class="b sm" text-anchor="middle">Uncertain: uncanny</text>
+<text x="165" y="385" class="d sm" text-anchor="middle">(Jentsch; Mori)</text>
+<text x="329" y="365" class="t sm" text-anchor="end">Clearly creature</text>
+<text x="329" y="385" class="d sm" text-anchor="end">comfortable</text>
+</svg>
+<figcaption>Figure 6. Motion profile and perceived animacy. Uniform motion reads as a field; speed and direction changes read as an agent. Uncertainty between machine and creature produces the uncanny.</figcaption>
+</figure>
+<p><b>Animacy from motion.</b> Tremoulet and Feldman (<a class="cite" href="#ref-tremoulet-2000">2000</a>) showed that a single dot on a blank field looks alive when it changes speed and direction at once, and more so when its orientation follows the new heading. Scholl and Tremoulet (<a class="cite" href="#ref-scholl-2000">2000</a>) attribute this impression to apparent self-propulsion: motion that no external force explains. Uniform motion, or a turn caused by a collision, does not look alive. Context also matters: a course change toward a target looks intentional, while the same change at a wall looks like a bounce (<a class="cite" href="#ref-tremoulet-2006">Tremoulet &amp; Feldman, 2006</a>).</p>
+<p><b>Animacy in sound.</b> Nielsen, Vuust and Wallentin (<a class="cite" href="#ref-nielsen-2015">2015</a>) moved a synthetic sound source along a path and varied its speed and direction. Listeners rated it more animate as velocity changes increased, and direction changes contributed as well. <em class="di">Design implication:</em> a sound gliding steadily around the corners reads as a pan, a field; the same sound pausing, darting and turning toward a listener reads as a creature.</p>
+<p><b>The uncanny as doubt about life.</b> Jentsch (<a class="cite" href="#ref-jentsch-19061997">1906/1997</a>) located the uncanny in uncertainty over whether an apparently living being is alive, or whether a lifeless object might be animate, and observed that it is strongest when the doubt remains faint. Mori (<a class="cite" href="#ref-mori-19702012">1970/2012</a>) applied the idea to robots and noted that movement deepens the effect. For organic forms this is the central lever: an object that is clearly a machine or clearly a creature is comfortable, and one that resists classification is not.</p>
+<p><b>Over-detection of agents.</b> Barrett (<a class="cite" href="#ref-barrett-2000">2000</a>) and Guthrie (<a class="cite" href="#ref-guthrie-1993">1993</a>) argue that humans readily attribute ambiguous events to agents, because a false alarm costs less than a missed predator. Both use the argument to explain belief in spirits, which bears on the Theory notes’ question of why chant is associated with the supernatural. <em class="di">Design implication:</em> visitors are likely to populate a room of ambiguous motion and sound with more agents than were built.</p>
+<p><b>Mechanical sound.</b> Robot motors produce what human–robot interaction researchers call consequential sound. Tennent et al. (<a class="cite" href="#ref-tennent-2017">2017</a>) dubbed different motor sounds onto the same video of a robot arm and found that the sound changed ratings of competence, trust, aesthetics and human-likeness. Servo whine is therefore a strong machine cue that would pull the objects out of the uncanny zone.</p>
+<h3 id="s6-1"><i>6.1</i> Design implications</h3>
+<ul>
+<li><b>Mask, replace or exploit the motors.</b> Quiet steppers, foam mounts or a masking bed preserve the doubt. Alternatively, motor noise can be replaced with a breath or throat sound from the speakers, timed to the motion so that synchresis binds it to the object.</li>
+<li><b>Breathing motion.</b> A slow inflation and deflation at about six cycles per minute borrows animacy and may invite visitors’ breathing to follow (<a class="cite" href="#ref-bernardi-2009">Bernardi et al., 2009</a>). A steady breath is the most comfortable form of life; a breath that catches or stops is the least.</li>
+<li><b>Rare self-initiated movement.</b> Long stillness followed by one self-started movement is both an animacy cue and an orienting cue. Most motion should stay slow and smooth (field), with the rare jump as the event (agent).</li>
+<li><b>Orientation toward people.</b> Motion that turns toward a visitor reads as attention. A proximity sensor that turns an object toward the nearest person would change it from field to agent.</li>
+</ul>
+</section>
+<section class="sec" id="s7">
+<h2><i>7.</i> Faintness and perceptual completion</h2>
+<p>The quieter and more ambiguous a voice-like sound, the more the listener’s expectations complete it, so a faint chant becomes partly the visitor’s own projection. This is the strongest empirical case for the installation’s low-level approach.</p>
+<p><b>Phantom words.</b> Deutsch (<a class="cite" href="#ref-deutsch-2003">2003</a>) presents a repeating two-syllable word from two loudspeakers, offset so that each speaker carries the other syllable at any moment. Listeners first hear a jumble, then words and phrases that were never recorded, often related to their current concerns. Many also hear a third stream between the speakers, non-native speakers often hear words in their first language, and moving through the room changes the words. Deutsch reports that the effect works far better through loudspeakers than headphones, and has staged it as a multi-speaker installation, <em>Phantom Words Spatial</em>, with Jan St. Werner.</p>
+<p><em class="di">Design implication.</em> The Daha and haka material already consists of short repeated syllables. Distributing the syllables of one phrase across the four corners with offsets (Figure 7) should lead visitors to hear words, plausibly in Arabic for Arabic speakers and in English for others. Each visitor’s room would then say something different, voiced by their own expectations: a voice without a body, assembled by the listener.</p>
+<figure id="fig-7">
+<p class="ft">One chant split across four corners</p>
+<svg class="w" viewBox="0 0 760 252" role="img" aria-label="Square room seen from above with the listener in the middle. The front-left and rear-right speakers are labelled Da, the front-right and rear-left speakers ha. Lines run from each corner to the listener, with a bubble above: words never played.">
+<rect x="40" y="1" width="250" height="250" rx="2" class="room"/>
+<rect x="47" y="8" width="17" height="17" rx="2" class="spk"/>
+<rect x="266" y="8" width="17" height="17" rx="2" class="spk"/>
+<rect x="47" y="227" width="17" height="17" rx="2" class="spk"/>
+<rect x="266" y="227" width="17" height="17" rx="2" class="spk"/>
+<path d="M65 26L157.2 132.7" class="ln ft"/>
+<path d="M265 26L172.8 132.7" class="ln ft"/>
+<path d="M65 226L155.8 149.5" class="ln ft"/>
+<path d="M265 226L174.2 149.5" class="ln ft"/>
+<ellipse cx="165" cy="76" rx="80" ry="21" class="bx acc sol"/>
+<text x="165" y="81" class="b sm" text-anchor="middle">words never played</text>
+<circle cx="165" cy="107.75" r="3" class="dot grn"/>
+<circle cx="165" cy="141.75" r="10" class="vis"/>
+<text x="31" y="22" class="b" text-anchor="end">Da</text>
+<text x="299" y="22" class="b">ha</text>
+<text x="31" y="240" class="b" text-anchor="end">ha</text>
+<text x="299" y="240" class="b">Da</text>
+<text x="372" y="62" class="n">1</text>
+<text x="392" y="62" class="t">Each corner loops two syllables of one word.</text>
+<text x="372" y="94" class="n">2</text>
+<text x="392" y="94" class="t">Adjacent corners are offset by one syllable.</text>
+<text x="372" y="126" class="n">3</text>
+<text x="392" y="126" class="t">Listeners report words that were never played,</text>
+<text x="392" y="146" class="t">often in their first language (Deutsch, 2003).</text>
+<text x="372" y="186" class="d">Proposed for the Daha and haka material (Section 7).</text>
+</svg>
+<svg class="n" viewBox="0 0 330 423" role="img" aria-label="Square room seen from above with the listener in the middle. The front-left and rear-right speakers are labelled Da, the front-right and rear-left speakers ha. Lines run from each corner to the listener, with a bubble above: words never played.">
+<rect x="47" y="1" width="236" height="236" rx="2" class="room"/>
+<rect x="54" y="8" width="17" height="17" rx="2" class="spk"/>
+<rect x="259" y="8" width="17" height="17" rx="2" class="spk"/>
+<rect x="54" y="213" width="17" height="17" rx="2" class="spk"/>
+<rect x="259" y="213" width="17" height="17" rx="2" class="spk"/>
+<path d="M72 26L157.2 124.8" class="ln ft"/>
+<path d="M258 26L172.8 124.8" class="ln ft"/>
+<path d="M72 212L155.8 141.6" class="ln ft"/>
+<path d="M258 212L174.2 141.6" class="ln ft"/>
+<ellipse cx="165" cy="71.8" rx="80" ry="21" class="bx acc sol"/>
+<text x="165" y="76.8" class="b sm" text-anchor="middle">words never played</text>
+<circle cx="165" cy="101.772" r="3" class="dot grn"/>
+<circle cx="165" cy="133.868" r="10" class="vis"/>
+<text x="38" y="22" class="b" text-anchor="end">Da</text>
+<text x="292" y="22" class="b">ha</text>
+<text x="38" y="226" class="b" text-anchor="end">ha</text>
+<text x="292" y="226" class="b">Da</text>
+<text x="1" y="271" class="n">1</text>
+<text x="21" y="271" class="t">Each corner loops two syllables of one word.</text>
+<text x="1" y="303" class="n">2</text>
+<text x="21" y="303" class="t">Adjacent corners are offset by one syllable.</text>
+<text x="1" y="335" class="n">3</text>
+<text x="21" y="335" class="t">Listeners report words that were never played,</text>
+<text x="21" y="355" class="t">often in their first language (Deutsch, 2003).</text>
+<text x="1" y="395" class="d">Proposed for the Daha and haka material</text>
+<text x="1" y="415" class="d">(Section 7).</text>
+</svg>
+<figcaption>Figure 7. Proposed phantom-chant layout. Two syllables loop in every corner, offset between adjacent corners, after Deutsch’s (<a class="cite" href="#ref-deutsch-2003">2003</a>) phantom-words method.</figcaption>
+</figure>
+<p><b>Priming.</b> Remez et al. (<a class="cite" href="#ref-remez-1981">1981</a>) synthesised sine-wave speech, in which three tones trace a sentence’s formants. Most listeners hear whistles until told the signal is speech, after which they hear words. In a related effect, many students told that a familiar song might be hidden in noise reported hearing it, although none was played (<a class="cite" href="#ref-merckelbach-2001">Merckelbach &amp; van de Ven, 2001</a>). <em class="di">Design implication:</em> the title, wall text or opening sound will prime what visitors hear in ambiguous material. A text that mentions voices, ritual or a crowd should make the faint layers speak.</p>
+<p><b>Faintness and vigilance.</b> To hear a sound near threshold, people go still, hold their breath and lean in. <em class="di">Design implication:</em> this is a vigilant posture, an orienting response held open. Faintness therefore has a cost: sustained for minutes, it reads as tension unless a steady texture underneath gives attention somewhere to rest.</p>
+<p>Banks (<a class="cite" href="#ref-banks-2012">2012</a>) surveys auditory illusions, including electronic voice phenomena, as artistic material and is a useful source for further techniques.</p>
+</section>
+<section class="sec" id="s8">
+<h2><i>8.</i> Room acoustics and the body</h2>
+<p>The room acts as a further instrument. Its size, reflections and resonances tell visitors where they are, and low frequencies reach the body through more than the ears.</p>
+<p><b>Aural architecture.</b> Blesser and Salter (<a class="cite" href="#ref-blesser-2007">2007</a>) argue that people sense a space by listening and that acoustics carry social and symbolic meaning, as in the reverberation of religious buildings. <em class="di">Design implication:</em> the reverberation applied to the chant tells visitors what space they occupy. A long, cathedral-like decay suggests awe, short dense reflections suggest enclosure, and dry sound suggests intimacy. A gallery that sounds much larger than it looks is a further sight–sound split, applied to the room rather than to an object.</p>
+<p><b>Standing waves.</b> Low frequencies in a rectangular room form standing waves with fixed pressure maxima and minima. The axial modes between two parallel walls a distance <em>L</em> apart fall at</p>
+<div class="eq"><math display="block"><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mspace width="0.17em"/><mi>c</mi></mrow><mrow><mn>2</mn><mi>L</mi></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>c</mi><mo>≈</mo><mn>343</mn><mspace width="0.25em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">f_n = \frac{n\,c}{2L}, \qquad c \approx 343\ \mathrm{m/s}</annotation></semantics></math></div>
+<p>For walls 6 m apart, this gives about 29 Hz for the first mode and 57 Hz for the second (Figure 8). Tandy and Lawrence (<a class="cite" href="#ref-tandy-1998">1998</a>) found their 19 Hz wave strongest at one particular desk. <em class="di">Design implication:</em> a quiet drone tuned to a room mode will swell and fade as visitors walk, so the sound seems to live in particular places rather than in the speakers. The modes should be measured with a slow sine sweep before being relied on.</p>
+<figure id="fig-8">
+<p class="ft">Room modes create fixed loud and quiet places</p>
+<svg class="w" viewBox="0 0 760 312" role="img" aria-label="Two wave shapes between two walls 6 metres apart. Mode 1, about 29 hertz, is wide (loud) at both walls and pinches to nothing (quiet) at the centre. Mode 2, about 57 hertz, is loud at both walls and at the centre and quiet a quarter of the way in from each wall.">
+<text x="20" y="13" class="d" text-anchor="middle">Wall</text>
+<text x="740" y="13" class="d" text-anchor="middle">Wall</text>
+<text x="380" y="40" class="b" text-anchor="middle">Mode 1: about 29 Hz</text>
+<path d="M20.0 54.0L35.0 54.1L50.0 54.2L65.0 54.5L80.0 54.9L95.0 55.4L110.0 56.0L125.0 56.7L140.0 57.5L155.0 58.4L170.0 59.4L185.0 60.5L200.0 61.6L215.0 62.9L230.0 64.2L245.0 65.6L260.0 67.0L275.0 68.5L290.0 70.1L305.0 71.6L320.0 73.3L335.0 74.9L350.0 76.6L365.0 78.3L380.0 80.0L395.0 81.7L410.0 83.4L425.0 85.1L440.0 86.7L455.0 88.4L470.0 89.9L485.0 91.5L500.0 93.0L515.0 94.4L530.0 95.8L545.0 97.1L560.0 98.4L575.0 99.5L590.0 100.6L605.0 101.6L620.0 102.5L635.0 103.3L650.0 104.0L665.0 104.6L680.0 105.1L695.0 105.5L710.0 105.8L725.0 105.9L740.0 106.0L740.0 54.0L725.0 54.1L710.0 54.2L695.0 54.5L680.0 54.9L665.0 55.4L650.0 56.0L635.0 56.7L620.0 57.5L605.0 58.4L590.0 59.4L575.0 60.5L560.0 61.6L545.0 62.9L530.0 64.2L515.0 65.6L500.0 67.0L485.0 68.5L470.0 70.1L455.0 71.6L440.0 73.3L425.0 74.9L410.0 76.6L395.0 78.3L380.0 80.0L365.0 81.7L350.0 83.4L335.0 85.1L320.0 86.7L305.0 88.4L290.0 89.9L275.0 91.5L260.0 93.0L245.0 94.4L230.0 95.8L215.0 97.1L200.0 98.4L185.0 99.5L170.0 100.6L155.0 101.6L140.0 102.5L125.0 103.3L110.0 104.0L95.0 104.6L80.0 105.1L65.0 105.5L50.0 105.8L35.0 105.9L20.0 106.0Z" class="wv"/>
+<text x="34" y="126" class="t">loud</text>
+<text x="380" y="126" class="d" text-anchor="middle">quiet</text>
+<text x="726" y="126" class="t" text-anchor="end">loud</text>
+<text x="380" y="158" class="b" text-anchor="middle">Mode 2: about 57 Hz</text>
+<path d="M20.0 172.0L35.0 172.2L50.0 172.9L65.0 174.0L80.0 175.5L95.0 177.4L110.0 179.6L125.0 182.2L140.0 185.0L155.0 188.1L170.0 191.3L185.0 194.6L200.0 198.0L215.0 201.4L230.0 204.7L245.0 207.9L260.0 211.0L275.0 213.8L290.0 216.4L305.0 218.6L320.0 220.5L335.0 222.0L350.0 223.1L365.0 223.8L380.0 224.0L395.0 223.8L410.0 223.1L425.0 222.0L440.0 220.5L455.0 218.6L470.0 216.4L485.0 213.8L500.0 211.0L515.0 207.9L530.0 204.7L545.0 201.4L560.0 198.0L575.0 194.6L590.0 191.3L605.0 188.1L620.0 185.0L635.0 182.2L650.0 179.6L665.0 177.4L680.0 175.5L695.0 174.0L710.0 172.9L725.0 172.2L740.0 172.0L740.0 224.0L725.0 223.8L710.0 223.1L695.0 222.0L680.0 220.5L665.0 218.6L650.0 216.4L635.0 213.8L620.0 211.0L605.0 207.9L590.0 204.7L575.0 201.4L560.0 198.0L545.0 194.6L530.0 191.3L515.0 188.1L500.0 185.0L485.0 182.2L470.0 179.6L455.0 177.4L440.0 175.5L425.0 174.0L410.0 172.9L395.0 172.2L380.0 172.0L365.0 172.2L350.0 172.9L335.0 174.0L320.0 175.5L305.0 177.4L290.0 179.6L275.0 182.2L260.0 185.0L245.0 188.1L230.0 191.3L215.0 194.6L200.0 198.0L185.0 201.4L170.0 204.7L155.0 207.9L140.0 211.0L125.0 213.8L110.0 216.4L95.0 218.6L80.0 220.5L65.0 222.0L50.0 223.1L35.0 223.8L20.0 224.0Z" class="wv"/>
+<text x="34" y="244" class="t">loud</text>
+<text x="200" y="244" class="d" text-anchor="middle">quiet</text>
+<text x="380" y="244" class="t" text-anchor="middle">loud</text>
+<text x="560" y="244" class="d" text-anchor="middle">quiet</text>
+<text x="726" y="244" class="t" text-anchor="end">loud</text>
+<path d="M20 22L20 268" class="wall"/>
+<path d="M740 22L740 268" class="wall"/>
+<path d="M380 284L28 284" class="ln"/><path d="M20.0 284.0L28.0 280.4L28.0 287.6Z" class="lnh"/>
+<path d="M380 284L732 284" class="ln"/><path d="M740.0 284.0L732.0 287.6L732.0 280.4Z" class="lnh"/>
+<text x="380" y="304" class="d" text-anchor="middle">6 m</text>
+</svg>
+<svg class="n" viewBox="0 0 330 312" role="img" aria-label="Two wave shapes between two walls 6 metres apart. Mode 1, about 29 hertz, is wide (loud) at both walls and pinches to nothing (quiet) at the centre. Mode 2, about 57 hertz, is loud at both walls and at the centre and quiet a quarter of the way in from each wall.">
+<text x="1" y="13" class="d">Wall</text>
+<text x="329" y="13" class="d" text-anchor="end">Wall</text>
+<text x="165" y="40" class="b" text-anchor="middle">Mode 1: about 29 Hz</text>
+<path d="M14.0 54.0L20.3 54.1L26.6 54.2L32.9 54.5L39.2 54.9L45.5 55.4L51.8 56.0L58.0 56.7L64.3 57.5L70.6 58.4L76.9 59.4L83.2 60.5L89.5 61.6L95.8 62.9L102.1 64.2L108.4 65.6L114.7 67.0L121.0 68.5L127.2 70.1L133.5 71.6L139.8 73.3L146.1 74.9L152.4 76.6L158.7 78.3L165.0 80.0L171.3 81.7L177.6 83.4L183.9 85.1L190.2 86.7L196.5 88.4L202.8 89.9L209.0 91.5L215.3 93.0L221.6 94.4L227.9 95.8L234.2 97.1L240.5 98.4L246.8 99.5L253.1 100.6L259.4 101.6L265.7 102.5L272.0 103.3L278.2 104.0L284.5 104.6L290.8 105.1L297.1 105.5L303.4 105.8L309.7 105.9L316.0 106.0L316.0 54.0L309.7 54.1L303.4 54.2L297.1 54.5L290.8 54.9L284.5 55.4L278.2 56.0L272.0 56.7L265.7 57.5L259.4 58.4L253.1 59.4L246.8 60.5L240.5 61.6L234.2 62.9L227.9 64.2L221.6 65.6L215.3 67.0L209.0 68.5L202.8 70.1L196.5 71.6L190.2 73.3L183.9 74.9L177.6 76.6L171.3 78.3L165.0 80.0L158.7 81.7L152.4 83.4L146.1 85.1L139.8 86.7L133.5 88.4L127.2 89.9L121.0 91.5L114.7 93.0L108.4 94.4L102.1 95.8L95.8 97.1L89.5 98.4L83.2 99.5L76.9 100.6L70.6 101.6L64.3 102.5L58.0 103.3L51.8 104.0L45.5 104.6L39.2 105.1L32.9 105.5L26.6 105.8L20.3 105.9L14.0 106.0Z" class="wv"/>
+<text x="22" y="126" class="t">loud</text>
+<text x="165" y="126" class="d" text-anchor="middle">quiet</text>
+<text x="308" y="126" class="t" text-anchor="end">loud</text>
+<text x="165" y="158" class="b" text-anchor="middle">Mode 2: about 57 Hz</text>
+<path d="M14.0 172.0L20.3 172.2L26.6 172.9L32.9 174.0L39.2 175.5L45.5 177.4L51.8 179.6L58.0 182.2L64.3 185.0L70.6 188.1L76.9 191.3L83.2 194.6L89.5 198.0L95.8 201.4L102.1 204.7L108.4 207.9L114.7 211.0L121.0 213.8L127.2 216.4L133.5 218.6L139.8 220.5L146.1 222.0L152.4 223.1L158.7 223.8L165.0 224.0L171.3 223.8L177.6 223.1L183.9 222.0L190.2 220.5L196.5 218.6L202.8 216.4L209.0 213.8L215.3 211.0L221.6 207.9L227.9 204.7L234.2 201.4L240.5 198.0L246.8 194.6L253.1 191.3L259.4 188.1L265.7 185.0L272.0 182.2L278.2 179.6L284.5 177.4L290.8 175.5L297.1 174.0L303.4 172.9L309.7 172.2L316.0 172.0L316.0 224.0L309.7 223.8L303.4 223.1L297.1 222.0L290.8 220.5L284.5 218.6L278.2 216.4L272.0 213.8L265.7 211.0L259.4 207.9L253.1 204.7L246.8 201.4L240.5 198.0L234.2 194.6L227.9 191.3L221.6 188.1L215.3 185.0L209.0 182.2L202.8 179.6L196.5 177.4L190.2 175.5L183.9 174.0L177.6 172.9L171.3 172.2L165.0 172.0L158.7 172.2L152.4 172.9L146.1 174.0L139.8 175.5L133.5 177.4L127.2 179.6L121.0 182.2L114.7 185.0L108.4 188.1L102.1 191.3L95.8 194.6L89.5 198.0L83.2 201.4L76.9 204.7L70.6 207.9L64.3 211.0L58.0 213.8L51.8 216.4L45.5 218.6L39.2 220.5L32.9 222.0L26.6 223.1L20.3 223.8L14.0 224.0Z" class="wv"/>
+<text x="22" y="244" class="t">loud</text>
+<text x="89.5" y="244" class="d" text-anchor="middle">quiet</text>
+<text x="165" y="244" class="t" text-anchor="middle">loud</text>
+<text x="240.5" y="244" class="d" text-anchor="middle">quiet</text>
+<text x="308" y="244" class="t" text-anchor="end">loud</text>
+<path d="M14 22L14 268" class="wall"/>
+<path d="M316 22L316 268" class="wall"/>
+<path d="M165 284L22 284" class="ln"/><path d="M14.0 284.0L22.0 280.4L22.0 287.6Z" class="lnh"/>
+<path d="M165 284L308 284" class="ln"/><path d="M316.0 284.0L308.0 287.6L308.0 280.4Z" class="lnh"/>
+<text x="165" y="304" class="d" text-anchor="middle">6 m</text>
+</svg>
+<p class="fn d">A drone tuned to a mode swells and fades as visitors walk through the room.</p>
+<figcaption>Figure 8. First two axial modes between two walls 6 m apart, in side view. Shaded width shows sound pressure: the first mode is loud at the walls and quiet at the centre; the second is also loud at the centre and quiet at the quarter points.</figcaption>
+</figure>
+<p><b>Vestibular response.</b> Todd and Cody (<a class="cite" href="#ref-todd-2000">2000</a>) found that loud low-frequency sound, around 90 dB and above, can stimulate the saccule, an otolith organ of the inner ear, and proposed this as part of the appeal of loud dance music. Later work found the vestibular system most sensitive to low-frequency vibration near 100 Hz (<a class="cite" href="#ref-todd-2008">Todd et al., 2008</a>). This route requires levels the installation avoids. <em class="di">Design implication:</em> tactile transducers mounted under a bench or platform can deliver the felt weight of low sound at quiet listening levels.</p>
+<p><b>A near source.</b> Corner loudspeakers cannot produce the intimate distance of a whisper at the ear. <em class="di">Design implication:</em> a small speaker hidden inside an organic object, near where visitors sit or lean, adds a fifth, near source. Given the approach findings in Section 3.1, its content should be warm; an uneasy sound at that distance would be felt strongly.</p>
+</section>
+<section class="sec" id="s9">
+<h2><i>9.</i> Precedents</h2>
+<p>Several existing works test parts of this approach in public and serve as reference points for the installation (Table 3).</p>
+<div class="tw" id="table-3">
+<p class="tc"><b>Table 3.</b> <em>Precedent works and their relevance to</em> Throat</p>
+<div class="ts" tabindex="0" role="region" aria-label="Table 3. Precedent works and their relevance to Throat"><table class="t3">
+<thead><tr><th scope="col">Work</th><th scope="col">Description</th><th scope="col">Relevance</th></tr></thead><tbody>
+<tr><th scope="row">Janet Cardiff, <a href="https://nelson-atkins.org/art/exhibitions/janet-cardiff-forty-part-motet/" target="_blank" rel="noopener"><em>The Forty Part Motet</em></a> (2001)</th><td>Forty speakers in an oval, each playing one singer of Tallis’s <em>Spem in alium</em>; visitors walk among them or sit at the centre.</td><td>Near one speaker the voice is a person; at the centre it is a choir. Four corners can do this at a smaller scale.</td></tr>
+<tr><th scope="row">Diana Deutsch with Jan St. Werner, <a href="https://www.serralves.pt/en/atividades-serralves/diana-deutsch-phantom-words-spatial-in-collaboration-with-jan-st-werner/" target="_blank" rel="noopener"><em>Phantom Words Spatial</em></a></th><td>Repeated syllables distributed across many speakers.</td><td>Each visitor hears different words that were never played.</td></tr>
+<tr><th scope="row">Max Neuhaus, <em>Times Square</em> (1977)</th><td>An unsigned drone rising from a subway grate.</td><td>An unexplained sound in public space: eerie with no visual cue at all.</td></tr>
+<tr><th scope="row">Philip Beesley, <a href="https://www.thisiscolossal.com/2017/12/philip-beesley-living-architecture/" target="_blank" rel="noopener"><em>Hylozoic Ground</em></a> (2010)</th><td>Suspended mesh structures with sensors that make breathing and swallowing motions as people approach.</td><td>The closest precedent for the organic objects.</td></tr>
+<tr><th scope="row">Zimoun, sound sculptures</th><td>Many small motors driving cotton balls, wire or cardboard; the machines are the sound.</td><td>The opposite strategy: many slightly irregular machines fuse into one organic field.</td></tr>
+<tr><th scope="row">Alvin Lucier, <em>I am sitting in a room</em> (1969)</th><td>A spoken text re-recorded in one room until only its resonances remain.</td><td>The room itself as an instrument.</td></tr>
+</tbody></table></div></div>
+</section>
+<section class="sec" id="s10">
+<h2><i>10.</i> Proposed studies</h2>
+<p>The installation can double as an experiment. Table 4 pairs each design move with the theory that predicts its effect and a simple measure that can be collected during exhibition.</p>
+<div class="tw" id="table-4">
+<p class="tc"><b>Table 4.</b> <em>Proposed in-room studies</em></p>
+<div class="ts" tabindex="0" role="region" aria-label="Table 4. Proposed in-room studies"><table class="t4">
+<thead><tr><th scope="col">#</th><th scope="col">Study</th><th scope="col">Manipulation</th><th scope="col">Basis</th><th scope="col">Measure</th></tr></thead><tbody>
+<tr><td>1</td><th scope="row">Reply</th><td>The arm strikes front-left; the same knock answers from rear-right 0.5–1 s later.</td><td>Causal inference (<a class="cite" href="#ref-kording-2007">Körding et al., 2007</a>); acousmêtre (<a class="cite" href="#ref-chion-1999">Chion, 1999</a>)</td><td>“How many things were in the room?”; head turns counted on video</td></tr>
+<tr><td>2</td><th scope="row">Corner or wall</th><td>A chant from one corner, then from the middle of a wall.</td><td>Phantom-image instability (<a class="cite" href="#ref-theile-1977">Theile &amp; Plenge, 1977</a>)</td><td>Which felt like “someone” and which like “something”</td></tr>
+<tr><td>3</td><th scope="row">Phantom chant</th><td>Syllables of a Daha phrase split across the four corners.</td><td>Phantom words (<a class="cite" href="#ref-deutsch-2003">Deutsch, 2003</a>)</td><td>Visitors write the words heard; Arabic and non-Arabic speakers compared</td></tr>
+<tr><td>4</td><th scope="row">Priming</th><td>Two wall texts, one mentioning voices and ritual, one neutral.</td><td>Remez et al. (<a class="cite" href="#ref-remez-1981">1981</a>); Merckelbach &amp; van de Ven (<a class="cite" href="#ref-merckelbach-2001">2001</a>)</td><td>Proportion of visitors reporting voices</td></tr>
+<tr><td>5</td><th scope="row">Alive or panned</th><td>A sound circles smoothly, then darts, pauses and turns toward the centre.</td><td>Nielsen et al. (<a class="cite" href="#ref-nielsen-2015">2015</a>); Tremoulet &amp; Feldman (<a class="cite" href="#ref-tremoulet-2000">2000</a>)</td><td>“How alive was it?” rated 1–5</td></tr>
+<tr><td>6</td><th scope="row">Breathing objects</th><td>Objects inflate and deflate about six times a minute, with a matching sound swell.</td><td>Entrainment (<a class="cite" href="#ref-bernardi-2009">Bernardi et al., 2009</a>)</td><td>Calm rating; optional breath count from video</td></tr>
+<tr><td>7</td><th scope="row">Approach, then silence</th><td>An uneasy sound drifts in from behind for 30 s, then everything stops.</td><td>Looming (<a class="cite" href="#ref-tajadura-jimenez-2010">Tajadura-Jiménez et al., 2010</a>); pauses (<a class="cite" href="#ref-bernardi-2006">Bernardi et al., 2006</a>)</td><td>ISO pleasantness and eventfulness ratings for each part</td></tr>
+<tr><td>8</td><th scope="row">Motor heard or hidden</th><td>An object moves with its motor audible, then with the motor masked by a breath sound.</td><td>Consequential sound (<a class="cite" href="#ref-tennent-2017">Tennent et al., 2017</a>); the uncanny (<a class="cite" href="#ref-jentsch-19061997">Jentsch, 1906/1997</a>)</td><td>“Machine” versus “creature” rating</td></tr>
+<tr><td>9</td><th scope="row">Room modes</th><td>A quiet low drone tuned to a room mode.</td><td>Standing waves (Section 8)</td><td>Where visitors stop and stand</td></tr>
+</tbody></table></div></div>
+</section>
+<section class="sec" id="s11">
+<h2><i>11.</i> Limitations and ethical considerations</h2>
+<ul>
+<li><b>Strength of evidence.</b> Several findings rest on small samples or on laboratory listening over headphones; Kumar et al. (<a class="cite" href="#ref-kumar-2012">2012</a>), for example, scanned 13 participants. The infrasound account rests on a single case with mixed replications. Effects in a gallery, with free movement and social context, may be weaker or different, and the proposed studies are a way to check them.</li>
+<li><b>A safe frame.</b> Huron’s (<a class="cite" href="#ref-huron-2006">2006</a>) contrastive valence depends on a safe appraisal. A visible exit, a calm entry sound and a clear ending allow alarm to turn into pleasure; without them, the same sounds are simply stressful. High-level infrasound should be avoided entirely.</li>
+<li><b>Cultural coding of chant.</b> As the Theory notes observe, film has often coded non-Western chant as threat. Using Daha or haka material to make a room eerie risks repeating that code. Presenting the chant as the group’s own power, or placing it in the calm section of the arc, keeps it from becoming the monster.</li>
+<li><b>Research with visitors.</b> Questionnaires and video observation require informed consent, visible notice of recording and, in a university setting, approval from the relevant ethics committee.</li>
+</ul>
+</section>
+<section class="sec" id="s12">
+<h2><i>12.</i> Conclusion</h2>
+<p>Comfort in <em>Throat</em> depends less on the sound itself than on whether listeners can tell what it is, where it is, when it will recur and whether they are safe. The research reviewed here identifies specific, mostly low-level controls over each question: corner versus phantom placement, spectral content, audiovisual timing and angle, motion profile, faintness and priming, and room resonance. Leaving identity and location open together is the most direct route to the eerie, and a safe frame turns that unease into an aesthetic experience. The nine proposed studies would test whether these laboratory findings hold in the room.</p>
+</section>
+<section class="sec refs" id="ref">
+<h2>References</h2>
+<ul>
+<li id="ref-alais-2004">Alais, D., &amp; Burr, D. (2004). The ventriloquist effect results from near-optimal bimodal integration. <em>Current Biology, 14</em>(3), 257–262. <a href="https://doi.org/10.1016/j.cub.2004.01.029" target="_blank" rel="noopener">https://doi.org/10.1016/j.cub.2004.01.029</a></li>
+<li id="ref-alvarsson-2010">Alvarsson, J. J., Wiens, S., &amp; Nilsson, M. E. (2010). Stress recovery during exposure to nature sound and environmental noise. <em>International Journal of Environmental Research and Public Health, 7</em>(3), 1036–1046. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2872309" target="_blank" rel="noopener">https://doi.org/10.3390/ijerph7031036</a></li>
+<li id="ref-axelsson-2010">Axelsson, Ö., Nilsson, M. E., &amp; Berglund, B. (2010). A principal components model of soundscape perception. <em>The Journal of the Acoustical Society of America, 128</em>(5), 2836–2846. <a href="https://doi.org/10.1121/1.3493436" target="_blank" rel="noopener">https://doi.org/10.1121/1.3493436</a></li>
+<li id="ref-banks-2012">Banks, J. (2012). <em>Rorschach audio: Art and illusion for sound</em>. Strange Attractor Press.</li>
+<li id="ref-barrett-2000">Barrett, J. L. (2000). Exploring the natural foundations of religion. <em>Trends in Cognitive Sciences, 4</em>(1), 29–34. <a href="https://doi.org/10.1016/S1364-6613(99)01419-9" target="_blank" rel="noopener">https://doi.org/10.1016/S1364-6613(99)01419-9</a></li>
+<li id="ref-beesley-2010">Beesley, P. (2010). <em>Hylozoic ground</em> [Installation]. Canadian Pavilion, Venice Biennale of Architecture. <a href="https://www.thisiscolossal.com/2017/12/philip-beesley-living-architecture/" target="_blank" rel="noopener">Documentation</a></li>
+<li id="ref-bernardi-2009">Bernardi, L., Porta, C., Casucci, G., Balsamo, R., Bernardi, N. F., Fogari, R., &amp; Sleight, P. (2009). Dynamic interactions between musical, cardiovascular, and cerebral rhythms in humans. <em>Circulation, 119</em>(25), 3171–3180. <a href="https://doi.org/10.1161/CIRCULATIONAHA.108.806174" target="_blank" rel="noopener">https://doi.org/10.1161/CIRCULATIONAHA.108.806174</a></li>
+<li id="ref-bernardi-2006">Bernardi, L., Porta, C., &amp; Sleight, P. (2006). Cardiovascular, cerebrovascular, and respiratory changes induced by different types of music in musicians and non-musicians: The importance of silence. <em>Heart, 92</em>(4), 445–452. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1860846/" target="_blank" rel="noopener">https://doi.org/10.1136/hrt.2005.064600</a></li>
+<li id="ref-blesser-2007">Blesser, B., &amp; Salter, L.-R. (2007). <em>Spaces speak, are you listening? Experiencing aural architecture</em>. MIT Press.</li>
+<li id="ref-cain-2013">Cain, R., Jennings, P., &amp; Poxon, J. (2013). The development and application of the emotional dimensions of a soundscape. <em>Applied Acoustics, 74</em>(2), 232–239.</li>
+<li id="ref-cardiff-2001">Cardiff, J. (2001). <em>The forty part motet</em> [Sound installation]. <a href="https://nelson-atkins.org/art/exhibitions/janet-cardiff-forty-part-motet/" target="_blank" rel="noopener">Nelson-Atkins Museum of Art</a></li>
+<li id="ref-chion-1994">Chion, M. (1994). <em>Audio-vision: Sound on screen</em> (C. Gorbman, Trans.). Columbia University Press.</li>
+<li id="ref-chion-1999">Chion, M. (1999). <em>The voice in cinema</em> (C. Gorbman, Trans.). Columbia University Press.</li>
+<li id="ref-deutsch-2003">Deutsch, D. (2003). <em>Phantom words and other curiosities</em> [Audio CD]. Philomel Records. <a href="https://deutsch.ucsd.edu/phantom_words/" target="_blank" rel="noopener">Examples</a></li>
+<li id="ref-deutsch-nd">Deutsch, D., &amp; St. Werner, J. (n.d.). <em>Phantom words spatial</em> [Sound installation]. <a href="https://www.serralves.pt/en/atividades-serralves/diana-deutsch-phantom-words-spatial-in-collaboration-with-jan-st-werner/" target="_blank" rel="noopener">Serralves Foundation</a></li>
+<li id="ref-ferri-2015">Ferri, F., Tajadura-Jiménez, A., Väljamäe, A., Vastano, R., &amp; Costantini, M. (2015). Emotion-inducing approaching sounds shape the boundaries of multisensory peripersonal space. <em>Neuropsychologia, 70</em>, 468–475. <a href="https://discovery.ucl.ac.uk/id/eprint/1464805/" target="_blank" rel="noopener">UCL Discovery</a></li>
+<li id="ref-fisher-2016">Fisher, M. (2016). <em>The weird and the eerie</em>. Repeater Books.</li>
+<li id="ref-gerzon-1985">Gerzon, M. A. (1985). Ambisonics in multichannel broadcasting and video. <em>Journal of the Audio Engineering Society, 33</em>(11), 859–871.</li>
+<li id="ref-guthrie-1993">Guthrie, S. E. (1993). <em>Faces in the clouds: A new theory of religion</em>. Oxford University Press.</li>
+<li id="ref-huron-2006">Huron, D. (2006). <em>Sweet anticipation: Music and the psychology of expectation</em>. MIT Press.</li>
+<li id="ref-iso-2018">International Organization for Standardization. (2018). <em>Acoustics — Soundscape — Part 2: Data collection and reporting requirements</em> (ISO/TS 12913-2:2018).</li>
+<li id="ref-iso-2019">International Organization for Standardization. (2019). <em>Acoustics — Soundscape — Part 3: Data analysis</em> (ISO/TS 12913-3:2019).</li>
+<li id="ref-jentsch-19061997">Jentsch, E. (1997). On the psychology of the uncanny (R. Sellars, Trans.). <em>Angelaki, 2</em>(1), 7–16. (Original work published 1906)</li>
+<li id="ref-kaplan-1995">Kaplan, S. (1995). The restorative benefits of nature: Toward an integrative framework. <em>Journal of Environmental Psychology, 15</em>(3), 169–182.</li>
+<li id="ref-kording-2007">Körding, K. P., Beierholm, U., Ma, W. J., Quartz, S., Tenenbaum, J. B., &amp; Shams, L. (2007). Causal inference in multisensory perception. <em>PLoS ONE, 2</em>(9), e943. <a href="https://doi.org/10.1371/journal.pone.0000943" target="_blank" rel="noopener">https://doi.org/10.1371/journal.pone.0000943</a></li>
+<li id="ref-kumar-2012">Kumar, S., von Kriegstein, K., Friston, K., &amp; Griffiths, T. D. (2012). Features versus feelings: Dissociable representations of the acoustic features and valence of aversive sounds. <em>The Journal of Neuroscience, 32</em>(41), 14184–14192. <a href="https://doi.org/10.1523/JNEUROSCI.1759-12.2012" target="_blank" rel="noopener">https://doi.org/10.1523/JNEUROSCI.1759-12.2012</a></li>
+<li id="ref-litovsky-1999">Litovsky, R. Y., Colburn, H. S., Yost, W. A., &amp; Guzman, S. J. (1999). The precedence effect. <em>The Journal of the Acoustical Society of America, 106</em>(4), 1633–1654.</li>
+<li id="ref-lucier-1969">Lucier, A. (1969). <em>I am sitting in a room</em> [Sound work].</li>
+<li id="ref-mcanally-2014">McAnally, K. I., &amp; Martin, R. L. (2014). Sound localization with head movement: Implications for 3-D audio displays. <em>Frontiers in Neuroscience, 8</em>, 210. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4130110" target="_blank" rel="noopener">PMC</a></li>
+<li id="ref-mckenzie-nd">McKenzie, A. R., &amp; Flindell, I. H. (n.d.). Time-intensity trading in stereophony. <em>Proceedings of the Institute of Acoustics</em>. <a href="https://www.ioa.org.uk/system/files/publications/AR%20MCKENZIE%20IH%20FLINDELL%20TIME-INTENSITY%20TRADING%20IN%20STEREOPHONY.pdf" target="_blank" rel="noopener">PDF</a></li>
+<li id="ref-merckelbach-2001">Merckelbach, H., &amp; van de Ven, V. (2001). Another White Christmas: Fantasy proneness and reports of “hallucinatory experiences” in undergraduate students. <em>Journal of Behavior Therapy and Experimental Psychiatry, 32</em>(3), 137–144.</li>
+<li id="ref-mori-19702012">Mori, M. (2012). The uncanny valley (K. F. MacDorman &amp; N. Kageki, Trans.). <em>IEEE Robotics &amp; Automation Magazine, 19</em>(2), 98–100. (Original work published 1970)</li>
+<li id="ref-neuhaus-1977">Neuhaus, M. (1977). <em>Times Square</em> [Sound installation]. New York, NY.</li>
+<li id="ref-nielsen-2015">Nielsen, R. H., Vuust, P., &amp; Wallentin, M. (2015). Perception of animacy from the motion of a single sound object. <em>Perception, 44</em>(2), 183–197. <a href="https://doi.org/10.1068/p7688" target="_blank" rel="noopener">https://doi.org/10.1068/p7688</a></li>
+<li id="ref-recanzone-1998">Recanzone, G. H. (1998). Rapidly induced auditory plasticity: The ventriloquism aftereffect. <em>Proceedings of the National Academy of Sciences, 95</em>(3), 869–875. <a href="https://doi.org/10.1073/pnas.95.3.869" target="_blank" rel="noopener">https://doi.org/10.1073/pnas.95.3.869</a></li>
+<li id="ref-remez-1981">Remez, R. E., Rubin, P. E., Pisoni, D. B., &amp; Carrell, T. D. (1981). Speech perception without traditional speech cues. <em>Science, 212</em>(4497), 947–950. <a href="https://doi.org/10.1126/science.7233191" target="_blank" rel="noopener">https://doi.org/10.1126/science.7233191</a></li>
+<li id="ref-russell-1980">Russell, J. A. (1980). A circumplex model of affect. <em>Journal of Personality and Social Psychology, 39</em>(6), 1161–1178. <a href="https://doi.org/10.1037/h0077714" target="_blank" rel="noopener">https://doi.org/10.1037/h0077714</a></li>
+<li id="ref-schafer-1977">Schafer, R. M. (1977). <em>The tuning of the world</em>. Knopf.</li>
+<li id="ref-scholl-2000">Scholl, B. J., &amp; Tremoulet, P. D. (2000). Perceptual causality and animacy. <em>Trends in Cognitive Sciences, 4</em>(8), 299–309.</li>
+<li id="ref-sokolov-1963">Sokolov, E. N. (1963). <em>Perception and the conditioned reflex</em>. Pergamon Press.</li>
+<li id="ref-tajadura-jimenez-2010">Tajadura-Jiménez, A., Väljamäe, A., Asutay, E., &amp; Västfjäll, D. (2010). Embodied auditory perception: The emotional impact of approaching and receding sound sources. <em>Emotion, 10</em>(2), 216–229. <a href="https://doi.org/10.1037/a0018422" target="_blank" rel="noopener">https://doi.org/10.1037/a0018422</a></li>
+<li id="ref-tandy-1998">Tandy, V., &amp; Lawrence, T. R. (1998). The ghost in the machine. <em>Journal of the Society for Psychical Research, 62</em>(851), 360–364.</li>
+<li id="ref-tennent-2017">Tennent, H., Moore, D., Jung, M., &amp; Ju, W. (2017). Good vibrations: How consequential sounds affect perception of robotic arms. In <em>Proceedings of the 26th IEEE International Symposium on Robot and Human Interactive Communication (RO-MAN)</em> (pp. 928–935). IEEE. <a href="https://interplay.infosci.cornell.edu/assets/papers/vibrations.pdf" target="_blank" rel="noopener">PDF</a></li>
+<li id="ref-theile-1977">Theile, G., &amp; Plenge, G. (1977). Localization of lateral phantom sources. <em>Journal of the Audio Engineering Society, 25</em>(4), 196–200. <a href="https://hauptmikrofon.de/theile/1977-1_Lateral-phantom-sources_JAES-1976.pdf" target="_blank" rel="noopener">PDF</a></li>
+<li id="ref-todd-2000">Todd, N. P. M., &amp; Cody, F. W. (2000). Vestibular responses to loud dance music: A physiological basis of the “rock and roll threshold”? <em>The Journal of the Acoustical Society of America, 107</em>(1), 496–500.</li>
+<li id="ref-todd-2008">Todd, N. P. M., Rosengren, S. M., &amp; Colebatch, J. G. (2008). Tuning and sensitivity of the human vestibular system to low-frequency vibration. <em>Neuroscience Letters, 444</em>(1), 36–41.</li>
+<li id="ref-tremoulet-2000">Tremoulet, P. D., &amp; Feldman, J. (2000). Perception of animacy from the motion of a single object. <em>Perception, 29</em>(8), 943–951. <a href="https://doi.org/10.1068/p3101" target="_blank" rel="noopener">https://doi.org/10.1068/p3101</a></li>
+<li id="ref-tremoulet-2006">Tremoulet, P. D., &amp; Feldman, J. (2006). The influence of spatial context and the role of intentionality in the interpretation of animacy from motion. <em>Perception &amp; Psychophysics, 68</em>(6), 1047–1058.</li>
+<li id="ref-truax-1999">Truax, B. (Ed.). (1999). <em>Handbook for acoustic ecology</em> (2nd ed.). Cambridge Street Publishing. <a href="https://www.sfu.ca/sonic-studio-webdav/handbook/Precedence_Effect.html" target="_blank" rel="noopener">Precedence effect entry</a></li>
+<li id="ref-vroomen-2010">Vroomen, J., &amp; Keetels, M. (2010). Perception of intersensory synchrony: A tutorial review. <em>Attention, Perception, &amp; Psychophysics, 72</em>(4), 871–884. <a href="https://doi.org/10.3758/APP.72.4.871" target="_blank" rel="noopener">https://doi.org/10.3758/APP.72.4.871</a></li>
+<li id="ref-wallach-1940">Wallach, H. (1940). The role of head movements and vestibular and visual cues in sound localization. <em>Journal of Experimental Psychology, 27</em>(4), 339–368.</li>
+<li id="ref-wightman-1999">Wightman, F. L., &amp; Kistler, D. J. (1999). Resolution of front–back ambiguity in spatial hearing by listener and source movement. <em>The Journal of the Acoustical Society of America, 105</em>(5), 2841–2853.</li>
+<li id="ref-zahorik-2005">Zahorik, P., Brungart, D. S., &amp; Bronkhorst, A. W. (2005). Auditory distance perception in humans: A summary of past and present research. <em>Acta Acustica united with Acustica, 91</em>(3), 409–420.</li>
+<li id="ref-zimoun-nd">Zimoun. (n.d.). <em>Sound sculptures and installations</em> [Series of works].</li>
+</ul>
+</section>
+</main>
+</div>
+<button class="btn back" id="back" type="button" hidden>Back to text</button>
+<script>
+const root = document.documentElement, $ = id => document.getElementById(id);
+// light and dark, as on the Chant page
+const themeBtn = $('theme'), mq = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+const themeLabel = () => { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; };
+themeBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; themeLabel(); });
+mq.addEventListener('change', themeLabel);
+themeLabel();
+// Jumps inside the page replace the address instead of adding to the browser's history, so Back in the gallery still leaves the page.
+// A jump to a reference offers the way back to the sentence it came from.
+const back = $('back'); let from = null;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  from = a.classList.contains('cite') ? { y: scrollY, a } : null;
+  back.hidden = !from;
+  location.replace(a.getAttribute('href'));
+});
+back.addEventListener('click', () => { if (from) { scrollTo(0, from.y); from.a.focus({ preventScroll: true }); } back.hidden = true; });
+// mark the section being read in the contents list
+const links = new Map([...document.querySelectorAll('.toc a')].map(a => [a.hash.slice(1), a])), secs = [...links.keys()].map($);
+function mark() {
+  let cur = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * 0.3) cur = s;
+  if (innerHeight + scrollY >= root.scrollHeight - 2) cur = secs[secs.length - 1];
+  for (const [id, a] of links) id === cur.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+}
+let queued = false;
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mark(); }); } }, { passive: true });
+mark();
+</script>
+</body></html>
