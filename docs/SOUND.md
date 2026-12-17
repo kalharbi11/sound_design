@@ -88,7 +88,7 @@ Measured 2026-12-17 on the PC (i7-14700HX), engine alone in Node, median block a
 | Engine | far | middle | near |
 |---|---|---|---|
 | Before (workshop `30d6261d`, 4 lead voices) | 47% | 49% | 48% |
-| Now (workshop `ace2ee45`, 2 lead voices) | 24% | 25% | 25% |
+| Now (workshop `6ce453fb`, 2 lead voices) | 23% | 25% | 25% |
 
 Two changes made the difference, and neither changes the sound in a way anyone can hear:
 - **The engine.** Filters that ring down in silence fall into tiny "denormal" numbers, which WebAssembly can't round to zero
@@ -105,12 +105,12 @@ laptop may still not keep up; that hasn't been tried.** SIMD needs Safari 16.4 o
 
 ## The engine
 `public/sound/wirescape.wasm` (7.0 MB, 4.9 MB compressed) is built from `app/` in `C:\Users\khalid\wirescape-workshop` at commit
-`ace2ee453ecf0f2a90e6aaafd334e6a63ce32391` with Emscripten 3.1.74, every module included, no changes. 4.5 MB of it is Sound Field's six recordings.
+`6ce453fbc04a97e504bd2ea26e15b4aa637fb991` with Emscripten 3.1.74, every module included, no changes. 4.5 MB of it is Sound Field's six recordings.
 (The gallery used to patch the engine so it empties a queue of note events; the workshop does that itself now.)
 
 To build, in Git Bash from an empty folder outside the workshop:
 
-    git -C C:/Users/khalid/wirescape-workshop archive ace2ee45 app | tar x
+    git -C C:/Users/khalid/wirescape-workshop archive 6ce453fb app | tar x
     source C:/Users/khalid/emsdk/emsdk_env.sh
     emcmake cmake -S app/targets/web -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
