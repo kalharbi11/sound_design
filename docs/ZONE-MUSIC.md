@@ -58,9 +58,12 @@ Three tracks with their own effects. Numbers are module ids.
 
 ```
 PAD      chord notes -> voice 10 -> filter 12 -> amp 13 -> ensemble 14 -> reverb 15 -> low cut 16 -> EQ 17 --+
-LEAD     melody ------> voice 30 -> filter 32 -> amp 33 -> tape echo 34 -> low cut 36 -> EQ 37 --------------+-> mix 40-43 -> limiter 44 -> out
-SAMPLES  Sound Field 128 -+-> saturator 143 -> resonator 146 -> A --+
-                          +-------------- clean --------------> B --+- mixer 148 -> blur 129 -> stereo 116 -> filter 118 -> out
+LEAD     melody ------> voice 30 -> filter 32 -> amp 33 -> tape echo 34 -> low cut 36 -> EQ 37 --------------+-> mix 40-43 --+
+SAMPLES  Sound Field 128 -+-> saturator 143 -> resonator 146 -> A --+                                                        |
+                          +-------------- clean --------------> B --+- mixer 148 -> blur 129 -> stereo 116 -> filter 118     |
+                                                                         -> gentle compressor 149 -> mix 150-151 <-----------+
+                                                                                                          |
+                                                                                              limiter 44 -> out
 ```
 
 **Mixer 148 is the main zone effect.**
@@ -70,7 +73,11 @@ SAMPLES  Sound Field 128 -+-> saturator 143 -> resonator 146 -> A --+
   knob itself at 0, because the macro adds to it.
 
 Worth knowing:
-- The samples don't go through the limiter. They join the rest at the output.
+- All three tracks go through one limiter, so nothing can pass -0.38 dB. It is a safety net: in the measurements below it never had to act.
+- The samples' compressor (149) only works on the loud moments in near: 5.5 dB at most, usually nothing.
+- `level_b` on mixers 150 and 151 is the samples' level. 0.229 cancels the limiter's 12.8 dB input gain, so change the two together.
+- Pad and lead share the octave from middle C. In middle they were equally loud from 240 to 310 Hz, which sounded muddy, so the pad's EQ dips
+  5 dB at 285 Hz and the lead's low cut is at 90 Hz.
 - The sequencer's root note plays nothing here: its voice was deleted. The notes still pass through, so nothing needs changing.
 - Modules 21, 113, 114, 124, 125 and 134 end nowhere. They can go from the game's copy to save processor time, not from the original.
 
@@ -95,20 +102,20 @@ Worth knowing:
 6. **Check the load** on a weak laptop and a phone. This patch has never run in a browser.
 
 ## Measured, not judged by ear
-Rendered silently on the desktop engine, 33 s per zone, with the zones above. Mixer 148 A settled at 0, 0.10 and 0.50. No clipping, no crackle.
+Rendered silently on the desktop engine, 60 s per zone. Mixer 148 A settled at 0, 0.10 and 0.50. No clipping, no crackle.
 
 | | far | middle | near |
 |---|---|---|---|
-| Whole song, average L / R (dB) | -30 / -26 | -31 / -29 | -22 / -24 |
-| Highest peak (dB) | -12 | -15 | -2.4 |
-| Samples track alone, average L / R (dB) | -68 / -62 | -40 / -38 | -23 / -25 |
+| Whole song, average L / R (dB) | -31 / -27 | -32 / -30 | -25 / -27 |
+| Highest peak (dB) | -13 | -12 | -5.7 |
+| Samples track alone, average L / R (dB) | -63 / -57 | -40 / -37 | -26 / -29 |
 
-- **Near is about 8 dB louder on the left and 6 dB on the right with the dark samples than without them**, and its peak is close to the maximum. The samples skip the limiter,
-  so raising A past 0.50 may clip.
-- **The clean samples are very quiet in far**, over 35 dB below the pad.
+Near is louder than the other zones because of the dark samples.
+
+## Settled with the owner
+- This replaces "C minor slow" in the hall.
+- The clean samples stay at 0.40 in every zone; they are background that blends in.
+- The samples stay in the engine for now (4.5 MB). The owner plans to replace them with fewer or lighter ones for the website.
 
 ## To settle with the owner
-- Is the jump in loudness at near wanted, or should the samples go through the limiter too?
-- Should the clean samples be easier to hear in far?
 - Should zones switch at their edges, as now, or should some macros follow `nearness` smoothly?
-- Does this replace "C minor slow" in the hall, or play beside it?

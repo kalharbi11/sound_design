@@ -136,12 +136,12 @@
       "parameters": {
         "low_freq": 250,
         "low_gain": -2,
-        "mid_freq": 450,
-        "mid_gain": -2,
-        "mid_q": 0.7,
+        "mid_freq": 285,
+        "mid_gain": -5,
+        "mid_q": 1.1,
         "high_freq": 5000,
         "high_gain": 0,
-        "output": -4
+        "output": -3.5
       }
     },
     {
@@ -243,7 +243,7 @@
       "module": "essentials.mix_filter",
       "version": 1,
       "parameters": {
-        "hp_freq": 45.31137840328746,
+        "hp_freq": 90,
         "lp_freq": 566.9286225507822,
         "slope": 0
       }
@@ -902,6 +902,38 @@
         "level_a": 0,
         "level_b": 0.4037038167317708
       }
+    },
+    {
+      "id": 149,
+      "module": "essentials.compressor",
+      "version": 1,
+      "parameters": {
+        "threshold": -14,
+        "ratio": 2,
+        "attack": 10,
+        "release": 200,
+        "knee": 6,
+        "makeup": 0,
+        "mix": 1
+      }
+    },
+    {
+      "id": 150,
+      "module": "essentials.mixer",
+      "version": 2,
+      "parameters": {
+        "level_a": 1,
+        "level_b": 0.2291
+      }
+    },
+    {
+      "id": 151,
+      "module": "essentials.mixer",
+      "version": 2,
+      "parameters": {
+        "level_a": 1,
+        "level_b": 0.2291
+      }
     }
   ],
   "connections": [
@@ -1419,7 +1451,7 @@
     {
       "kind": "signal",
       "from": {
-        "module": 42,
+        "module": 150,
         "port": "audio"
       },
       "to": {
@@ -1430,7 +1462,7 @@
     {
       "kind": "signal",
       "from": {
-        "module": 43,
+        "module": 151,
         "port": "audio"
       },
       "to": {
@@ -1480,28 +1512,6 @@
       "to": {
         "module": 118,
         "port": "right"
-      }
-    },
-    {
-      "kind": "signal",
-      "from": {
-        "module": 118,
-        "port": "left"
-      },
-      "to": {
-        "module": 25,
-        "port": "in3"
-      }
-    },
-    {
-      "kind": "signal",
-      "from": {
-        "module": 118,
-        "port": "right"
-      },
-      "to": {
-        "module": 25,
-        "port": "in4"
       }
     },
     {
@@ -1694,6 +1704,72 @@
         "port": "level_a"
       },
       "amount": 0.5
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 118,
+        "port": "left"
+      },
+      "to": {
+        "module": 149,
+        "port": "left"
+      }
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 118,
+        "port": "right"
+      },
+      "to": {
+        "module": 149,
+        "port": "right"
+      }
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 42,
+        "port": "audio"
+      },
+      "to": {
+        "module": 150,
+        "port": "a"
+      }
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 149,
+        "port": "left"
+      },
+      "to": {
+        "module": 150,
+        "port": "b"
+      }
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 43,
+        "port": "audio"
+      },
+      "to": {
+        "module": 151,
+        "port": "a"
+      }
+    },
+    {
+      "kind": "signal",
+      "from": {
+        "module": 149,
+        "port": "right"
+      },
+      "to": {
+        "module": 151,
+        "port": "b"
+      }
     }
   ],
   "ui": {
@@ -1873,6 +1949,18 @@
       "148": [
         6106,
         3391
+      ],
+      "149": [
+        8700,
+        2100
+      ],
+      "150": [
+        6992,
+        700
+      ],
+      "151": [
+        6992,
+        1100
       ]
     },
     "labels": {
@@ -1901,7 +1989,10 @@
       "44": "LIMITER",
       "101": "Sequencer",
       "102": "Macros from the zones",
-      "103": "Zones"
+      "103": "Zones",
+      "149": "SAMPLES gentle compressor",
+      "150": "MIX + samples, left",
+      "151": "MIX + samples, right"
     },
     "portsShown": {
       "25": {
