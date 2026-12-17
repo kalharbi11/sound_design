@@ -40,17 +40,9 @@ Needs Node.js, nothing else to install. Shop and the script run on the same comp
 Macros and density start moving when you enter. The notes change at the next chord, or after 16 steps if the chord is longer, starting on the chord of the new zone that shares the most notes
 with the old one. Shared notes keep sounding; the others move to the nearest place. Tick "Change the notes at once" to skip the wait.
 
-## For whoever puts it in the game
-The chosen patch, its zones and what is left to do: `docs/ZONE-MUSIC.md` in the gallery. In general:
-
-Nothing is connected to the game yet. `sequencer.js` has no clock, network or browser calls, so it can run in `public/sound/processor.js`:
-- Each block: `events = sequencer.advance(frames / sampleRate)`. On a zone change: `sequencer.go(name)`. The starter zones are named like
-  those in `src/zones.js`.
-- The game refuses OSC modules. In the game's copy of the patch, replace **Sequencer** with a MIDI In (`config.endpoint` `root`, `chord`,
-  `melody`) and a MIDI to CV per part: root mono with legato and 1 voice, chord 6 voices, melody 4. Announce the three names with the
-  `web.midiSources` command and send the events with `wsw_midi`.
-- Remove **Macros from the zones** (recable anything else it feeds) and set `knob1` to `knob8` of **Zones** to `sequencer.macros`.
-- `seconds` is the same as `glide` in `sound.turn()`: 95% of the way there in that time.
+## In the game
+The gallery plays `sequencer.js`, `zones.json` and `patches/zones-three-tracks.json` from this folder: `docs/ZONE-MUSIC.md` and `docs/SOUND.md` in the
+gallery explain how. After changing that patch, run `node src/sound/make-patch.mjs` there to remake the game's copy.
 
 ## Files
 `sequencer.js` the logic · `zones.json` the score · `options.json` the ideas to flip through · `designer.mjs`, `designer.html` the script and its page · `make-patches.py` made `zones-c-minor-slow.json` and `zones-blank.json`
