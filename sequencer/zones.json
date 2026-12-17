@@ -2,7 +2,7 @@
   "tempo": 60,
   "macros": [
     "Brightness",
-    "Echo",
+    "Dark samples",
     "Space",
     "Grit",
     "Drone",
@@ -13,11 +13,11 @@
   "zones": {
     "far": {
       "key": "C",
-      "scale": "minor",
-      "chords": "1 6 3 7",
-      "chordNotes": 3,
-      "stepsPerChord": 16,
-      "melody": "5 - - - . . . . 3? - - . . . . .",
+      "scale": "major",
+      "chords": "1:5,9,13 1:5,9,11",
+      "chordNotes": 4,
+      "stepsPerChord": 40,
+      "melody": ".",
       "density": 0.2,
       "parts": {
         "root": true,
@@ -26,47 +26,48 @@
       },
       "macros": [
         {
-          "value": 0.3,
+          "value": 0.655,
           "seconds": 6
         },
         {
-          "value": 0.6,
+          "value": 0,
           "seconds": 8
         },
         {
-          "value": 0.7,
+          "value": 0.895,
           "seconds": 8
         },
         {
-          "value": 0.7,
+          "value": 0.305,
           "seconds": 6
         },
         {
-          "value": 0.8,
+          "value": 0.715,
           "seconds": 6
         },
         {
-          "value": 0.25,
+          "value": 0.595,
           "seconds": 6
         },
         {
-          "value": 0.3,
+          "value": 0.045,
           "seconds": 4
         },
         {
-          "value": 0.2,
+          "value": 0.785,
           "seconds": 6
         }
-      ]
+      ],
+      "leadOctave": 0
     },
     "middle": {
-      "key": "F",
+      "key": "C",
       "scale": "minor",
-      "chords": "1 4 6 5",
+      "chords": "1:5,9,b13 1:5,9,#11",
       "chordNotes": 3,
-      "stepsPerChord": 16,
-      "melody": "5 - . 3? . . 8 - . . 2?? - 3? - . .",
-      "density": 0.5,
+      "stepsPerChord": 28,
+      "melody": "1 - . . 1 - . . . . . . . . . .",
+      "density": 0.1,
       "parts": {
         "root": true,
         "chord": true,
@@ -74,47 +75,48 @@
       },
       "macros": [
         {
-          "value": 0.5,
+          "value": 0.495,
           "seconds": 5
         },
         {
-          "value": 0.45,
+          "value": 0.1,
           "seconds": 6
         },
         {
-          "value": 0.5,
+          "value": 0.875,
           "seconds": 6
         },
         {
-          "value": 0.8,
+          "value": 0.585,
           "seconds": 5
         },
         {
-          "value": 0.7,
+          "value": 0.945,
           "seconds": 5
         },
         {
-          "value": 0.5,
+          "value": 0.405,
           "seconds": 5
         },
         {
-          "value": 0.5,
+          "value": 0.175,
           "seconds": 3
         },
         {
-          "value": 0.45,
+          "value": 0.595,
           "seconds": 5
         }
-      ]
+      ],
+      "leadOctave": -1
     },
     "near": {
-      "key": "Eb",
-      "scale": "major",
-      "chords": "1 6 4 5",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "b5:1,4,5 b5:1,4,3",
       "chordNotes": 3,
-      "stepsPerChord": 16,
-      "melody": "5 . 8? . 3 - 9?? . 10 . 8? . 5 . 3?? 2???",
-      "density": 0.9,
+      "stepsPerChord": 20,
+      "melody": "1 . 5 . . . . . . . . 1 . . . . . . . . . .",
+      "density": 0.28,
       "parts": {
         "root": true,
         "chord": true,
@@ -122,38 +124,39 @@
       },
       "macros": [
         {
-          "value": 0.8,
+          "value": 0.155,
           "seconds": 4
         },
         {
-          "value": 0.3,
+          "value": 0.5,
           "seconds": 5
         },
         {
-          "value": 0.35,
+          "value": 0.825,
           "seconds": 5
+        },
+        {
+          "value": 0.945,
+          "seconds": 4
         },
         {
           "value": 0.9,
           "seconds": 4
         },
         {
-          "value": 0.6,
+          "value": 0.275,
           "seconds": 4
         },
         {
-          "value": 0.7,
-          "seconds": 4
-        },
-        {
-          "value": 0.75,
+          "value": 0.465,
           "seconds": 2
         },
         {
-          "value": 0.6,
+          "value": 0.905,
           "seconds": 4
         }
-      ]
+      ],
+      "leadOctave": -2
     }
   }
 }

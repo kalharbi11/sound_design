@@ -7,9 +7,10 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { exec } from 'node:child_process';
 import { Sequencer, PITCHES, SCALES, checkScore } from './sequencer.js';
 
-const OSC_PORT = 9050; // the OSC In modules in the patches listen here
+const OSC_PORT = Number(process.env.OSC ?? 9050); // the OSC In modules in the patches listen here
 const PAGE_PORT = Number(process.env.PORT ?? 5199);
 const file = process.env.ZONES ?? new URL('./zones.json', import.meta.url);
+const optionsFile = new URL('./options.json', import.meta.url); // the ideas to click through, read again for every page load
 const score = JSON.parse(readFileSync(file, 'utf8'));
 checkScore(score);
 const sequencer = new Sequencer(score);
@@ -101,13 +102,15 @@ function save() {
   renameSync(draft, file); // never leaves half a file
 }
 const actions = {
-  /** Replace the score. A refused one changes nothing. `touched` is a macro being turned in the zone that plays. */
-  score({ score: next, touched }) {
+  /** Replace the score. A refused one changes nothing. `touched` is a macro being turned in the zone that plays; `restart` plays the
+   *  notes from the beginning, for flipping through options. */
+  score({ score: next, touched, restart }) {
     checkScore(next);
     Object.assign(score, next);
     if (!score.zones[sequencer.zoneName]) { silence(); sequencer.zoneName = Object.keys(score.zones)[0]; sequencer.chordStep = 0; }
     if (!score.zones[sequencer.target]) sequencer.target = sequencer.zoneName;
     if (Number.isInteger(touched)) sequencer.touch(touched);
+    if (restart) sequencer.restart();
     clearTimeout(saving);
     saving = setTimeout(save, 400);
   },
@@ -122,6 +125,7 @@ const server = createServer(async (request, response) => {
   if (request.headers.host !== here || (request.headers.origin && request.headers.origin !== 'http://' + here)) return json(403, { error: 'Open http://' + here });
   if (request.method === 'GET' && request.url === '/') return reply(200, 'text/html; charset=utf-8', readFileSync(new URL('./designer.html', import.meta.url)));
   if (request.method === 'GET' && request.url === '/score') return json(200, { score, keys: PITCHES, scales: Object.keys(SCALES) });
+  if (request.method === 'GET' && request.url === '/options') return reply(200, 'application/json', readFileSync(optionsFile));
   if (request.method === 'GET' && request.url === '/now') return json(200, { on: playing, ...sequencer.describe() });
   const action = request.method === 'POST' && Object.hasOwn(actions, request.url.slice(1)) && actions[request.url.slice(1)];
   if (!action) return json(404, { error: 'Not found' });

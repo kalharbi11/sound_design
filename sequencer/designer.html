@@ -49,6 +49,10 @@
   #steps i.now { box-shadow: inset 0 -4px var(--sound); }
   #steps i.beat { border-left: 2px solid var(--soft); }
 
+  .options { background: var(--slab); padding: 16px 20px; margin-bottom: 28px; }
+  .options select { flex: 1; min-width: 0; max-width: 420px; }
+  .options p { margin: 10px 0 0; min-height: 22px; }
+
   .macro { display: grid; grid-template-columns: 128px minmax(0, 1fr) 46px 76px; gap: 12px; align-items: center; margin-bottom: 9px; }
   .macro > input { width: 100%; }
   .heads { color: var(--soft); font-size: 14px; margin-bottom: 6px; }
@@ -80,16 +84,23 @@
     <button class="plain" id="rename">Rename</button>
     <button class="plain" id="remove">Remove</button>
   </div>
+  <section class="options" id="options" hidden>
+    <h2 id="optionsTitle"></h2>
+    <div class="row"><button class="plain" id="previous" aria-label="Previous option">&#9664;</button><select id="option" aria-label="Option"></select>
+      <button class="plain" id="next" aria-label="Next option">&#9654;</button><button class="plain" id="everywhere">Use this idea in every zone</button></div>
+    <p id="about" aria-live="polite"></p>
+  </section>
   <div class="desk">
     <section>
       <h2>Notes</h2>
       <div class="field"><label for="key">Key</label><div class="row"><select id="key"></select><select id="scale" aria-label="Scale"></select></div></div>
       <div class="field"><label for="chords">Chords</label><input type="text" id="chords" spellcheck="false">
-        <span class="hint">Scale degrees, 1 to 7. They stay in key when the key changes.</span></div>
+        <span class="hint"><b>1</b> to <b>7</b> are the scale's own chords. <b>1:5,9,b3</b> writes one out: the bass, then up to four notes, all counted from the key.</span></div>
       <div class="field"><label for="stepsPerChord">Chord length</label><div class="row"><span><input type="number" id="stepsPerChord" min="1" max="128"> steps</span>
         <label><input type="checkbox" id="sevenths">Four-note chords</label></div><span class="hint" id="length"></span></div>
       <div class="field"><label for="melody">Melody</label><input type="text" id="melody" spellcheck="false"><div id="steps"></div>
-        <span class="hint">1, 3 and 5 are in the chord, 8 is an octave up, <b>.</b> is silence, <b>-</b> holds. A <b>?</b> makes a note optional, up to three.</span></div>
+        <span class="hint">1, 3 and 5 are in the chord, 8 is an octave up, <b>.</b> is silence, <b>-</b> holds. Over a written chord, they count from the key. A <b>?</b> makes a note optional, up to three.</span></div>
+      <div class="field"><label for="leadOctave">Melody octave</label><div><input type="number" id="leadOctave" min="-2" max="1"></div></div>
       <div class="field"><label for="density">Density</label><div class="row"><input type="range" id="density" min="0" max="1" step="0.01" style="flex:1"><output id="densityOut"></output></div>
         <span class="hint">How many optional notes play: one ? needs 0.25, two 0.5, three 0.75.</span></div>
       <div class="field"><span>Parts</span><div class="row" id="parts"></div></div>
@@ -116,17 +127,18 @@ const zone = () => score.zones[here];
 const say = (text) => { $('note').textContent = text; };
 
 /** Send the score. If it is refused, mark the field and keep what was typed, so it can be corrected. */
-async function change(input, touched) {
-  const error = await post('score', { score, touched });
+async function change(input, touched, restart) {
+  const error = await post('score', { score, touched, restart });
   input?.setAttribute('aria-invalid', !!error);
   say(error);
-  if (!error) { drawFloor(); drawSteps(); }
+  if (!error) { drawFloor(); drawSteps(); drawOption(); }
 }
 
 for (const k of keys) $('key').append(make('option', { textContent: k }));
 for (const s of scales) $('scale').append(make('option', { textContent: s }));
 for (const id of ['key', 'scale', 'chords', 'melody']) $(id).oninput = (e) => { zone()[id] = e.target.value; change(e.target); };
 $('stepsPerChord').oninput = (e) => { zone().stepsPerChord = e.target.valueAsNumber; change(e.target); };
+$('leadOctave').oninput = (e) => { zone().leadOctave = e.target.valueAsNumber; change(e.target); };
 $('sevenths').onchange = (e) => { zone().chordNotes = e.target.checked ? 4 : 3; change(e.target); };
 $('density').oninput = (e) => { zone().density = e.target.valueAsNumber; $('densityOut').textContent = zone().density.toFixed(2); change(e.target); };
 $('tempo').oninput = (e) => { score.tempo = e.target.valueAsNumber; change(e.target); };
@@ -144,8 +156,48 @@ score.macros.forEach((_, i) => {
   $('macros').append(row);
 });
 
+// --- Options: sets of notes to flip through, from options.json. They never touch the macros or the parts.
+const response = await fetch('/options');
+const options = response.ok ? await response.json() : {};
+if (!response.ok) say('Close the script\'s window and start start.cmd again to get the options.');
+const fields = ['key', 'scale', 'chords', 'chordNotes', 'stepsPerChord', 'melody', 'leadOctave'];
+const picked = {}; // zone -> the option last chosen, so the arrows carry on from it after an edit
+const stage = (name) => Object.keys(options).find((s) => name.startsWith(s));
+const same = (option, z) => fields.every((f) => (option[f] ?? 0) === (z[f] ?? 0));
+const use = (option, name) => { for (const f of fields) score.zones[name][f] = option[f]; picked[name] = option.name; };
+function drawOption() {
+  const list = options[stage(here)];
+  $('options').hidden = !list;
+  if (!list) return;
+  const exact = list.find((o) => same(o, zone()));
+  const option = exact ?? list.find((o) => o.name === picked[here]);
+  $('optionsTitle').textContent = `Options for ${here}`;
+  $('option').replaceChildren(...(option ? [] : [make('option', { value: '', textContent: 'Your own notes' })]),
+    ...list.map((o, i) => make('option', { value: o.name, textContent: `${i + 1}. ${o.name}${o === option && !exact ? ' (edited)' : ''}` })));
+  $('option').value = option?.name ?? '';
+  $('about').textContent = option?.about ?? 'Choosing an option replaces the notes of this zone. The macros stay as they are.';
+  $('everywhere').disabled = !option;
+}
+async function choose(option) { use(option, here); drawZone(); await change(undefined, undefined, true); }
+const flip = (by) => {
+  const list = options[stage(here)];
+  const at = list.findIndex((o) => o.name === $('option').value);
+  choose(list[at < 0 ? (by > 0 ? 0 : list.length - 1) : (at + by + list.length) % list.length]);
+};
+$('previous').onclick = () => flip(-1);
+$('next').onclick = () => flip(1);
+$('option').onchange = (e) => { const option = options[stage(here)].find((o) => o.name === e.target.value); if (option) choose(option); };
+$('everywhere').onclick = async () => {
+  for (const name of Object.keys(score.zones)) {
+    const option = options[stage(name)]?.find((o) => o.name === $('option').value);
+    if (option) use(option, name);
+  }
+  drawZone(); await change(undefined, undefined, true);
+};
+
 function drawZone() {
   const z = zone();
+  $('leadOctave').value = z.leadOctave ?? 0;
   for (const id of ['key', 'scale', 'chords', 'melody', 'stepsPerChord', 'density']) { $(id).value = z[id]; $(id).removeAttribute('aria-invalid'); }
   $('densityOut').textContent = z.density.toFixed(2);
   $('sevenths').checked = z.chordNotes === 4;
@@ -153,7 +205,7 @@ function drawZone() {
   for (const part of ['root', 'chord', 'melody']) $('part-' + part).checked = z.parts[part];
   for (const row of $('macros').children) row.show();
   $('remove').disabled = Object.keys(score.zones).length < 2;
-  drawFloor(); drawSteps();
+  drawFloor(); drawSteps(); drawOption();
 }
 function drawFloor() {
   const names = Object.keys(score.zones);

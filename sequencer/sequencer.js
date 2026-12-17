@@ -11,10 +11,13 @@ export const SCALES = {
   phrygian: [0, 1, 3, 5, 7, 8, 10],
   lydian: [0, 2, 4, 6, 7, 9, 11],
   mixolydian: [0, 2, 4, 5, 7, 9, 10],
+  locrian: [0, 1, 3, 5, 6, 8, 10],
 };
 const ROOT_LOW = 48; // the root part stays in the octave from here (C3)
 const CHORD = { low: 55, high: 76 }; // the chord part stays between these (G3 to E5)
-const MELODY_LOW = 72; // melody number 1 on the first chord of a C scale (C5)
+const WRITTEN_ROOT_LOW = 43; // the bass of a written chord stays in the octave from here (G2), under the chord part
+const MELODY_LOW = 72; // melody number 1 on the first chord of a C scale (C5), at lead octave 0
+const ENTER_STEPS = 16; // a new zone never waits longer than this for the chord to end
 
 const mod = (a, n) => ((a % n) + n) % n;
 
@@ -23,24 +26,43 @@ export function degreeNote(zone, degree, low) {
   const scale = SCALES[zone.scale];
   return low + PITCHES.indexOf(zone.key) + scale[mod(degree, 7)] + 12 * Math.floor(degree / 7);
 }
-/** Pitch classes of the chord on a scale degree (1 to 7), the root first. */
+/** Pitch classes of a chord: a scale degree (1 to 7, the root first) or a written chord (its notes, without the bass). */
 export function chordPitches(zone, degree) {
+  if (typeof degree === 'object') return degree.notes.map((n) => mod(PITCHES.indexOf(zone.key) + n, 12));
   return [0, 2, 4, 6].slice(0, zone.chordNotes === 4 ? 4 : 3).map((third) => mod(degreeNote(zone, degree - 1 + third, 0), 12));
 }
+/** Pitch class of the bass, which the root part plays. */
+export function chordBass(zone, degree) {
+  return typeof degree === 'object' ? mod(PITCHES.indexOf(zone.key) + degree.bass, 12) : chordPitches(zone, degree)[0];
+}
 export function chordName(zone, degree) {
+  if (typeof degree === 'object') return `${PITCHES[chordBass(zone, degree)]}: ${chordPitches(zone, degree).map((p) => PITCHES[p]).join(' ')}`;
   const [root, ...rest] = chordPitches(zone, degree);
   const shape = rest.map((p) => mod(p - root, 12)).join(' ');
   return PITCHES[root] + ({ '4 7': '', '3 7': 'm', '3 6': 'dim', '4 8': 'aug', '4 7 11': 'maj7', '3 7 10': 'm7', '4 7 10': '7', '3 6 10': 'm7b5' }[shape] ?? '?');
 }
-/** "1 6 3 7" -> [1, 6, 3, 7]. Throws on anything that isn't 1 to 7. */
+/**
+ * "1 6 1:5,b9,#11" -> chords. A number from 1 to 7 is the scale's own chord on that degree. A written chord is the bass, ":"
+ * and one to four notes, each counted from the key as in a major scale (b3 is the minor third, 9 is the 2 an octave up).
+ */
 export function parseChords(text) {
-  const chords = text.trim().split(/\s+/).map(Number);
-  if (!chords.every((c) => Number.isInteger(c) && c >= 1 && c <= 7)) throw new Error('Chords are numbers from 1 to 7, with spaces between');
-  return chords;
+  const interval = (word) => {
+    const match = /^([b#]?)(\d{1,2})$/.exec(word);
+    if (!match || match[2] < 1 || match[2] > 14) throw new Error(`"${word}" is not a chord note. Use 1 to 14, with b or # in front`);
+    return mod(SCALES.major[(match[2] - 1) % 7] + { '': 0, b: -1, '#': 1 }[match[1]], 12);
+  };
+  return text.trim().split(/\s+/).map((word) => {
+    if (/^[1-7]$/.test(word)) return Number(word);
+    const [bass, list, extra] = word.split(':');
+    if (!list || extra !== undefined) throw new Error('Chords are numbers from 1 to 7, or written out like 1:5,9,b3, with spaces between');
+    const notes = list.split(',').map(interval);
+    if (notes.length > 4 || new Set(notes).size !== notes.length) throw new Error(`"${word}" needs one to four different notes`);
+    return { bass: interval(bass), notes };
+  });
 }
 /**
  * "1 . 5? -" -> steps. A number starts a note, counted in scale steps from the chord's root (1 3 5 are in the chord, 8 is
- * the octave). "-" holds it, "." is silence. Each "?" makes a note more optional: it needs a higher density.
+ * the octave); over a written chord, from the key. "-" holds it, "." is silence. Each "?" makes a note more optional: it needs a higher density.
  */
 export function parseMelody(text) {
   return text.trim().split(/\s+/).filter(Boolean).map((word) => {
@@ -64,6 +86,8 @@ export function checkScore(score) {
     if (!SCALES[zone.scale]) throw new Error(`${name}: unknown scale ${zone.scale}`);
     parseChords(zone.chords);
     parseMelody(zone.melody);
+    if (!Number.isInteger(zone.leadOctave ?? 0)) throw new Error('Lead octave must be a whole number');
+    within(zone.leadOctave ?? 0, -2, 1, 'Lead octave');
     if (!Number.isInteger(zone.stepsPerChord)) throw new Error('Steps per chord must be a whole number');
     within(zone.stepsPerChord, 1, 128, 'Steps per chord');
     within(zone.density, 0, 1, 'Density');
@@ -72,8 +96,11 @@ export function checkScore(score) {
   }
 }
 
-/** Put the chord's pitch classes on notes as close as possible to the ones sounding, so shared notes don't move. */
-export function voiceChord(pitches, sounding) {
+/**
+ * Put the chord's pitch classes on notes as close as possible to the ones sounding, so shared notes don't move.
+ * `rub` lets semitones sit next to each other, for chords that were written with them.
+ */
+export function voiceChord(pitches, sounding, rub = false) {
   const middle = (CHORD.low + CHORD.high) / 2;
   let best, least = Infinity;
   const place = (left, notes) => {
@@ -83,7 +110,7 @@ export function voiceChord(pitches, sounding) {
       if (sounding.length) sorted.forEach((note, i) => { cost += Math.abs(note - (sounding[i] ?? sounding.at(-1))); });
       else cost = sorted.at(-1) - sorted[0];
       cost -= 7 * sorted.filter((note) => sounding.includes(note)).length;
-      for (let i = 1; i < sorted.length; i++) if (sorted[i] - sorted[i - 1] < 2) cost += 3; // avoid rubbing semitones
+      if (!rub) for (let i = 1; i < sorted.length; i++) if (sorted[i] - sorted[i - 1] < 2) cost += 3; // avoid rubbing semitones
       cost += Math.abs(sorted.reduce((a, b) => a + b, 0) / sorted.length - middle) * 0.2; // and drifting to an edge
       if (cost < least) { least = cost; best = sorted; }
       return;
@@ -105,6 +132,7 @@ export class Sequencer {
     this.chordAt = -1; // index in the zone's chords
     this.chordStep = 0; // steps left in this chord
     this.pitches = [];
+    this.bass = null;
     this.chord = []; // sounding chord notes
     this.root = null;
     this.tune = null;
@@ -115,7 +143,8 @@ export class Sequencer {
   get stepSeconds() { return 60 / this.score.tempo / 2; } // two steps to a beat
 
   /**
-   * Go to a zone. The macros and the density start moving at once; the notes change at the next chord, starting on the
+   * Go to a zone. The macros and the density start moving at once; the notes change at the next chord (or after 16 steps,
+   * so long chords don't keep a visitor waiting), starting on the
    * chord of the new zone that shares most notes with the old one. `now` changes the notes at the next step instead.
    */
   go(zone, now = false) {
@@ -125,6 +154,8 @@ export class Sequencer {
     if (now && zone !== this.zoneName) this.chordStep = 0;
     return true;
   }
+  /** Start the zone's chords and melody from the beginning at the next step, to hear a change at once. */
+  restart() { this.chordStep = 0; this.chordAt = -1; this.step = -1; }
   /** Move one macro quickly, for setting it by ear. */
   touch(index) { this.quick.set(index, 0.1); }
 
@@ -162,6 +193,7 @@ export class Sequencer {
   #step(events) {
     this.step++;
     if (--this.chordStep < 0) this.chordStep = 0;
+    if (this.target !== this.zoneName && this.step % ENTER_STEPS === 0) this.chordStep = 0;
     if (this.chordStep === 0) this.#nextChord(events);
     const zone = this.zone;
     const melody = zone.parts.melody ? parseMelody(zone.melody) : [];
@@ -171,8 +203,9 @@ export class Sequencer {
     this.tune = null;
     // The density is the zone's the visitor is in, so it reacts before the chord changes.
     if (!now.number || this.score.zones[this.target].density < now.needs) return;
-    const degree = parseChords(zone.chords)[this.chordAt] ?? 1;
-    this.tune = degreeNote(zone, (degree > 4 ? degree - 8 : degree - 1) + now.number - 1, MELODY_LOW);
+    const chord = parseChords(zone.chords)[this.chordAt] ?? 1;
+    const degree = typeof chord === 'object' ? 1 : chord;
+    this.tune = degreeNote(zone, (degree > 4 ? degree - 8 : degree - 1) + now.number - 1, MELODY_LOW + 12 * (zone.leadOctave ?? 0));
     events.push({ part: 'melody', on: true, note: this.tune, velocity: 0.9 - 0.4 * now.needs });
   }
   #nextChord(events) {
@@ -184,20 +217,22 @@ export class Sequencer {
       // Shared notes make the bridge. The very same chord would sound as if nothing happened, so it comes last.
       const shared = chords.map((degree) => {
         const count = chordPitches(zone, degree).filter((p) => this.pitches.includes(p)).length;
-        return count === this.pitches.length ? -1 : count;
+        return count === this.pitches.length && chordBass(zone, degree) === this.bass ? -1 : count;
       });
       this.chordAt = shared.indexOf(Math.max(...shared));
     } else this.chordAt = (this.chordAt + 1) % chords.length;
     this.chordStep = zone.stepsPerChord;
     const degree = chords[this.chordAt];
     this.pitches = chordPitches(zone, degree);
+    this.bass = chordBass(zone, degree);
+    const written = typeof degree === 'object';
 
-    const next = zone.parts.chord ? voiceChord(this.pitches, this.chord) : [];
+    const next = zone.parts.chord ? voiceChord(this.pitches, this.chord, written) : [];
     for (const note of this.chord) if (!next.includes(note)) events.push({ part: 'chord', on: false, note });
     for (const note of next) if (!this.chord.includes(note)) events.push({ part: 'chord', on: true, note, velocity: 0.8 });
     this.chord = next;
 
-    const root = zone.parts.root ? ROOT_LOW + this.pitches[0] : null;
+    const root = zone.parts.root ? (written ? WRITTEN_ROOT_LOW + mod(this.bass - WRITTEN_ROOT_LOW, 12) : ROOT_LOW + this.bass) : null;
     if (root === this.root) return;
     if (root !== null) events.push({ part: 'root', on: true, note: root, velocity: 0.8 });
     if (this.root !== null) events.push({ part: 'root', on: false, note: this.root });
@@ -206,9 +241,10 @@ export class Sequencer {
   /** What is happening, for a display. */
   describe() {
     const chords = parseChords(this.zone.chords);
+    const toEntry = this.target === this.zoneName ? Infinity : ENTER_STEPS - mod(this.step, ENTER_STEPS);
     return {
       playing: this.zoneName, target: this.target, chord: this.chordAt, names: chords.map((c) => chordName(this.zone, c)),
-      secondsToChord: this.wait + (this.chordStep - 1) * this.stepSeconds, macros: this.macros,
+      secondsToChord: this.wait + (Math.min(this.chordStep, toEntry) - 1) * this.stepSeconds, macros: this.macros,
       melodyStep: this.step, sounding: { root: this.root, chord: this.chord, melody: this.tune },
     };
   }

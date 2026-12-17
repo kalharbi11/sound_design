@@ -1,0 +1,239 @@
+{
+  "far": [
+    {
+      "name": "Darkening",
+      "about": "C minor with the 9th, barely moving: the Eb lifts to F and comes back.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,9,b3 1:5,9,11",
+      "chordNotes": 3,
+      "stepsPerChord": 40,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Frozen top",
+      "about": "G, C and D stay still the whole time. Only the bass moves, C to F. Neither happy nor sad.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,1,9 4:5,1,9",
+      "chordNotes": 3,
+      "stepsPerChord": 40,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Open fifths",
+      "about": "Stacked fifths with no third. The emptiest one.",
+      "key": "C",
+      "scale": "dorian",
+      "chords": "1:5,9,13 1:5,9,11",
+      "chordNotes": 3,
+      "stepsPerChord": 40,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Rising floor",
+      "about": "One chord that never changes, C minor with the 9th. The floor starts on C.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,9,b3",
+      "chordNotes": 3,
+      "stepsPerChord": 64,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Falling third",
+      "about": "The warmest one: C major with the 9th, then the 6th.",
+      "key": "C",
+      "scale": "major",
+      "chords": "1:5,9,3 1:5,13,3",
+      "chordNotes": 3,
+      "stepsPerChord": 40,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Closing in",
+      "about": "One wide, open chord of fourths: C, F, Bb, G.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,11,b7",
+      "chordNotes": 3,
+      "stepsPerChord": 64,
+      "melody": ".",
+      "leadOctave": 0
+    },
+    {
+      "name": "Before",
+      "about": "What this zone played before the options were added.",
+      "leadOctave": 0,
+      "key": "C",
+      "scale": "minor",
+      "chords": "1 6 3 7",
+      "chordNotes": 3,
+      "stepsPerChord": 16,
+      "melody": "5 - - - . . . . 3? - - . . . . ."
+    }
+  ],
+  "middle": [
+    {
+      "name": "Darkening",
+      "about": "The same chord, but the D has sunk to Db. One long note passes through.",
+      "key": "C",
+      "scale": "phrygian",
+      "chords": "1:5,b9,b3 1:5,b9,11",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": ". . . . . . . . . . . . 5 - - - - - - - - - - - - - - - . . . . . . . . . . . . . . . . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Frozen top",
+      "about": "The same three notes on top, but the bass drops to Ab. Then the bass returns and the D sinks to Db.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "b6:5,1,9 1:5,1,b9",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": ". . . . . . . . . . 5 - - - - - - - - - - - . . . . 4 - - - - - - - - - - - . . . . . . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Open fifths",
+      "about": "The fifths bend: A sinks to Ab, then F rises to Gb. A slow double pulse, on the beat.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,9,b13 1:5,9,#11",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": "1 - . . 1 - . . . . . . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Rising floor",
+      "about": "It modulates: the floor has climbed to Eb minor. Two long notes, Gb to F.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "b3:b5,4,b7 b3:b5,4,b13",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": ". . . . . . . . . . . . 5 - - - - - - - - - - - - - 4 - - - - - - - - - - - . . . . . . . . . . . . . . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Falling third",
+      "about": "The E has fallen to Eb, then Ab leans on it.",
+      "key": "C",
+      "scale": "minor",
+      "chords": "1:5,9,b3 1:9,b13,b3",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": ". . . . . . . . . . . . . . . . 5 - - - - - - - - - - - - - - - - - . . . . . . . . . . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Closing in",
+      "about": "The wide chord starts to close: Db against the C. A low pulse on every fourth beat.",
+      "key": "C",
+      "scale": "phrygian",
+      "chords": "1:5,b9,11 1:b9,11,b7",
+      "chordNotes": 3,
+      "stepsPerChord": 28,
+      "melody": "1 - - . . . . .",
+      "leadOctave": -1
+    },
+    {
+      "name": "Before",
+      "about": "What this zone played before the options were added.",
+      "leadOctave": 0,
+      "key": "F",
+      "scale": "dorian",
+      "chords": "1 4 6 5",
+      "chordNotes": 3,
+      "stepsPerChord": 16,
+      "melody": "5 - . 3? . . 8 - . . 2?? - 3? - . ."
+    }
+  ],
+  "near": [
+    {
+      "name": "Darkening",
+      "about": "The fifth is gone: Gb and G rub over the C. Three low stabs, the last a semitone up.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "1:b5,b9,5 1:b5,b9,7",
+      "chordNotes": 3,
+      "stepsPerChord": 20,
+      "melody": "1 . 1 . 2 - . . . . . . . . . . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Frozen top",
+      "about": "G, C and D are still there, with the wrong floor under them: Db, then Gb. Uneven stabs.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "b2:5,1,9,b5 b5:5,1,9,b9",
+      "chordNotes": 3,
+      "stepsPerChord": 20,
+      "melody": "5 . . . . . . 5 . 5 . . . . . . . . . . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Open fifths",
+      "about": "The fifths again, a tritone away from the bass. Double hits.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "1:5,b9,b5,b13 1:b5,b9,7",
+      "chordNotes": 3,
+      "stepsPerChord": 20,
+      "melody": "1 1 . . . . . . 1 1 . . . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Rising floor",
+      "about": "The floor has climbed to Gb, as far from C as it goes, with C still on top. Stabs jump between the two.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "b5:1,4,5 b5:1,4,3",
+      "chordNotes": 3,
+      "stepsPerChord": 20,
+      "melody": "1 . 5 . . . . . . . . 1 . . . . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Falling third",
+      "about": "The third gives way: Eb sinks to D between Db and Gb. Only a lone stab, so you wait for it.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "1:b5,b9,b3 1:b5,b9,9",
+      "chordNotes": 3,
+      "stepsPerChord": 20,
+      "melody": "2 1 - . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Closing in",
+      "about": "Fully closed: three notes side by side, crawling up a semitone and back. Two notes a semitone apart, faster.",
+      "key": "C",
+      "scale": "locrian",
+      "chords": "1:11,b5,5 1:b5,5,b13",
+      "chordNotes": 3,
+      "stepsPerChord": 12,
+      "melody": "1 . 2 . 1 . 2 . . . . . . .",
+      "leadOctave": -2
+    },
+    {
+      "name": "Before",
+      "about": "What this zone played before the options were added.",
+      "leadOctave": 0,
+      "key": "Eb",
+      "scale": "phrygian",
+      "chords": "1 6 4 5",
+      "chordNotes": 4,
+      "stepsPerChord": 16,
+      "melody": "5 . 8? . 3 - 9?? . 10 . 8? . 5 . 3?? 2???"
+    }
+  ]
+}

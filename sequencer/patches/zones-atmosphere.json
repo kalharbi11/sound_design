@@ -1,0 +1,2256 @@
+{
+ "format": "wirescape.native.patch",
+ "version": 2,
+ "SPDX-License-Identifier": "GPL-3.0-only",
+ "name": "Zones - atmosphere",
+ "description": "C minor slow with a sustained lead, ensemble, lush reverb, spectral blur and tape. Played by the zone designer.",
+ "settings": {
+  "sample_rate": 48000,
+  "max_block_frames": 128,
+  "max_channels": 16,
+  "feedback_block": 32,
+  "seed": 1103,
+  "timing_mode": "immediate"
+ },
+ "outputs": [
+  {
+   "module": 25,
+   "port": "out1",
+   "bus_channel": 0
+  },
+  {
+   "module": 25,
+   "port": "out2",
+   "bus_channel": 1
+  }
+ ],
+ "modules": [
+  {
+   "id": 2,
+   "module": "essentials.chaos_lite",
+   "version": 1,
+   "parameters": {
+    "shape_a": 1.7966666666666664,
+    "shape_b": 1.8377777777777777,
+    "octave_a": -1,
+    "octave_b": 0,
+    "detune": 7,
+    "route": 1,
+    "depth": 0.5322222222222223,
+    "level_a": 0.5,
+    "level_b": 0.5,
+    "pan_a": -0.5,
+    "pan_b": 0.5,
+    "body_tune": 0.14,
+    "feedback": 0.690222222407659,
+    "damping": 0.39749999708599515,
+    "body_mix": 0.6466666666666667,
+    "roughness": 0.07,
+    "drift": 0.26,
+    "jitter": 0,
+    "lfo_target": 1,
+    "lfo_rate": 0.08,
+    "lfo_depth": 0.22777777777777777,
+    "lfo_self": 0.09444444444444439,
+    "cutoff": 3400,
+    "level": 1,
+    "rough_rate": 23.644444444444435,
+    "fall": 0,
+    "lfo_shape": 2
+   }
+  },
+  {
+   "id": 3,
+   "module": "essentials.adsr",
+   "version": 2,
+   "parameters": {
+    "attack": 1.6940373743055503,
+    "decay": 1.327878681330117,
+    "sustain": 0.7537198466284458,
+    "release": 2.2,
+    "hold": 2.166666666666667,
+    "mode": 0
+   }
+  },
+  {
+   "id": 4,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 2
+   }
+  },
+  {
+   "id": 5,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 2
+   }
+  },
+  {
+   "id": 9,
+   "module": "essentials.lfo",
+   "version": 2,
+   "parameters": {
+    "rate": 0.043,
+    "depth": 0.5666666666666667,
+    "beats": 3.954056081411583
+   }
+  },
+  {
+   "id": 10,
+   "module": "essentials.lfo",
+   "version": 2,
+   "parameters": {
+    "rate": 0.093,
+    "depth": 0.3711111111111111,
+    "beats": 2.0705298476827543
+   }
+  },
+  {
+   "id": 11,
+   "module": "fx.delay",
+   "version": 1,
+   "parameters": {
+    "time": 0.55,
+    "feedback": 0.48888888888888893,
+    "tone": -0.4,
+    "mode": 1,
+    "mix": 0.0
+   }
+  },
+  {
+   "id": 12,
+   "module": "essentials.ladder",
+   "version": 2,
+   "parameters": {
+    "cutoff": 1488.4,
+    "resonance": 0,
+    "drive": 0
+   }
+  },
+  {
+   "id": 13,
+   "module": "essentials.ladder",
+   "version": 2,
+   "parameters": {
+    "cutoff": 1377.4000000000003,
+    "resonance": 0,
+    "drive": 0
+   }
+  },
+  {
+   "id": 14,
+   "module": "ports.macro_oscillator",
+   "version": 1,
+   "parameters": {
+    "model": 6,
+    "coarse": 0,
+    "harmonics": 0.22777777777777777,
+    "timbre": 0.3944444444444443,
+    "morph": 0.708888888888889,
+    "fm_amount": 0,
+    "timbre_amount": 0,
+    "morph_amount": 0,
+    "decay": 0.5277777777777778,
+    "lpg_colour": 0.30000000000000004
+   }
+  },
+  {
+   "id": 16,
+   "module": "essentials.ember",
+   "version": 1,
+   "parameters": {
+    "drive": 6,
+    "circuit": 2,
+    "character": 0.4,
+    "emphasis": -0.2,
+    "filter_type": 0,
+    "cutoff": 1200,
+    "resonance": 0.3,
+    "low": 1.5,
+    "high": -1,
+    "env_attack": 5,
+    "env_release": 150,
+    "env_drive": 0,
+    "env_filter": 0,
+    "auto_gain": 1,
+    "width": 1,
+    "output": 0,
+    "mix": 0.0
+   }
+  },
+  {
+   "id": 19,
+   "module": "fx.reverb",
+   "version": 1,
+   "parameters": {
+    "size": 0.39444444444444443,
+    "decay": 3.63213707632859,
+    "damping": 0.7333333392937978,
+    "predelay": 0.02416666621963183,
+    "width": 0.7166666666666667,
+    "motion": 0.7555555585357878,
+    "freeze": 0,
+    "mix": 0.0
+   }
+  },
+  {
+   "id": 20,
+   "module": "essentials.adsr",
+   "version": 2,
+   "parameters": {
+    "attack": 0.5277841365129841,
+    "decay": 0.23480324256037935,
+    "sustain": 0.5918008144634602,
+    "release": 15.20977184046861,
+    "mode": 0,
+    "hold": 1.7666666666666668,
+    "delay": 0
+   }
+  },
+  {
+   "id": 21,
+   "module": "essentials.ladder",
+   "version": 2,
+   "parameters": {
+    "cutoff": 711.3999999999999,
+    "resonance": 0.17777777777777778,
+    "drive": 0
+   }
+  },
+  {
+   "id": 22,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 0.0
+   }
+  },
+  {
+   "id": 25,
+   "module": "essentials.multi_output",
+   "version": 1,
+   "parameters": {}
+  },
+  {
+   "id": 26,
+   "module": "essentials.adsr",
+   "version": 2,
+   "parameters": {
+    "attack": 1.1034114550992105,
+    "decay": 1.6699927975511546,
+    "sustain": 0.5996246787563276,
+    "release": 1.973210784018794,
+    "mode": 0,
+    "hold": 0,
+    "delay": 0.6
+   }
+  },
+  {
+   "id": 27,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 0.5000000000000001
+   }
+  },
+  {
+   "id": 28,
+   "module": "essentials.vcf",
+   "version": 2,
+   "parameters": {
+    "cutoff": 400,
+    "resonance": 0.26388888557751977
+   }
+  },
+  {
+   "id": 29,
+   "module": "essentials.lfo",
+   "version": 2,
+   "parameters": {
+    "rate": 0.33366666665921607,
+    "depth": 0.0,
+    "offset": 0,
+    "sync": 0,
+    "beats": 1
+   }
+  },
+  {
+   "id": 31,
+   "module": "essentials.quantizer",
+   "version": 1,
+   "parameters": {
+    "scale": 0,
+    "root": 0,
+    "shift": 0,
+    "octave": 0,
+    "n0": 1,
+    "n1": 0,
+    "n2": 1,
+    "n3": 0,
+    "n4": 1,
+    "n5": 1,
+    "n6": 0,
+    "n7": 1,
+    "n8": 0,
+    "n9": 1,
+    "n10": 0,
+    "n11": 1
+   }
+  },
+  {
+   "id": 32,
+   "module": "essentials.quantizer",
+   "version": 1,
+   "parameters": {
+    "scale": 0,
+    "root": 0,
+    "shift": 0,
+    "octave": 0,
+    "n0": 1,
+    "n1": 0,
+    "n2": 1,
+    "n3": 0,
+    "n4": 1,
+    "n5": 1,
+    "n6": 0,
+    "n7": 1,
+    "n8": 0,
+    "n9": 1,
+    "n10": 0,
+    "n11": 1
+   }
+  },
+  {
+   "id": 33,
+   "module": "sound.spectral",
+   "version": 1,
+   "parameters": {
+    "mode": 5,
+    "size": 3,
+    "morph": 0.6888888888888889,
+    "curve": 1,
+    "pitch": 1,
+    "amount": 1,
+    "smooth": 0.65555556151602,
+    "b_level": 0.2467,
+    "level": 1.3666666666666667,
+    "chunk_a": 21,
+    "chunk_b": 47,
+    "phase": 1,
+    "bands": 9,
+    "flatten": 0.3333333571751912,
+    "release": 0.011889932761520814,
+    "noise": 0.20555555853578772
+   }
+  },
+  {
+   "id": 34,
+   "module": "sound.spectral",
+   "version": 1,
+   "parameters": {
+    "mode": 3,
+    "size": 2,
+    "morph": 0.7388888888888889,
+    "curve": 1,
+    "pitch": 1,
+    "amount": 0.8611111111111112,
+    "smooth": 0.46666667262713113,
+    "b_level": 0.3967,
+    "level": 1.3444444444444446,
+    "chunk_a": 18,
+    "chunk_b": 25,
+    "phase": 1,
+    "bands": 36,
+    "flatten": 0.311111134952969,
+    "release": 0.0116606086751436,
+    "noise": 0.37222222520245446
+   }
+  },
+  {
+   "id": 35,
+   "module": "ports.texture_cloud",
+   "version": 1,
+   "parameters": {
+    "mode": 0,
+    "position": 0.8333333333333334,
+    "size": 0.3333333333333333,
+    "pitch": -12,
+    "density": 0.21111109919018212,
+    "texture": 0.59,
+    "mix": 0.377777777777778,
+    "spread": 0.4666666666666667,
+    "feedback": 0.08888888888888889,
+    "reverb": 0.4944444563653734,
+    "freeze": 0,
+    "quality": 0
+   }
+  },
+  {
+   "id": 37,
+   "module": "essentials.limiter",
+   "version": 1,
+   "parameters": {
+    "input_gain": 0,
+    "ceiling": -0.30000001192092896,
+    "release": 8.5566415208089
+   }
+  },
+  {
+   "id": 101,
+   "module": "osc.in",
+   "version": 1,
+   "parameters": {},
+   "config": {
+    "version": 1,
+    "port": 9050,
+    "lan": false,
+    "rows": [
+     {
+      "pattern": "/zones/root/pitch",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": -5,
+      "input_max": 5,
+      "output_min": -5,
+      "output_max": 5,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Root pitch"
+     },
+     {
+      "pattern": "/zones/root/gate",
+      "argument": 0,
+      "kind": "gate",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Root gate"
+     },
+     {
+      "pattern": "/zones/chord/pitch/*",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": -5,
+      "input_max": 5,
+      "output_min": -5,
+      "output_max": 5,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Chord pitch"
+     },
+     {
+      "pattern": "/zones/chord/gate/*",
+      "argument": 0,
+      "kind": "gate",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Chord gate"
+     },
+     {
+      "pattern": "/zones/melody/pitch/*",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": -5,
+      "input_max": 5,
+      "output_min": -5,
+      "output_max": 5,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Melody pitch"
+     },
+     {
+      "pattern": "/zones/melody/gate/*",
+      "argument": 0,
+      "kind": "gate",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Melody gate"
+     },
+     {
+      "pattern": "/zones/melody/velocity/*",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Melody velocity"
+     },
+     {
+      "pattern": "/zones/unused",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 0,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "",
+      "enabled": false
+     }
+    ]
+   }
+  },
+  {
+   "id": 102,
+   "module": "osc.in",
+   "version": 1,
+   "parameters": {},
+   "config": {
+    "version": 1,
+    "port": 9050,
+    "lan": false,
+    "rows": [
+     {
+      "pattern": "/zones/macro/1",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 1"
+     },
+     {
+      "pattern": "/zones/macro/2",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 2"
+     },
+     {
+      "pattern": "/zones/macro/3",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 3"
+     },
+     {
+      "pattern": "/zones/macro/4",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 4"
+     },
+     {
+      "pattern": "/zones/macro/5",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 5"
+     },
+     {
+      "pattern": "/zones/macro/6",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 6"
+     },
+     {
+      "pattern": "/zones/macro/7",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 7"
+     },
+     {
+      "pattern": "/zones/macro/8",
+      "argument": 0,
+      "kind": "cv",
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "output_min": 0.0,
+      "output_max": 1.0,
+      "smoothing_ms": 30,
+      "timeout_ms": 0,
+      "stale": "hold",
+      "label": "Macro 8"
+     }
+    ]
+   }
+  },
+  {
+   "id": 103,
+   "module": "essentials.macro",
+   "version": 1,
+   "parameters": {
+    "knob1": 0,
+    "knob2": 0,
+    "knob3": 0,
+    "knob4": 0,
+    "knob5": 0,
+    "knob6": 0,
+    "knob7": 0,
+    "knob8": 0
+   },
+   "data": {
+    "labels": {
+     "page": "Zones",
+     "rows": [
+      {
+       "name": "Brightness"
+      },
+      {
+       "name": "Echo"
+      },
+      {
+       "name": "Space"
+      },
+      {
+       "name": "Grit"
+      },
+      {
+       "name": "Drone"
+      },
+      {
+       "name": "Chord"
+      },
+      {
+       "name": "Melody"
+      },
+      {
+       "name": "Movement"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 110,
+   "module": "ports.macro_oscillator",
+   "version": 1,
+   "parameters": {
+    "model": 1,
+    "coarse": 0,
+    "harmonics": 0.35,
+    "timbre": 0.3,
+    "morph": 0.4,
+    "fm_amount": 0,
+    "timbre_amount": 0,
+    "morph_amount": 0,
+    "decay": 0.5,
+    "lpg_colour": 0.5
+   }
+  },
+  {
+   "id": 111,
+   "module": "essentials.adsr",
+   "version": 2,
+   "parameters": {
+    "attack": 1.6,
+    "decay": 1.5,
+    "sustain": 0.75,
+    "release": 4.0
+   }
+  },
+  {
+   "id": 112,
+   "module": "essentials.ladder",
+   "version": 2,
+   "parameters": {
+    "cutoff": 500,
+    "resonance": 0.1,
+    "drive": 0.2
+   }
+  },
+  {
+   "id": 113,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 0
+   }
+  },
+  {
+   "id": 121,
+   "module": "essentials.vca",
+   "version": 2,
+   "parameters": {
+    "gain": 0
+   }
+  },
+  {
+   "id": 125,
+   "module": "essentials.mixer",
+   "version": 2,
+   "parameters": {
+    "level_a": 0.108,
+    "level_b": 0.15
+   }
+  },
+  {
+   "id": 126,
+   "module": "essentials.mixer",
+   "version": 1,
+   "parameters": {
+    "level_a": 0.036,
+    "level_b": 1
+   }
+  },
+  {
+   "id": 127,
+   "module": "essentials.mixer",
+   "version": 1,
+   "parameters": {
+    "level_a": 0.036,
+    "level_b": 1
+   }
+  },
+  {
+   "id": 130,
+   "module": "essentials.ensemble",
+   "version": 1,
+   "parameters": {
+    "mode": 3,
+    "depth": 0.4,
+    "speed": 0.6,
+    "shimmer": 0.15,
+    "drift": 0.5,
+    "size": 1.6,
+    "warmth": 0.5,
+    "bloom": 0.1,
+    "width": 1.2,
+    "mix": 0.6
+   }
+  },
+  {
+   "id": 131,
+   "module": "essentials.lush_reverb",
+   "version": 1,
+   "parameters": {
+    "space": 0,
+    "size": 220,
+    "decay": 14,
+    "smear": 0.4,
+    "bloom": 0.25,
+    "motion": 1.2,
+    "rate": 0.6,
+    "low_cut": 120,
+    "high_cut": 9000,
+    "high_damp": -5,
+    "width": 1.2,
+    "level": 0,
+    "mix": 0.3
+   }
+  },
+  {
+   "id": 132,
+   "module": "fx.spectral_blur",
+   "version": 1,
+   "parameters": {
+    "blur": 0.1,
+    "time": 14,
+    "spread": 0.1,
+    "tone": -0.1,
+    "width": 0.8,
+    "mix": 1
+   }
+  },
+  {
+   "id": 133,
+   "module": "essentials.tape",
+   "version": 1,
+   "parameters": {
+    "often": 0,
+    "pull": 0.7,
+    "motion": 0.2,
+    "weight": 0.6,
+    "catch_up": 0.3,
+    "tuning": 0,
+    "snag": 0.1,
+    "vary": 0.6,
+    "react": 0,
+    "drive": 4,
+    "age": 0.3,
+    "wear": 0.15,
+    "wow": 0.12,
+    "flutter": 0.1,
+    "echo": 0,
+    "repeats": 0,
+    "spread": 0.5,
+    "mix": 1
+   }
+  },
+  {
+   "id": 134,
+   "module": "ports.macro_oscillator",
+   "version": 1,
+   "parameters": {
+    "model": 1,
+    "coarse": 0,
+    "harmonics": 0.45,
+    "timbre": 0.4,
+    "morph": 0.5,
+    "fm_amount": 0,
+    "timbre_amount": 0,
+    "morph_amount": 0,
+    "decay": 0.5,
+    "lpg_colour": 0.5
+   }
+  },
+  {
+   "id": 135,
+   "module": "essentials.adsr",
+   "version": 2,
+   "parameters": {
+    "attack": 2.5,
+    "decay": 1.0,
+    "sustain": 0.8,
+    "release": 5.0,
+    "mode": 0
+   }
+  },
+  {
+   "id": 136,
+   "module": "essentials.ladder",
+   "version": 2,
+   "parameters": {
+    "cutoff": 700,
+    "resonance": 0.15,
+    "drive": 0.2
+   }
+  },
+  {
+   "id": 137,
+   "module": "essentials.mixer",
+   "version": 2,
+   "parameters": {
+    "level_a": 0.108,
+    "level_b": 0.15
+   }
+  },
+  {
+   "id": 138,
+   "module": "essentials.scale_offset",
+   "version": 2,
+   "parameters": {
+    "scale": 1,
+    "offset": -0.5
+   }
+  },
+  {
+   "id": 139,
+   "module": "essentials.mixer",
+   "version": 2,
+   "parameters": {
+    "level_a": 0.667,
+    "level_b": 0.5
+   }
+  },
+  {
+   "id": 140,
+   "module": "essentials.mixer",
+   "version": 2,
+   "parameters": {
+    "level_a": 0.667,
+    "level_b": 0.5
+   }
+  },
+  {
+   "id": 141,
+   "module": "essentials.mix_filter",
+   "version": 1,
+   "parameters": {
+    "hp_freq": 70,
+    "lp_freq": 20000,
+    "slope": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "kind": "signal",
+   "from": {
+    "module": 2,
+    "port": "left"
+   },
+   "to": {
+    "module": 4,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 2,
+    "port": "right"
+   },
+   "to": {
+    "module": 5,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 3,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 4,
+    "port": "gain_cv"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 3,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 5,
+    "port": "gain_cv"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 9,
+    "port": "control"
+   },
+   "to": {
+    "module": 2,
+    "port": "body_tune"
+   },
+   "amount": 0.17
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 10,
+    "port": "control"
+   },
+   "to": {
+    "module": 2,
+    "port": "cutoff"
+   },
+   "amount": 0.28
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 9,
+    "port": "control"
+   },
+   "to": {
+    "module": 2,
+    "port": "roughness"
+   },
+   "amount": 0.07
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 5,
+    "port": "audio"
+   },
+   "to": {
+    "module": 12,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 4,
+    "port": "audio"
+   },
+   "to": {
+    "module": 13,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 16,
+    "port": "left"
+   },
+   "to": {
+    "module": 19,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 16,
+    "port": "right"
+   },
+   "to": {
+    "module": 19,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row2"
+   },
+   "to": {
+    "module": 20,
+    "port": "gate"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 22,
+    "port": "audio"
+   },
+   "to": {
+    "module": 21,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 20,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 22,
+    "port": "gain_cv"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 14,
+    "port": "main"
+   },
+   "to": {
+    "module": 22,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row2"
+   },
+   "to": {
+    "module": 26,
+    "port": "gate"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 26,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 27,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 27,
+    "port": "audio"
+   },
+   "to": {
+    "module": 21,
+    "port": "cutoff"
+   },
+   "amount": 0.3
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 21,
+    "port": "audio"
+   },
+   "to": {
+    "module": 28,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 28,
+    "port": "low12"
+   },
+   "to": {
+    "module": 16,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 29,
+    "port": "control"
+   },
+   "to": {
+    "module": 28,
+    "port": "cutoff"
+   },
+   "amount": 0.3
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row1"
+   },
+   "to": {
+    "module": 31,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 31,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 14,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 31,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 32,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 32,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row2"
+   },
+   "to": {
+    "module": 3,
+    "port": "gate"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 19,
+    "port": "left"
+   },
+   "to": {
+    "module": 33,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 19,
+    "port": "right"
+   },
+   "to": {
+    "module": 34,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 34,
+    "port": "audio"
+   },
+   "to": {
+    "module": 35,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 33,
+    "port": "audio"
+   },
+   "to": {
+    "module": 35,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 37,
+    "port": "right"
+   },
+   "to": {
+    "module": 25,
+    "port": "in2"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 37,
+    "port": "left"
+   },
+   "to": {
+    "module": 25,
+    "port": "in1"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row1"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob1"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row2"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob2"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row3"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob3"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row4"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob4"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row5"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob5"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row6"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob6"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row7"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob7"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 102,
+    "port": "row8"
+   },
+   "to": {
+    "module": 103,
+    "port": "knob8"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row3"
+   },
+   "to": {
+    "module": 110,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row4"
+   },
+   "to": {
+    "module": 111,
+    "port": "gate"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 110,
+    "port": "main"
+   },
+   "to": {
+    "module": 112,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 112,
+    "port": "audio"
+   },
+   "to": {
+    "module": 113,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 111,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 113,
+    "port": "gain_cv"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out6"
+   },
+   "to": {
+    "module": 113,
+    "port": "gain"
+   },
+   "amount": 0.3
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out1"
+   },
+   "to": {
+    "module": 112,
+    "port": "cutoff"
+   },
+   "amount": 0.12
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 13,
+    "port": "audio"
+   },
+   "to": {
+    "module": 126,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 126,
+    "port": "audio"
+   },
+   "to": {
+    "module": 11,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 12,
+    "port": "audio"
+   },
+   "to": {
+    "module": 127,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 127,
+    "port": "audio"
+   },
+   "to": {
+    "module": 11,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out1"
+   },
+   "to": {
+    "module": 28,
+    "port": "cutoff"
+   },
+   "amount": 0.35
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out2"
+   },
+   "to": {
+    "module": 11,
+    "port": "mix"
+   },
+   "amount": 0.8
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out3"
+   },
+   "to": {
+    "module": 19,
+    "port": "mix"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out4"
+   },
+   "to": {
+    "module": 16,
+    "port": "mix"
+   },
+   "amount": 1.0
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out5"
+   },
+   "to": {
+    "module": 22,
+    "port": "gain"
+   },
+   "amount": 0.45
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out8"
+   },
+   "to": {
+    "module": 29,
+    "port": "depth"
+   },
+   "amount": 0.4
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 113,
+    "port": "audio"
+   },
+   "to": {
+    "module": 141,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 141,
+    "port": "left"
+   },
+   "to": {
+    "module": 130,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row5"
+   },
+   "to": {
+    "module": 134,
+    "port": "pitch"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 101,
+    "port": "row6"
+   },
+   "to": {
+    "module": 135,
+    "port": "gate"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 134,
+    "port": "main"
+   },
+   "to": {
+    "module": 136,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 136,
+    "port": "audio"
+   },
+   "to": {
+    "module": 121,
+    "port": "audio"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 135,
+    "port": "envelope"
+   },
+   "to": {
+    "module": 121,
+    "port": "gain_cv"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out7"
+   },
+   "to": {
+    "module": 121,
+    "port": "gain"
+   },
+   "amount": 0.5
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out1"
+   },
+   "to": {
+    "module": 136,
+    "port": "cutoff"
+   },
+   "amount": 0.08
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out4"
+   },
+   "to": {
+    "module": 136,
+    "port": "drive"
+   },
+   "amount": 0.4
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 130,
+    "port": "left"
+   },
+   "to": {
+    "module": 125,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 121,
+    "port": "audio"
+   },
+   "to": {
+    "module": 125,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 130,
+    "port": "right"
+   },
+   "to": {
+    "module": 137,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 121,
+    "port": "audio"
+   },
+   "to": {
+    "module": 137,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 125,
+    "port": "audio"
+   },
+   "to": {
+    "module": 126,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 137,
+    "port": "audio"
+   },
+   "to": {
+    "module": 127,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 11,
+    "port": "left"
+   },
+   "to": {
+    "module": 131,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 11,
+    "port": "right"
+   },
+   "to": {
+    "module": 131,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 131,
+    "port": "left"
+   },
+   "to": {
+    "module": 33,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 131,
+    "port": "right"
+   },
+   "to": {
+    "module": 34,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out3"
+   },
+   "to": {
+    "module": 131,
+    "port": "mix"
+   },
+   "amount": 0.4
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 35,
+    "port": "left"
+   },
+   "to": {
+    "module": 132,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 35,
+    "port": "right"
+   },
+   "to": {
+    "module": 132,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 132,
+    "port": "left"
+   },
+   "to": {
+    "module": 133,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 132,
+    "port": "right"
+   },
+   "to": {
+    "module": 133,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 103,
+    "port": "out3"
+   },
+   "to": {
+    "module": 132,
+    "port": "blur"
+   },
+   "amount": 0.65
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 133,
+    "port": "left"
+   },
+   "to": {
+    "module": 139,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 133,
+    "port": "right"
+   },
+   "to": {
+    "module": 140,
+    "port": "a"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 121,
+    "port": "audio"
+   },
+   "to": {
+    "module": 139,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 121,
+    "port": "audio"
+   },
+   "to": {
+    "module": 140,
+    "port": "b"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 139,
+    "port": "audio"
+   },
+   "to": {
+    "module": 37,
+    "port": "left"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 140,
+    "port": "audio"
+   },
+   "to": {
+    "module": 37,
+    "port": "right"
+   }
+  },
+  {
+   "kind": "signal",
+   "from": {
+    "module": 103,
+    "port": "out8"
+   },
+   "to": {
+    "module": 138,
+    "port": "control"
+   }
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 133,
+    "port": "often"
+   },
+   "amount": 0.8
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 133,
+    "port": "wow"
+   },
+   "amount": 0.5
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 133,
+    "port": "wear"
+   },
+   "amount": 0.5
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 135,
+    "port": "attack"
+   },
+   "amount": -0.205
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 135,
+    "port": "release"
+   },
+   "amount": -0.36
+  },
+  {
+   "kind": "modulation",
+   "from": {
+    "module": 138,
+    "port": "control"
+   },
+   "to": {
+    "module": 136,
+    "port": "cutoff"
+   },
+   "amount": 0.15
+  }
+ ],
+ "ui": {
+  "positions": {
+   "2": [
+    990,
+    192
+   ],
+   "3": [
+    528,
+    1699
+   ],
+   "4": [
+    2220,
+    192
+   ],
+   "5": [
+    2220,
+    864
+   ],
+   "9": [
+    658,
+    2192
+   ],
+   "10": [
+    1284,
+    2160
+   ],
+   "11": [
+    3150,
+    192
+   ],
+   "12": [
+    2644,
+    767
+   ],
+   "13": [
+    2627,
+    70
+   ],
+   "14": [
+    1027,
+    3151
+   ],
+   "16": [
+    3001,
+    1411
+   ],
+   "19": [
+    3663,
+    944
+   ],
+   "20": [
+    1259,
+    3968
+   ],
+   "21": [
+    2669,
+    3358
+   ],
+   "22": [
+    2059,
+    3125
+   ],
+   "25": [
+    9400,
+    521
+   ],
+   "26": [
+    979,
+    4458
+   ],
+   "27": [
+    2211,
+    4118
+   ],
+   "28": [
+    3166,
+    3250
+   ],
+   "29": [
+    2667,
+    3886
+   ],
+   "31": [
+    129,
+    3201
+   ],
+   "32": [
+    33,
+    2178
+   ],
+   "33": [
+    4379,
+    866
+   ],
+   "34": [
+    4400,
+    213
+   ],
+   "35": [
+    5489,
+    321
+   ],
+   "37": [
+    8600,
+    495
+   ],
+   "101": [
+    -2600,
+    2400
+   ],
+   "102": [
+    -2600,
+    3300
+   ],
+   "103": [
+    -1800,
+    3300
+   ],
+   "110": [
+    -200,
+    5200
+   ],
+   "111": [
+    -200,
+    5960
+   ],
+   "112": [
+    700,
+    5200
+   ],
+   "113": [
+    1400,
+    5200
+   ],
+   "121": [
+    1400,
+    6600
+   ],
+   "126": [
+    2900,
+    -620
+   ],
+   "127": [
+    2220,
+    1400
+   ],
+   "130": [
+    2100,
+    5200
+   ],
+   "141": [
+    1750,
+    5000
+   ],
+   "134": [
+    -200,
+    6600
+   ],
+   "135": [
+    -200,
+    7300
+   ],
+   "136": [
+    700,
+    6600
+   ],
+   "125": [
+    2800,
+    5600
+   ],
+   "137": [
+    2800,
+    6300
+   ],
+   "131": [
+    3734,
+    224
+   ],
+   "132": [
+    6237,
+    -300
+   ],
+   "133": [
+    7000,
+    -300
+   ],
+   "138": [
+    6237,
+    -900
+   ],
+   "139": [
+    7800,
+    100
+   ],
+   "140": [
+    7800,
+    800
+   ]
+  },
+  "labels": {
+   "2": "Frozen voices",
+   "3": "Slow apparition",
+   "4": "VCA L",
+   "5": "VCA R",
+   "9": "Body tide",
+   "10": "Filter tide",
+   "11": "Ghost echo",
+   "101": "Sequencer",
+   "102": "Macros from the zones",
+   "103": "Zones",
+   "110": "Chord voice",
+   "111": "Chord envelope",
+   "112": "Chord filter",
+   "113": "Chord level",
+   "121": "Lead level",
+   "126": "Into the echo, left",
+   "127": "Into the echo, right",
+   "130": "Chord ensemble",
+   "141": "Chord low cut",
+   "134": "Lead voice",
+   "135": "Lead envelope",
+   "136": "Lead filter",
+   "125": "Chord + lead, left",
+   "137": "Chord + lead, right",
+   "131": "Lush hall",
+   "132": "Blur",
+   "133": "Tape",
+   "138": "Only high Movement: tape pulls, short lead",
+   "139": "Bed + lead, left",
+   "140": "Bed + lead, right"
+  },
+  "view": {
+   "x": 690,
+   "y": -500,
+   "zoom": 0.25
+  },
+  "portsShown": {
+   "25": {
+    "input": 5
+   }
+  }
+ }
+}
