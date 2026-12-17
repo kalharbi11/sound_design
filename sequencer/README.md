@@ -44,3 +44,5 @@ Nothing is connected to the game yet. `sequencer.js` has no clock, network or br
 ## Files
 `sequencer.js` the logic · `zones.json` the score · `designer.mjs`, `designer.html` the script and its page · `make-patches.py` made the two
 patches (running it again overwrites them) · `sequencer.test.mjs` tests: `node --test`. Notes go to port 9050 on this computer only.
+
+To check an engine without sound: close Shop and the script, then `python check.py <path to wirescape-engine.exe>`.
