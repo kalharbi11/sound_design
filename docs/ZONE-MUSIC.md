@@ -2,8 +2,8 @@
 
 The owner's patch and score, which play in the hall (2026-12-17). This is what they chose, how it works, and what is left to do.
 
-**The idea:** far from the work the music is calm and open. Walking closer makes it darker and more dissonant, until it is uncomfortable
-at the work itself. The owner is happy with the sound, so keep it: change notes, levels or effects only with them.
+**The idea:** in most of the hall the music is calm and open. Walking towards the far left corner makes it darker and more dissonant, until it
+is uncomfortable in the corner itself. The owner is happy with the sound, so keep it: change notes, levels or effects only with them.
 
 | File | What |
 |---|---|
@@ -17,9 +17,25 @@ at the work itself. The owner is happy with the sound, so keep it: change notes,
 **Change the notes at once**. Only run one copy of the designer at a time.
 
 ## The zones
-Distances are the ones in `src/zones.js`. The tempo is 60 and a step is half a second.
+The owner drew them on a plan of the hall (2026-12-17): two quarter circles around the far left corner, where the back wall meets the left
+wall, seen from the start. The small rooms are all far. Distances are metres from that corner, read off the sketch to about a metre; they are
+the first numbers in `src/zones.js`. The visitor starts 34 m away.
 
-| | far (over 6 m) | middle (2.5 to 6 m) | near (under 2.5 m) |
+```
+  back wall
+  +-----------+-------+-----------------+
+  | near      |       |                 |
+  | (zone 3)  |       |                 +---- rooms
+  +--- 8 m ---+       |                 |
+  |   middle (zone 2) |                 |
+  +------ 14 m -------+                 |
+  |                        far (zone 1) |
+  +------------------ start ------------+
+```
+
+The tempo is 60 and a step is half a second.
+
+| | far, zone 1 (over 14 m) | middle, zone 2 (8 to 14 m) | near, zone 3 (under 8 m) |
 |---|---|---|---|
 | Key | C major | C minor | C locrian |
 | Chords | `1:5,9,13` `1:5,9,11` | `1:5,9,b13` `1:5,9,#11` | `b5:1,4,5` `b5:1,4,3` |
@@ -109,6 +125,23 @@ Rendered silently on the desktop engine, 60 s per zone. Mixer 148 A settled at 0
 | Samples track alone, average L / R (dB) | -63 / -57 | -40 / -37 | -26 / -29 |
 
 Near is louder than the other zones because of the dark samples.
+
+## What each recording costs
+Measured 2026-12-17 in Node with the browser engine: samples track alone, one recording at a time, 5 minutes per zone. Each is 17 s and 750 KB.
+The processor load is the same with any of them removed.
+
+| Recording (number in the patch) | Compressed | middle (dB) | near (dB) |
+|---|---|---|---|
+| All six | 3.7 MB | -39 | -28 |
+| Blackbird (2) | 600 KB | -41 | -29 |
+| Song thrush (3) | 587 KB | -42 | -30 |
+| Tawny owl (4) | 596 KB | -44 | -33 |
+| Waterfall (5) | 668 KB | -45 | -31 |
+| Forest song (7) | 624 KB | -56 | -42 |
+| Wind in leaves (6) | 664 KB | -60 | -46 |
+
+Wind in leaves and Forest song are the ones to drop first: 1.3 MB compressed, and 14 to 18 dB under the whole track in near. In far, where only the clean
+samples play, Forest song is about as loud as the others (Sound Field alone), so listen there before dropping it.
 
 ## Settled with the owner
 - This replaces "C minor slow" in the hall.

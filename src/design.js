@@ -2,7 +2,7 @@
 // Units are metres. x = left/right, y = up, z = towards the start. The artwork wall is at the back (-z).
 
 // The work on show. kind: 'none' | 'placeholder' | 'stl' | 'glb' | 'image'.
-// 'none' leaves its place empty; zones and sound still measure the distance to it.
+// 'none' leaves its place empty. The zones don't depend on it: they are around a corner (src/zones.js).
 // For the last three, put the file in public/exhibit/ and set file: 'exhibit/name.stl' (or .glb, .png, .jpg).
 export const exhibit = {
   kind: 'none',

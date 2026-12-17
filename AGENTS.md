@@ -14,7 +14,7 @@ Read `docs/PLAN.md` first, then the document for your part (`docs/PHASES.md` has
 - It must run on laptops with weak graphics: no post-processing, one shadow-casting light, under ~100 draw calls
   (`?debug` shows them), and under ~10 MB to download in total.
 - Every model, texture or font added goes in `CREDITS.md` with its link and licence. If the licence is unclear, don't add it.
-- Check a change by walking to the work and into all four walls with `?debug`, and once at phone size.
+- Check a change by walking to the far left corner (all three zones) and into all four walls with `?debug`, and once at phone size.
 - The repository is https://github.com/kalharbi11/sound_design, and the owner wants edits made there (2026-12-16). Every push to
   its `main` publishes the site, so build and check first. Changing any other repository or server needs the owner to ask.
 - The repository is public: commit with the GitHub private address (`docs/PUBLISH.md`), and no personal details in files.

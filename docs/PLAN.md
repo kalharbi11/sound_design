@@ -12,7 +12,7 @@ Update the Status column when you finish something.
 | 5 | Controls: faster walking by default, drawn as keys and devices (`index.html`, `#help`), small top left after entering | below | done 2026-12-17 |
 | 6 | Merge into `main` on the PC | - | done 2026-12-16 |
 | 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | pushed 2026-12-16 |
-| 8 | Zone music: the owner's patch, from peaceful far away to frightening up close | [ZONE-MUSIC.md](ZONE-MUSIC.md) | plays in the hall 2026-12-17, not published. Left: [listening, weak devices, the engine's source](ZONE-MUSIC.md#what-is-left-to-do) |
+| 8 | Zone music: the owner's patch, from peaceful in most of the hall to frightening in the far left corner | [ZONE-MUSIC.md](ZONE-MUSIC.md) | plays in the hall 2026-12-17, not published. Left: [listening, weak devices, the engine's source](ZONE-MUSIC.md#what-is-left-to-do) |
 
 ## What the owner asked for
 - Each room has 2 or 3 panels, one to a wall. They are landscape, not big, set into the wall with a very small depth.

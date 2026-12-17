@@ -91,7 +91,9 @@ Measured 2026-12-17 on the PC (i7-14700HX), as time in the engine against real t
 | In the hall, Edge without a window | 46% | 54% | 56% |
 
 When other programs kept the PC busy it read up to twice as high. A block has 2.67 ms: in near the middle value is 1.2 ms and 99% are
-under 2.2 ms. Sound Field costs the most by far. **A phone or weak laptop may not keep up (crackling); that hasn't been tried.**
+under 2.2 ms. **The resonator (146) costs the most by far**: without it the patch takes 27% instead of about 48% (near, 2 minutes in Node). It
+costs the same in far, where mixer 148 mutes it. Sound Field alone takes 0.7%. Removing it looks like a big saving only because the resonator
+idles when nothing feeds it. Fewer recordings save download, not processor ([ZONE-MUSIC.md](ZONE-MUSIC.md), "What each recording costs"). **A phone or weak laptop may not keep up (crackling); that hasn't been tried.**
 
 ## The engine
 `public/sound/wirescape.wasm` (7.0 MB, 4.9 MB compressed) is built from `app/` in `C:\Users\khalid\wirescape-workshop` at commit

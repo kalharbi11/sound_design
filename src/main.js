@@ -43,7 +43,8 @@ async function start() {
   renderer.toneMappingExposure = space.exposure ?? 1;
   const { solid, backWall } = buildSolid(space.room, space.blocks);
   const animate = await space.build({ scene, renderer, camera });
-  const work = await buildExhibit(scene, solid, backWall);
+  await buildExhibit(scene, solid, backWall);
+  const corner = { x: -space.room.width / 2, z: backWall }; // the zones' centre: far left, seen from the start
   solid.updateMatrixWorld(true);
 
   // The controller expects a controls object; ours never takes input.
@@ -71,12 +72,7 @@ async function start() {
 
   const at = new Vector3();
   const last = new Vector3();
-  const locate = () => {
-    player.playerModel.getWorldPosition(at);
-    const dx = Math.max(work.min.x - at.x, 0, at.x - work.max.x);
-    return Math.hypot(dx, Math.max(at.z - work.max.z, 0));
-  };
-  locate();
+  player.playerModel.getWorldPosition(at);
   last.copy(at);
   let eyes = at.y;
 
@@ -100,8 +96,8 @@ async function start() {
     timer.update(now);
     const dt = Math.min(timer.getDelta(), 0.1);
     player.update(dt);
-    const distance = locate();
-    updateZones(at.x, at.z, distance, at.distanceTo(last) > 0.2 * dt);
+    player.playerModel.getWorldPosition(at);
+    updateZones(at.x, at.z, corner, at.distanceTo(last) > 0.2 * dt);
     last.copy(at);
 
     eyes += (at.y - eyes) * (1 - Math.exp(-12 * dt));
