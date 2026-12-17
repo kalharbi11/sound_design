@@ -594,7 +594,7 @@
    "module": "midi.to_cv",
    "version": 1,
    "parameters": {
-    "voice_count": 4
+    "voice_count": 2
    }
   }
  ],

@@ -110,8 +110,8 @@ pause, resume and a zone change while paused work; no errors, invalid samples or
 
 ## What is left to do
 1. **Listen to it in the hall.** Nobody has heard it in a browser yet.
-2. **Try a weak laptop and a phone.** It takes about half of one core on the PC ([SOUND.md](SOUND.md), "Load").
-3. **Before publishing:** put the engine's source (workshop `30d6261d` with `src/sound/engine.patch`) on the branch `gallery-engine` of
+2. **Try a weak laptop and a phone.** It takes about a quarter of one core on the PC ([SOUND.md](SOUND.md), "Load").
+3. **Before publishing:** put the engine's source (workshop `ace2ee45`) on the branch `gallery-engine` of
    `wirescape-lab`, and put its commit in `CREDITS.md`. Only then push this repository.
 4. **Lighter recordings** for Sound Field, to bring the download under 10 MB. A patch stores a recording by its number, so keep the order.
 

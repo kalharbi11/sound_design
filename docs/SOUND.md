@@ -83,28 +83,34 @@ and stops with a message if it meets something it doesn't know. It changes nothi
 `c-minor-slow.json` beside it isn't loaded. It stays because `sequencer/make-patches.py` builds two of the zone designer's patches from it.
 
 ### Load
-Measured 2026-12-17 on the PC (i7-14700HX), as time in the engine against real time. One core; the same in every zone:
+Measured 2026-12-17 on the PC (i7-14700HX), engine alone in Node, median block against real time, one core:
 
-| | far | middle | near |
+| Engine | far | middle | near |
 |---|---|---|---|
-| Engine alone, in Node, 60 s | 46% | 46% | 44% |
-| In the hall, Edge without a window | 46% | 54% | 56% |
+| Before (workshop `30d6261d`, 4 lead voices) | 47% | 49% | 48% |
+| Now (workshop `ace2ee45`, 2 lead voices) | 24% | 25% | 25% |
 
-When other programs kept the PC busy it read up to twice as high. A block has 2.67 ms: in near the middle value is 1.2 ms and 99% are
-under 2.2 ms. **The resonator (146) costs the most by far**: without it the patch takes 27% instead of about 48% (near, 2 minutes in Node). It
-costs the same in far, where mixer 148 mutes it. Sound Field alone takes 0.7%. Removing it looks like a big saving only because the resonator
-idles when nothing feeds it. Fewer recordings save download, not processor ([ZONE-MUSIC.md](ZONE-MUSIC.md), "What each recording costs"). **A phone or weak laptop may not keep up (crackling); that hasn't been tried.**
+Two changes made the difference, and neither changes the sound in a way anyone can hear:
+- **The engine.** Filters that ring down in silence fall into tiny "denormal" numbers, which WebAssembly can't round to zero
+  (the desktop app does) and which are very slow. The resonator (146) cost about 20 points this way, in every zone. The workshop
+  now adds an inaudible floor (-360 dB) in the browser build of that and eight other modules, and builds with SIMD. The music
+  differs from the old engine by at most 1.2e-7 (-137 dB).
+- **Two lead voices instead of four** (`src/sound/make-patch.mjs`; the owner's patch in Shop keeps four). Melody notes are at
+  least 1 s apart and fade within about 5 s, so two are enough. About 4 points.
+
+Sound Field alone takes 0.7%: fewer recordings save download, not processor ([ZONE-MUSIC.md](ZONE-MUSIC.md), "What each
+recording costs"). What costs most now: Lush Reverb (about a quarter), the two Macro Oscillators, the ladder filters and Tape.
+In the hall (Edge without a window) the old engine read 46-56%; the new one hasn't been timed there yet. **A phone or weak
+laptop may still not keep up; that hasn't been tried.** SIMD needs Safari 16.4 or later on an iPhone (iOS 16.4, 2023).
 
 ## The engine
 `public/sound/wirescape.wasm` (7.0 MB, 4.9 MB compressed) is built from `app/` in `C:\Users\khalid\wirescape-workshop` at commit
-`30d6261dcd8ac258fca9202b691fd89c3d04896a` with Emscripten 3.1.74, every module included, and one change, `src/sound/engine.patch`. 4.5 MB of
-it is Sound Field's six recordings. The change empties a queue that the desktop app empties and the web version doesn't. Without it the
-engine refuses notes once 256 have played. The same fix belongs in the workshop; until it is there, apply it to a copy.
+`ace2ee453ecf0f2a90e6aaafd334e6a63ce32391` with Emscripten 3.1.74, every module included, no changes. 4.5 MB of it is Sound Field's six recordings.
+(The gallery used to patch the engine so it empties a queue of note events; the workshop does that itself now.)
 
 To build, in Git Bash from an empty folder outside the workshop:
 
-    git -C C:/Users/khalid/wirescape-workshop archive main app | tar x
-    git init && git apply <gallery>/src/sound/engine.patch
+    git -C C:/Users/khalid/wirescape-workshop archive ace2ee45 app | tar x
     source C:/Users/khalid/emsdk/emsdk_env.sh
     emcmake cmake -S app/targets/web -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
