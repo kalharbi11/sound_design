@@ -806,7 +806,7 @@ Singer.prototype.render = function (n, outL, outR, send, buf) {
   // ---- lifecycle: ring out, then free
   if (!this.voicing && this.p < 1e-4 && this.noiseA < 1e-5 && !this.perc && !this.gate) {
     if (this.outLev < 1e-5) this.silentBlocks++; else this.silentBlocks = 0;
-    if (this.silentBlocks > 6) this.sleep();
+    if (this.silentBlocks > 6 && !this.pending) this.sleep(); // a singer waiting to come in keeps its note, or it would never hear the release
   } else this.silentBlocks = 0;
 };
 
