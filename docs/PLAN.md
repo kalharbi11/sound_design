@@ -9,7 +9,7 @@ Update the Status column when you finish something.
 | 2 | Room and Field room, with the PDF turned into a page | [rooms/2-room-and-field.md](rooms/2-room-and-field.md) | done 2026-12-16 |
 | 3 | Sound Design room | [rooms/3-sound-design.md](rooms/3-sound-design.md) | done 2026-12-16 |
 | 4 | Sound: the owner's "C minor slow" patch plays in the hall | [SOUND.md](SOUND.md) | done 2026-12-16 |
-| 5 | Controls: faster walking by default, clear instructions that stay dimmed top left | below | done 2026-12-16 |
+| 5 | Controls: faster walking by default, drawn as keys and devices (`index.html`, `#help`), small top left after entering | below | done 2026-12-17 |
 | 6 | Merge into `main` on the PC | - | done 2026-12-16 |
 | 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | pushed 2026-12-16 |
 

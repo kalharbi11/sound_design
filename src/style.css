@@ -10,18 +10,35 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1f22; fon
 #enter { font: inherit; font-size: 18px; padding: 12px 32px; border: 0; background: #e4e6e9; color: #17191c; cursor: pointer; }
 #enter:disabled { opacity: .5; cursor: default; }
 
-/* How to move: large under the button at the start, then small and grey in the corner */
-#help { position: fixed; z-index: 10001; margin: 0; left: 50%; top: calc(50% + 56px); display: grid; gap: 8px; width: max-content;
-  transform: translateX(-50%); color: #dfe2e6; font-size: 18px; pointer-events: none; }
-#help div { display: grid; grid-template-columns: 5em auto; gap: 14px; }
-#help dt { text-align: right; font-weight: 600; }
-#help dd { margin: 0; color: #b4b9c0; }
+/* The controls, drawn as the keys and devices themselves: a row under the button at the start, then small in the top left corner.
+   Every size is in em, so the corner only changes the font size. */
+#help { position: fixed; z-index: 10001; margin: 0; left: 50%; top: calc(50% + 64px); display: flex; align-items: flex-end; gap: 3.2em;
+  width: max-content; transform: translateX(-50%); color: #eceef0; font-size: 16px; pointer-events: none; }
+#help div { display: grid; justify-items: center; gap: .9em; }
+#help dt { display: flex; align-items: center; gap: .8em; min-height: 4.3em; }
+#help dd { margin: 0; font-size: 1.15em; font-weight: 600; white-space: nowrap; }
+#help dt i { font-style: normal; color: #b4b9c0; }
+#help .cluster { display: grid; grid-template-columns: repeat(3, 2em); gap: .25em; }
+#help .cluster kbd:first-child { grid-column: 2; }
+#help .cluster kbd:nth-child(2) { grid-column: 1; }
+#help kbd { box-sizing: border-box; display: grid; place-content: center; height: 2em; border: .1em solid; border-radius: .35em;
+  font: 600 1em/1 Barlow, system-ui, sans-serif; }
+#help kbd.wide { width: 3.2em; }
+#help svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#help kbd svg { width: 1.2em; }
+#help .pic { width: 3.6em; }
+#help .solid { fill: currentColor; }
 #help .fingers, .touch #help .keys { display: none; }
 .touch #help .fingers { display: grid; }
-#help.in { left: max(18px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); transform: none; gap: 3px; font-size: 13px;
-  z-index: 1; opacity: .42; animation: settle 9s; }
-#help.in div { grid-template-columns: 4.6em auto; gap: 8px; }
-#help.in dt { text-align: left; }
+.touch #help:not(.in) { gap: 1.8em; }
+#help.in { left: max(18px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); transform: none; display: grid; gap: 1em; font-size: 11px;
+  z-index: 1; opacity: .6; animation: settle 9s; }
+#help.in div { grid-template-columns: 15.5em auto; align-items: center; justify-items: start; gap: 1em; }
+#help.in dt { min-height: 0; }
+#help.in dd { font-size: 1.3em; }
+.touch #help.in div { grid-template-columns: 3em auto; }
+.touch #help.in .pic { width: 2.6em; }
+@media (max-width: 860px) { body:not(.touch) #help:not(.in) { font-size: 11px; gap: 2.2em; } }
 @keyframes settle { 0% { opacity: 0; } 6%, 75% { opacity: 1; } }
 
 /* The dot in the middle, and what a click opens */

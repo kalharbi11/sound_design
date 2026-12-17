@@ -1172,7 +1172,7 @@ Singer.prototype.render = function (n, outL, outR, send, buf) {
   // ---- lifecycle: ring out, then free
   if (!this.voicing && this.p < 1e-4 && this.noiseA < 1e-5 && !this.perc && !this.gate) {
     if (this.outLev < 1e-5) this.silentBlocks++; else this.silentBlocks = 0;
-    if (this.silentBlocks > 6) this.sleep();
+    if (this.silentBlocks > 6 && !this.pending) this.sleep(); // a singer waiting to come in keeps its note, or it would never hear the release
   } else this.silentBlocks = 0;
 };
 
@@ -2289,15 +2289,17 @@ function bindKeyboard() {
   $('#dock').onclick = () => { const c = play.classList.toggle('collapsed'); $('#dock').setAttribute('aria-pressed', String(!c)); dockPad(); };
   if ('ResizeObserver' in window) new ResizeObserver(dockPad).observe(play); window.addEventListener('resize', dockPad); dockPad();
   $('#silence').onclick = () => { for (const m of [...sounding.keys()]) noteOff(m); AB.send({ type: 'panic' }); };
-  const down = new Set();
+  const down = new Map(); // computer key -> the note it started, which an octave change must not lose
+  const letGo = k => { if (!down.has(k)) return; const m = down.get(k); down.delete(k); noteOff(m); };
+  window.addEventListener('blur', () => { for (const k of [...down.keys()]) letGo(k); });
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return; const t = e.target; if (t && (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
     const k = e.key.toLowerCase();
     if (k === 'z') { state.base = Math.max(24, state.base - 12); buildKeyboard(); return; }
     if (k === 'x') { state.base = Math.min(72, state.base + 12); buildKeyboard(); return; }
-    if (!(k in KEYMAP) || down.has(k)) return; down.add(k); noteOn(state.base + 12 + KEYMAP[k]);
+    if (!(k in KEYMAP) || down.has(k)) return; const m = state.base + 12 + KEYMAP[k]; down.set(k, m); noteOn(m);
   });
-  window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (!(k in KEYMAP)) return; down.delete(k); noteOff(state.base + 12 + KEYMAP[k]); });
+  window.addEventListener('keyup', e => letGo(e.key.toLowerCase()));
 }
 
 function svgEl(tag, a) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); return e; }

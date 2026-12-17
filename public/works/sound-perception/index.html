@@ -16,14 +16,6 @@
   --ochre: #b27a12; --ochre-soft: rgba(178, 122, 18, 0.16); --link: #266454; color-scheme: light;
   --f-display: 'Grenze', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif; --f-text: 'IM Fell English', 'Iowan Old Style', Georgia, serif; --f-data: 'Martian Mono', ui-monospace, Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121310; --panel: #1c1d19; --panel-2: #262722; --ink: #e2ded3; --ink-2: #b3afa4; --ink-3: #8a877d;
-  --rule: rgba(226, 222, 211, 0.24); --grid: rgba(226, 222, 211, 0.07); --amber: #7cc0aa; --amber-soft: rgba(124, 192, 170, 0.17); --red: #e08068; --red-soft: rgba(224, 128, 104, 0.15);
-  --ochre: #dcae4c; --ochre-soft: rgba(220, 174, 76, 0.14); --link: #7cc0aa; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #121310; --panel: #1c1d19; --panel-2: #262722; --ink: #e2ded3; --ink-2: #b3afa4; --ink-3: #8a877d;
-  --rule: rgba(226, 222, 211, 0.24); --grid: rgba(226, 222, 211, 0.07); --amber: #7cc0aa; --amber-soft: rgba(124, 192, 170, 0.17); --red: #e08068; --red-soft: rgba(224, 128, 104, 0.15);
-  --ochre: #dcae4c; --ochre-soft: rgba(220, 174, 76, 0.14); --link: #7cc0aa; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-text); font-size: 17.5px; line-height: 1.6; overflow-wrap: break-word;
@@ -147,7 +139,6 @@ svg text.rt { fill: var(--red); }
 <p class="stamp">Dec 16, 2026 · khalid</p>
 </div>
 <div class="hbtns">
-<button class="btn" id="theme" type="button">Dark mode</button>
 <a class="btn" href="sound-perception-in-space.pdf" download>Download PDF</a>
 </div>
 </header>
@@ -916,13 +907,6 @@ svg text.rt { fill: var(--red); }
 <button class="btn back" id="back" type="button" hidden>Back to text</button>
 <script>
 const root = document.documentElement, $ = id => document.getElementById(id);
-// light and dark, as on the Chant page
-const themeBtn = $('theme'), mq = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
-const themeLabel = () => { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; };
-themeBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; themeLabel(); });
-mq.addEventListener('change', themeLabel);
-themeLabel();
 // Jumps inside the page replace the address instead of adding to the browser's history, so Back in the gallery still leaves the page.
 // A jump to a reference offers the way back to the sentence it came from.
 const back = $('back'); let from = null;
