@@ -3,6 +3,8 @@
 The Wirescape engine runs in the browser as WebAssembly. `src/sound/index.js` loads the patches when the visitor clicks
 Enter and plays the first one: the owner's "C minor slow" (below). **Nothing is mapped yet**: no knob follows the visitor until someone adds it.
 
+To design notes and macros per zone in Shop, use the zone designer: [sequencer/README.md](../sequencer/README.md).
+
 ## Mapping
 No OSC and no server: any knob in a patch can be set directly from the page. Make `src/sound/map.js`, add
 `import './sound/map.js';` to `src/main.js`, and start from this:
