@@ -1,8 +1,8 @@
 diff --git a/app/targets/web/web_engine.cpp b/app/targets/web/web_engine.cpp
-index 1735497..a940fae 100644
+index 86269e0..0bd32dc 100644
 --- a/app/targets/web/web_engine.cpp
 +++ b/app/targets/web/web_engine.cpp
-@@ -560,6 +560,13 @@ struct Web {
+@@ -576,6 +576,13 @@ struct Web {
              std::fill(left, left + frames, 0.f);
              std::fill(right, right + frames, 0.f);
          }

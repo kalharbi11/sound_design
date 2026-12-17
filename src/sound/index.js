@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Wirescape in the gallery: plays the patches in patches.js and lets other code move their knobs.
-// How to use it: docs/SOUND.md. Nothing here decides what the visitor's position changes.
+// How to use it: docs/SOUND.md. A patch with a score follows the visitor's zone; the score is in sequencer/zones.json.
 import { gallery } from '../zones.js';
+import processor from './processor.js?worker&url'; // bundled with the sequencer it imports
 import * as settings from './patches.js';
 
 const base = import.meta.env.BASE_URL + 'sound/';
@@ -15,7 +16,7 @@ const names = Object.keys(settings.patches);
 // Download while the room loads, so sound starts soon after the click.
 const files = Promise.all([
   get('wirescape.wasm').then((bytes) => WebAssembly.compile(bytes)),
-  ...names.map((name) => get('patches/' + settings.patches[name]).then((bytes) => JSON.parse(new TextDecoder().decode(bytes))).catch((error) => error)), // one bad file doesn't stop the rest
+  ...names.map((name) => get('patches/' + settings.patches[name].file).then((bytes) => JSON.parse(new TextDecoder().decode(bytes))).catch((error) => error)), // one bad file doesn't stop the rest
 ]);
 files.catch(() => {}); // reported by start()
 
@@ -73,6 +74,8 @@ function prepareGrooves(patch) {
 async function makeDeck(name, module, patch) {
   if (patch instanceof Error) { console.error('sound:', patch); throw patch; }
   const start = prepareGrooves(patch);
+  const { score, macros } = settings.patches[name];
+  const music = score && { score, macros, zone: gallery.state.zone };
   const node = new AudioWorkletNode(context, 'wirescape-player', {
     numberOfInputs: 0, outputChannelCount: [2], processorOptions: { module },
   });
@@ -85,9 +88,17 @@ async function makeDeck(name, module, patch) {
       else if (data.error) { const error = new Error(`${name}: ${data.error}`); reject(error); console.error(error); }
       else if (data.refused) console.warn(`sound: ${name} refused ${data.refused}`, data.reply);
     };
-    node.port.postMessage({ load: new TextEncoder().encode(JSON.stringify({ type: 'loadGraph', patch })), start });
+    node.port.postMessage({ load: new TextEncoder().encode(JSON.stringify({ type: 'loadGraph', patch })), start, music });
   });
+  if (music) follow(node); // also for a zone entered while loading
   decks.set(name, { node, gain, params: listParams(patch, catalogue) });
+}
+
+/** Keep a patch's score in the visitor's zone. It moves there even while paused, and is heard from there on resume. */
+function follow(node) {
+  const go = () => node.port.postMessage({ go: gallery.state.zone });
+  gallery.addEventListener('zone', go);
+  go();
 }
 
 /** Fade one patch in and the others out, or all of them out when there is no name. A silent patch stops processing. */
@@ -110,7 +121,7 @@ async function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) context.resume(); });
   master = new GainNode(context, { gain: level });
   master.connect(context.destination);
-  const [[module, ...patches]] = await Promise.all([files, context.audioWorklet.addModule(base + 'processor.js'), resumed]);
+  const [[module, ...patches]] = await Promise.all([files, context.audioWorklet.addModule(processor), resumed]);
   // Loading runs on the audio thread and can take a moment, so it all happens before anything plays.
   const results = await Promise.allSettled(names.map((name, i) => makeDeck(name, module, patches[i])));
   if (!decks.size) throw results[0].reason;

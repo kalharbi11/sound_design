@@ -1,13 +1,18 @@
 # The sound: patches and knobs
 
-The Wirescape engine runs in the browser as WebAssembly. `src/sound/index.js` loads the patches when the visitor clicks
-Enter and plays the first one: the owner's "C minor slow" (below). **Nothing is mapped yet**: no knob follows the visitor until someone adds it.
+The Wirescape engine runs in the browser as WebAssembly. When the visitor clicks Enter, `src/sound/index.js` loads one patch, the
+owner's zone music, and a sequencer plays it: notes and eight macros for each zone (far, middle, near).
 
-To design notes and macros per zone in Shop, use the zone designer: [sequencer/README.md](../sequencer/README.md).
-The owner's patch and zones for the hall, waiting to be put in: [ZONE-MUSIC.md](ZONE-MUSIC.md).
+| What | Where |
+|---|---|
+| The music: what it is, the zones, how it runs in the game | [ZONE-MUSIC.md](ZONE-MUSIC.md) |
+| Designing notes and macros per zone in Shop | [sequencer/README.md](../sequencer/README.md) |
+| The score and the sequencer, shared by the game and the zone designer | `sequencer/zones.json`, `sequencer/sequencer.js` |
+| The audio thread: engine, sequencer, knob gliding | `src/sound/processor.js` |
+| Which patches load | `src/sound/patches.js` |
 
-## Mapping
-No OSC and no server: any knob in a patch can be set directly from the page. Make `src/sound/map.js`, add
+## Moving more knobs
+The eight macros already follow the zones. Any other knob in a patch can be set directly from the page. Make `src/sound/map.js`, add
 `import './sound/map.js';` to `src/main.js`, and start from this:
 
 ```js
@@ -16,8 +21,8 @@ import { sound } from './index.js';
 
 setInterval(() => {
   const { nearness, x, zone } = gallery.state;        // see SOUND-HOOK.md
-  sound.turn('28.cutoff', 0.4 + 0.3 * nearness);      // knob position: 0 fully left, 1 fully right
-  sound.set('35.mix', 0.6 - 0.4 * nearness);          // or a value in the knob's own unit
+  sound.turn('12.cutoff', 0.4 + 0.3 * nearness);      // knob position: 0 fully left, 1 fully right
+  sound.set('148.level_b', 0.4 + 0.2 * nearness);     // or a value in the knob's own unit
 }, 40);
 ```
 
@@ -45,7 +50,10 @@ while a page is open.
 than one**: without it the call goes to whichever is playing, where the same id can be a different knob.
 
 **Finding a knob:** open the site, click Enter, and run `console.table(sound.params())` in the browser console. Try it
-there too: `sound.turn('28.cutoff', 0.2)`. An `id` is the module's number in the patch, a dot, and the knob.
+there too: `sound.turn('12.cutoff', 0.2)`. An `id` is the module's number in the patch, a dot, and the knob.
+
+**The eight zone macros** (module 103: Brightness, Dark samples, Space...) belong to the score. Setting one from here works
+until the visitor reaches another zone, then the score moves it again. Change them in `zones.json` instead.
 
 **Macros are the sturdier choice.** In Shop, add a Macros module, name a knob (say "Closeness") and cable its output to
 whatever should change. Here it is `sound.turn('Closeness', nearness)`. How far each thing moves is then set by ear in
@@ -53,39 +61,53 @@ Shop, and the mapping still works when the patch is rebuilt. Direct ids change i
 
 ## Patches
 Save the patch in Shop, put the file in `public/sound/patches/` and add a line in `src/sound/patches.js` (volume, glide
-and fade times are there too).
-- It should play by itself: there is no keyboard or MIDI here, and OSC modules are refused. Output is stereo.
+and fade times are there too). Every patch listed there loads, so list only what plays.
+- It plays by itself, or from a score: give it `score` and `macros` in `patches.js`, and MIDI In modules whose endpoint is
+  `root`, `chord` or `melody`. There is no keyboard, and OSC modules are refused. Output is stereo.
 - **Groove** plays by itself: its Start button is pressed for you, from step 1. With its tempo on "host" it follows the
   patch's own tempo (`settings.transport.bpm` in the file), or 120 when the file has none, as in Shop.
 - **Keyboard** stays at velocity 0 until a key is pressed, so a sound that takes its velocity from one is silent here.
   In Shop, one key press is enough to hide this. Unplug that cable before saving.
-- All patches load at Enter, before any sound. Most take about 20 ms each; a heavy one took 0.7 s.
+- All patches load at Enter, before any sound. The zone music takes 0.25 s on the PC.
 - Only the playing patch uses the processor (two during a crossfade). Check heavy patches on a weak laptop and a phone.
 
-### C minor slow
-`c-minor-slow.json` is the owner's `cminorslow.json` from Shop, with the Keyboard taken out. To make it again, open the
-original in Shop and remove:
-- the cable Keyboard velocity -> "Frozen voices" velocity. Without it those voices play at full velocity.
-- the modules Keyboard (1) and the Quantizer it fed (30), which then reach nothing.
-- the cable from the VCF (28) into Ember's (16) right input. Both inputs got the same signal, and with one Ember does
-  half the work for exactly the same sound.
+### The zone music
+`public/sound/patches/zone-music.json` is made from the owner's `sequencer/patches/zones-three-tracks.json`. **After every edit of
+that patch, run:**
 
-The pattern is 64 steps of one second, so it repeats every 64 s, with a few notes left to chance. Only Groove's pitch output
-is connected, which is the first note of each chord: C, F, Eb, Bb and D. The Macro Oscillator (14) builds the chord on it,
-and its Harmonics knob, at 0.23, is on "sus4" (root, fourth, fifth). About 0.32 would be minor.
+    node src/sound/make-patch.mjs
 
-Measured on the PC (i5-10400F), it runs at 6.9 times real time, so about 15% of one core. The two reverbs (about a
-quarter) and Ember (a fifth) cost most.
+It replaces the two OSC modules (the notes arrive as MIDI and the macros are set directly), leaves out modules that reach no output,
+and stops with a message if it meets something it doesn't know. It changes nothing that can be heard. A new `zones.json` needs no step.
+
+`c-minor-slow.json` beside it isn't loaded. It stays because `sequencer/make-patches.py` builds two of the zone designer's patches from it.
+
+### Load
+Measured 2026-12-17 on the PC (i7-14700HX), as time in the engine against real time. One core; the same in every zone:
+
+| | far | middle | near |
+|---|---|---|---|
+| Engine alone, in Node, 60 s | 46% | 46% | 44% |
+| In the hall, Edge without a window | 46% | 54% | 56% |
+
+When other programs kept the PC busy it read up to twice as high. A block has 2.67 ms: in near the middle value is 1.2 ms and 99% are
+under 2.2 ms. Sound Field costs the most by far. **A phone or weak laptop may not keep up (crackling); that hasn't been tried.**
 
 ## The engine
-`public/sound/wirescape.wasm` (2.3 MB, 1.1 MB compressed) is built from `app/` in `C:\Users\khalid\wirescape-workshop` at
-commit `1ad4b63` with one change, `src/sound/engine.patch`. Without it a Groove goes silent after 256 notes (nine minutes
-of "C minor slow"), because the web version never empties a queue that the desktop app does. The same fix belongs in the
-workshop; until it is there, apply the patch to a copy of `app/` before building (`git apply` from the folder that holds
-`app/`). Then, in Git Bash from that folder:
+`public/sound/wirescape.wasm` (7.0 MB, 4.9 MB compressed) is built from `app/` in `C:\Users\khalid\wirescape-workshop` at commit
+`30d6261dcd8ac258fca9202b691fd89c3d04896a` with Emscripten 3.1.74, every module included, and one change, `src/sound/engine.patch`. 4.5 MB of
+it is Sound Field's six recordings. The change empties a queue that the desktop app empties and the web version doesn't. Without it the
+engine refuses notes once 256 have played. The same fix belongs in the workshop; until it is there, apply it to a copy.
 
+To build, in Git Bash from an empty folder outside the workshop:
+
+    git -C C:/Users/khalid/wirescape-workshop archive main app | tar x
+    git init && git apply <gallery>/src/sound/engine.patch
     source C:/Users/khalid/emsdk/emsdk_env.sh
-    emcmake cmake -S app/targets/web -B <temp folder> -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build <temp folder>
+    emcmake cmake -S app/targets/web -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
-Copy `wirescape.wasm` from there and change the commit above and in `CREDITS.md`. `public/sound/processor.js` is this
-project's own: it runs the engine on the audio thread and does the gliding.
+Copy `build/wirescape.wasm` here and change the commit above and in `CREDITS.md`. Publish the matching source before the site
+([PUBLISH.md](PUBLISH.md)).
+
+**Download:** `npm run build` makes 16 MB, but nobody downloads all of it. Opening the hall takes 11.7 MB, or 9.6 MB if the server
+compresses the engine. That is over the 10 MB guideline, which the owner accepted until the recordings are swapped for lighter ones.

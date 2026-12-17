@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Runs one Wirescape engine (wirescape.wasm) with one patch, on the browser's audio thread.
 // src/sound/index.js makes one of these per patch and talks to it through the port:
-//   { load: bytes, start: ids }   the loadGraph command, as UTF-8, and the Groove modules to start
-//                                 -> { loaded: true, catalogue } or { error }
+//   { load: bytes, start: ids, music }   the loadGraph command, as UTF-8, the Groove modules to start, and for a patch with
+//                                 a score { score, zone, macros: module id } -> { loaded: true, catalogue } or { error }
+//   { go: zone }      the visitor is in another zone: the score moves there
 //   { run: boolean }  a paused patch costs nothing and continues where it stopped
 //   { set: {...} }    move a knob; gliding happens here so it stays smooth between messages
 /* global sampleRate, currentTime, registerProcessor, AudioWorkletProcessor */
+import { Sequencer } from '../../sequencer/sequencer.js';
+
+const PARTS = { root: 1, chord: 2, melody: 3 }; // MIDI source numbers. MIDI In modules choose a part by its name
 const STEP = 2; // blocks between glide steps: 256 frames, just longer than the engine's own 5 ms smoothing
 
 class WirescapePlayer extends AudioWorkletProcessor {
@@ -17,8 +21,9 @@ class WirescapePlayer extends AudioWorkletProcessor {
     this.knobs = new Map(); // every knob set so far, by key
     this.port.onmessage = ({ data }) => {
       try {
-        if (data.load) this.load(processorOptions.module, data.load, data.start);
+        if (data.load) this.load(processorOptions.module, data.load, data.start, data.music);
         else if (data.set) this.aim(data.set);
+        else if (data.go) this.sequencer?.go(data.go, true);
         else this.running = data.run;
       } catch (error) { this.fail(error); }
     };
@@ -27,7 +32,7 @@ class WirescapePlayer extends AudioWorkletProcessor {
     this.engine = null;
     this.port.postMessage({ error: String(error?.message ?? error) });
   }
-  load(module, command, start = []) {
+  load(module, command, start = [], music) {
     const view = () => new DataView(this.engine.memory.buffer);
     const none = (count, size) => { view().setUint32(count, 0, true); view().setUint32(size, 0, true); return 0; };
     // The few system calls the engine imports. None reach files or devices.
@@ -55,8 +60,14 @@ class WirescapePlayer extends AudioWorkletProcessor {
     this.engine = new WebAssembly.Instance(module, imports).exports;
     this.engine._initialize?.();
     if (!this.engine.wsw_init(sampleRate)) throw new Error('the engine refused the sample rate ' + sampleRate);
+    if (music) this.send({ type: 'web.midiSources', sources: Object.entries(PARTS).map(([name, source]) => ({ name, source })) });
     const reply = this.command(command);
     if (!reply.includes('"ok":true')) throw new Error(reply);
+    if (music) {
+      this.sequencer = new Sequencer(music.score, music.zone);
+      this.macros = music.macros;
+      this.sent = []; // macro values the engine has
+    }
     // A Groove always loads stopped. Its Start button works on the press, so the engine must see it up (one block) first.
     if (start.length) this.engine.wsw_render(128);
     for (const id of start) this.set(id, 'run', 1);
@@ -78,8 +89,10 @@ class WirescapePlayer extends AudioWorkletProcessor {
     for (const byte of reply) text += String.fromCharCode(byte);
     return text;
   }
-  set(moduleId, paramId, value) {
-    const text = JSON.stringify({ type: 'setParam', moduleId, paramId, value });
+  set(moduleId, paramId, value) { return this.send({ type: 'setParam', moduleId, paramId, value }); }
+  /** A command in plain ASCII. */
+  send(command) {
+    const text = JSON.stringify(command);
     const bytes = new Uint8Array(text.length);
     for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
     return this.command(bytes);
@@ -104,9 +117,25 @@ class WirescapePlayer extends AudioWorkletProcessor {
       if (arrived && !busy) this.moving.delete(key);
     }
   }
+  /**
+   * Let the score play on by `frames`. It counts the sound made, not a clock, so it stands still with the engine when paused and
+   * goes on from the same note. The macros come out already gliding.
+   */
+  play(frames) {
+    for (const { part, on, note, velocity } of this.sequencer.advance(frames / sampleRate)) {
+      this.engine.wsw_midi(PARTS[part], (on ? 0x90 : 0x80) | note << 8 | (on ? Math.round(velocity * 127) : 0) << 16, 3);
+    }
+    if (this.block % STEP) return;
+    this.sequencer.macros.forEach((value, i) => {
+      if (value === this.sent[i]) return;
+      const reply = this.set(this.macros, `knob${i + 1}`, value);
+      if (!reply.includes('"busy"')) this.sent[i] = value; // the engine's queue is full: try again next step
+    });
+  }
   process(_inputs, [[left, right]]) {
     if (!this.engine || !this.running) return true;
     try {
+      if (this.sequencer) this.play(left.length);
       if (this.block++ % STEP === 0 && this.moving.size) this.glide();
       const at = this.engine.wsw_render(left.length);
       if (at) {

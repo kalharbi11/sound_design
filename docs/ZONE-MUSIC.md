@@ -1,7 +1,6 @@
 # Zone music: peaceful from afar, frightening up close
 
-The owner's patch and score for the hall (2026-12-17), ready to put in the game. **Nothing here plays on the site yet.** This is for whoever
-does that with the owner: what they chose, how it works, and what is left to do.
+The owner's patch and score, which play in the hall (2026-12-17). This is what they chose, how it works, and what is left to do.
 
 **The idea:** far from the work the music is calm and open. Walking closer makes it darker and more dissonant, until it is uncomfortable
 at the work itself. The owner is happy with the sound, so keep it: change notes, levels or effects only with them.
@@ -10,7 +9,8 @@ at the work itself. The owner is happy with the sound, so keep it: change notes,
 |---|---|
 | `sequencer/patches/zones-three-tracks.json` | The patch, edited by hand by the owner in Wirescape Shop |
 | `sequencer/zones.json` | The score: notes and eight macro values for each zone |
-| `sequencer/sequencer.js` | Plays the score. No clock, network or browser calls, so the game can use it as it is |
+| `sequencer/sequencer.js` | Plays the score. The game and the zone designer run this same file |
+| `public/sound/patches/zone-music.json` | The game's copy of the patch, made by `node src/sound/make-patch.mjs`. Run it after editing the patch |
 | `sequencer/README.md` | The zone designer, the page the zones were made with |
 
 **To hear it:** open the patch in Shop, double-click `sequencer/start.cmd`, and click far, middle and near on the page. Tick
@@ -79,27 +79,25 @@ Worth knowing:
 - Pad and lead share the octave from middle C. In middle they were equally loud from 240 to 310 Hz, which sounded muddy, so the pad's EQ dips
   5 dB at 285 Hz and the lead's low cut is at 90 Hz.
 - The sequencer's root note plays nothing here: its voice was deleted. The notes still pass through, so nothing needs changing.
-- Modules 21, 113, 114, 124, 125 and 134 end nowhere. They can go from the game's copy to save processor time, not from the original.
+- Modules 21, 113, 114, 124, 125 and 134 end nowhere. The game's copy leaves them out, with 122, 123 and 132, which only feed them.
+
+## How it runs in the game
+- `src/sound/index.js` loads the patch and the score at Enter and passes each `zone` event on ([SOUND-HOOK.md](SOUND-HOOK.md)).
+- `src/sound/processor.js` runs `sequencer.js` on the audio thread. A zone change is `sequencer.go(zone, true)`: new notes at the next step,
+  within half a second. Chord and melody go to MIDI In and MIDI to CV modules. `sequencer.macros`, which already glide, go to Zones (103).
+- The sequencer counts the sound made, not a clock. When a page is opened on a wall it stops with the engine, then goes on from the same
+  note. If the visitor is in another zone by then, the music moves there.
+- The game's copy of the patch takes the samples' balance (116) from Zones `out1`, because the browser engine has no OSC.
+
+Checked 2026-12-17 in Edge without a window, muted: far, middle and near give 148 A = 0, 0.10 and 0.50 with each zone's notes;
+pause, resume and a zone change while paused work; no errors, invalid samples or clipping. The average levels match the table below within 0.5 dB.
 
 ## What is left to do
-1. **Build a newer engine.** `public/sound/wirescape.wasm` (workshop commit `1ad4b63`) doesn't have five of the modules: Sound Field
-   (`essentials.sound_field`), Lush Reverb (`essentials.lush_reverb`), Ensemble (`essentials.ensemble`), Tape (`essentials.tape`) and Spectral
-   Blur (`fx.spectral_blur`). The workshop's `main` has them (checked at `30d6261d`). The steps are in [SOUND.md](SOUND.md), "The engine";
-   `src/sound/engine.patch` is still needed. Publish the matching source and update the commit in `CREDITS.md` and `SOUND.md`.
-2. **Watch the download.** Sound Field's six recordings are built into the engine: 4.5 MB, on top of today's 2.3 MB. The limit for the
-   whole site is about 10 MB. If that is too much, ask the owner which recordings can go. A patch stores a recording by its number, so
-   removing one changes which sound the others play.
-3. **Credit the recordings** in `CREDITS.md` when that engine goes in. All six are CC0 from Freesound; authors and links are in the workshop's
-   `app/modules/sound_field/README.md`.
-4. **Make the game's copy of the patch** in `public/sound/patches/`. The engine refuses OSC, so both OSC modules go:
-   - **Sequencer (101):** replace with MIDI In and MIDI to CV, as in `sequencer/README.md`. Only chord and melody are needed: row 3 (pitch) and
-     row 4 (gate) feed 10 and 11, and row 5 and row 6 feed 30 and 31.
-   - **Macros from the zones (102):** remove, and set `knob1` to `knob8` of Zones (103) from `sequencer.macros`. **Row 1 also goes straight to the samples'
-     balance** (116 `balance`, amount 0.75), past the macro module. Cable 103 `out1` there instead with the same amount, or the samples stay on the left.
-5. **Run the sequencer** in `public/sound/processor.js`, and call `sequencer.go(zone, true)` on the `zone` event from `src/zones.js`
-   ([SOUND-HOOK.md](SOUND-HOOK.md)). The zone names already match. `sequencer.macros` already glides over the seconds above, so
-   don't glide it a second time.
-6. **Check the load** on a weak laptop and a phone. This patch has never run in a browser.
+1. **Listen to it in the hall.** Nobody has heard it in a browser yet.
+2. **Try a weak laptop and a phone.** It takes about half of one core on the PC ([SOUND.md](SOUND.md), "Load").
+3. **Before publishing:** put the engine's source (workshop `30d6261d` with `src/sound/engine.patch`) on the branch `gallery-engine` of
+   `wirescape-lab`, and put its commit in `CREDITS.md`. Only then push this repository.
+4. **Lighter recordings** for Sound Field, to bring the download under 10 MB. A patch stores a recording by its number, so keep the order.
 
 ## Measured, not judged by ear
 Rendered silently on the desktop engine, 60 s per zone. Mixer 148 A settled at 0, 0.10 and 0.50. No clipping, no crackle.
