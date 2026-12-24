@@ -3,7 +3,11 @@
 Asked for by the owner on 2026-12-24. The hall becomes an abandoned place: nature is slowly coming in, and the cables overhead
 all lead to a pile of old screens in the far left corner, where the music turns frightening.
 
-The word that matters most is **subtle**. It stays the same dark, foggy, quiet, almost colourless hall. Every part should
+**Second round (2026-12-24), after seeing the first pictures:** the owner wants clearly more plants. "You can look and then see the green", some
+corners fuller, and as much hanging from the cables and light fittings as in the photo with the hole in the roof. Plants also sit on the
+televisions and the other things in the corner. Still not overdone: a good part of the floor and walls stays bare.
+
+For everything else the word that matters most is **subtle**. It stays the same dark, foggy, quiet, almost colourless hall. Every part should
 look real and well made up close, and not shout from far away.
 
 ## The parts
@@ -24,6 +28,7 @@ Each part adds its own rows to `CREDITS.md` and one short section to this docume
 |---|---|---|
 | corner | overhead | `sockets: [{ at, out }]`: where cables from the ceiling plug in, and the direction each socket faces |
 | corner | growth | `footprints: [{ x, z, width, depth, turn }]`: what stands on the floor |
+| corner | growth | `ledges: [{ x, y, z, width, depth, turn, kind }]`: flat tops in the pile where plants can sit |
 | corner | everything | `src/screens.js`: the light the screens throw on surfaces, in reflections and in the haze |
 | overhead | growth | `routes: [{ points, radius, kind }]`: every cable's path, so vines can climb some of them |
 
@@ -41,7 +46,7 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 | Part | Triangles in all | Draws | Download |
 |---|---|---|---|
 | Cables | 350k | 6 | 0.3 MB |
-| Growth | 250k | 10 | 1.5 MB |
+| Growth | 420k, at most 300k from any one place | 18 | 2 MB |
 | Corner | 150k | 12 | 2.5 MB, of which videos 1.5 MB |
 
 - `src/screens.js` runs for every pixel of everything: at most 4 lights, and skip it quickly where they don't reach.
@@ -58,3 +63,53 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 Ask for the two or three places you are working on, not all of them.
 
 ## How it is made
+
+### Cables and tubes overhead
+Made in code when the page loads, about a third of a second. No files to download.
+
+| File | What is in it |
+|---|---|
+| `src/overhead.js` | What goes where: the bundles, the tray, the trunk over the corner, slack, coils, the drip. Its tables at the top are the place to edit |
+| `src/overhead-parts.js` | The kinds of cable and tubing (how often, how thick, colour), ties, hooks, plugs, pipes |
+| `src/overhead-rope.js` | How a cable hangs |
+| `src/overhead-mesh.js` | Turning paths into shapes, and the two materials (solid, clear) |
+
+- **Hanging.** A cable is a list of holds with some slack between them. Each stretch starts as a catenary, the curve a hanging line
+  takes. Then all of it is settled a few rounds: length is kept, thick cable refuses bends tighter than its weight gives it, beams and walls are solid,
+  the boxes in `KEEP_CLEAR` push it out. A cable that still ends up in a light, or under 4.1 m, is left out.
+- **Bundles.** The cables of a bundle are packed around each other and each keeps its place along the way. Between two ties every
+  one has its own slack. Ties, tape and hooks are drawn last, around where the cables really ended up.
+- **Order.** Most bundles in `RUNS` go to the tray on the left or along the beams to the corner. There they are strapped into one trunk, which parts
+  into smaller bundles for neighbouring sockets, and then single cables. Every socket gets one; `SPARE` more vanish between the screens.
+  Any number of sockets works. A socket on the top, side or back of something keeps cables off the screens' faces.
+- **Darkness** where cables press together or lie on a beam is worked out per corner of the mesh (`press`).
+- **Clear tubing** shows at its edges and in its highlights, brighter in front of a light. Its liquid and bubbles creep 1 cm a second.
+- **Triangles.** `FINE` in `src/overhead-mesh.js` trades roundness for triangles: 335k in all with the stand-in corner, 2 draws.
+
+### Growth
+Where things grow is in `src/growth.js`; how they are drawn is in the four files beside it.
+
+- **Floor and walls** (`src/growth-map.js`, `src/ground.js`): cracks, soil, moss, damp and the darkness under plants are painted into
+  pictures once, at load. The cracks grow from slab corners, joints and doorways, branch, and get thinner towards their ends. The
+  shader reads the pictures and adds the texture of sand, soil and pores.
+- **Broken floor** (`src/growth-rubble.js`): slab pieces lifted over a low heap of rubble and sand. One large place under the first
+  pointed lamp on the left, a smaller one past the middle. Nobody bumps into them; the heap is at most 0.2 m high.
+- **Plants** (`src/growth-plants.js`): scanned weeds, ferns and grass, and ivy built leaf by leaf along cables and walls. All of it is
+  put together into one mesh per part of the hall, so it costs few draws.
+- **Vines on cables** pick their own: long cables that hang near a lamp, not close to each other. They work with any `routes`.
+
+Numbers to tune:
+
+| Number | Where | What |
+|---|---|---|
+| `GROWTH.amount` | `src/growth.js` | All the plants: 0 = none, 1 = as designed, 1.5 = half as much again (then over the triangle limit) |
+| `GROWTH.cracks`, `GROWTH.cables`, `GROWTH.mostVines` | `src/growth.js` | How many cracks; the share of cables with a vine, and the most there may be |
+| `GROWTH.pale`, `GROWTH.color`, `GROWTH.above` | `src/growth.js` | How light and how green the leaves are; the last is for those near the lamps |
+| `BROKEN` | `src/growth.js` | The broken places: where, how large, how high |
+| `SURFACE` | `src/ground.js` | How strong cracks, damp, moss, dust and pores show |
+
+The leaves' soft edges must not make the canvas see-through, or the page shines through as white dots. The blending set in
+`src/growth-plants.js` takes care of that; keep it if the material changes.
+
+The files in `public/growth/`: `leaves.webp` (all leaves on one sheet), `ground.webp` (four grey textures: rubble, soil, pores, dirt)
+and `plants.glb` (the scanned plants with far fewer triangles).

@@ -1,9 +1,80 @@
+import { DataTexture, RGBAFormat } from 'three';
 import { CONCRETE, NICHE, ROOM, TILE } from './plan.js';
 import { f } from './shader.js';
 
 // What the floor, walls and ceiling are made of. One material for the whole shell; vPos says where on it we are.
+// Cracks, soil, moss and damp come from two pictures painted when the page loads (src/growth-map.js): one of the floor and
+// one of the hall's four walls. The grain of the soil and rubble is public/growth/ground.webp.
+
+// ---- Numbers to tune -----------------------------------------------------------------------------------------------
+export const SURFACE = {
+  soil: 0.21, rubble: 0.46,       // how pale the soil and the broken concrete are
+  soilTint: [1.08, 0.98, 0.84], mossTint: [0.86, 1.0, 0.5],
+  moss: 0.12,                    // how pale the moss is
+  crack: 0.1,                    // light left inside a crack
+  damp: 0.5, dust: 0.3,          // how much darker damp patches are, and paler dry ones
+  pores: 0.3, stains: 0.35,      // small holes in the walls' concrete, and old dirt on walls and floor
+};
+// -------------------------------------------------------------------------------------------------------------------
+
+// The floor's picture reaches from the hall's left wall to the back of the small rooms.
+export const FLOOR = { x: -ROOM.width / 2, z: -ROOM.depth / 2, width: ROOM.width + NICHE.depth, depth: ROOM.depth };
+// The walls' picture has the hall's walls above each other: left, right, far, start. Along them it runs with z or x.
+export const WALLS = { width: ROOM.depth, height: ROOM.height, rows: 4 };
+
+const blank = (rgba) => {
+  const t = new DataTexture(new Uint8Array(rgba), 1, 1, RGBAFormat);
+  t.needsUpdate = true;
+  return { value: t };
+};
+/** Filled in by src/growth-map.js and src/growth-plants.js. */
+export const groundUniforms = {
+  uFloorCracks: blank([0, 0, 0, 0]), // r: over 0.5 inside a crack or hole
+  uFloorSoft: blank([0, 0, 0, 128]), // r: soil, g: moss, b: shade under things, a: damp (0) to dusty (1), 0.5 = neither
+  uWallCracks: blank([0, 0, 0, 0]),
+  uWallSoft: blank([0, 0, 0, 128]),
+  uStuff: blank([125, 68, 187, 163]), // r: rubble, g: soil, b: concrete's small holes, a: concrete's dirt
+};
+
+// For the shell and for what lies on it (src/growth-rubble.js)
+export const groundHead = /* glsl */`
+  uniform sampler2D uStuff;
+  // Bare concrete of the floor at p, in metres: albedo and sheen
+  vec2 slabAt(vec2 p, vec4 a, vec4 b, vec4 c, float dirt) {
+    float worn = smoothstep(0.35, 0.75, b.g);
+    float albedo = ${f(CONCRETE.floor)} * (0.45 + 0.4 * a.r + 0.6 * b.g + 0.35 * c.r);
+    albedo *= 1.0 - 0.22 * smoothstep(0.35, 1.0, a.b) * (1.0 - 0.6 * worn);
+    albedo *= 1.0 + ${f(SURFACE.stains)} * (dirt - 0.64);
+    return vec2(albedo, (0.35 + 0.9 * worn) * (0.7 + 0.6 * a.r));
+  }
+  // Soil to rubble (coarse 0 to 1), and moss over it: colour times albedo
+  vec3 soilAt(vec4 stuff, float coarse, float moss) {
+    vec3 soil = mix(${f(SURFACE.soil)} * (0.3 + 2.4 * stuff.g) * vec3(${SURFACE.soilTint.map(f)}), ${f(SURFACE.rubble)} * (0.25 + 1.4 * stuff.r) * vec3(1.1, 1.0, 0.86), coarse);
+    return mix(soil, ${f(SURFACE.moss)} * (0.35 + 0.9 * stuff.r + 1.2 * stuff.g) * vec3(${SURFACE.mossTint.map(f)}), moss);
+  }
+`;
+
+// What lies loose on the floor at p: colour times albedo, and how much of the floor it hides
+export const looseHead = /* glsl */`
+  uniform sampler2D uFloorSoft;
+  vec4 grownAt(vec2 p) { return texture2D(uFloorSoft, (p - vec2(${f(FLOOR.x)}, ${f(FLOOR.z)})) / vec2(${f(FLOOR.width)}, ${f(FLOOR.depth)})); }
+  float mossAt(vec4 grown, vec4 c, vec4 stuff) {
+    return smoothstep(0.35, 0.7, grown.g + (c.g - 0.5) * 0.5 + (stuff.g - 0.3) * 0.5) * smoothstep(0.03, 0.2, grown.g);
+  }
+  // Soil lies thickest where it was painted, and thins out grain by grain
+  vec4 looseAt(vec2 p, vec4 a, vec4 b, vec4 c, vec4 stuff) {
+    vec4 grown = grownAt(p);
+    float loose = grown.r + (stuff.g - 0.3) * 0.5 + (a.b - 0.5) * 0.3 * smoothstep(0.0, 0.2, grown.r);
+    float cover = smoothstep(0.32, 0.62, loose) * smoothstep(0.02, 0.12, grown.r), moss = mossAt(grown, c, stuff);
+    vec3 ground = soilAt(stuff, smoothstep(0.35, 0.75, grown.r + (b.b - 0.5) * 0.5), moss * 0.9);
+    return vec4(ground * (1.0 - 0.85 * grown.b), max(cover, 0.85 * moss));
+  }
+`;
 
 const head = /* glsl */`
+  ${groundHead}
+  ${looseHead}
+  uniform sampler2D uFloorCracks, uWallCracks, uWallSoft;
   // 0 on a joint, 1 away from it; stays thin up close and fades instead of shimmering far away.
   float joint(float x, float width) {
     float d = abs(fract(x - 0.5) - 0.5);
@@ -35,11 +106,32 @@ const surface = /* glsl */`
       float tone = hash(floor(slab) + (inside ? mid : 0.0)) - 0.5;
       float line = min(joint(slab.x, 0.0017), joint(slab.y, 0.0017));
       float grime = min(joint(slab.x, 0.03 + 0.03 * a.g), joint(slab.y, 0.03 + 0.03 * a.b));
-      float worn = smoothstep(0.35, 0.75, b.g);
-      albedo = ${f(CONCRETE.floor)} * (0.45 + 0.4 * a.r + 0.6 * b.g + 0.35 * c.r) * (1.0 + 0.14 * tone);
-      albedo *= 1.0 - 0.22 * smoothstep(0.35, 1.0, a.b) * (1.0 - 0.6 * worn);
-      albedo *= mix(0.5, 1.0, line) * mix(0.86, 1.0, grime);
-      sheen = (0.35 + 0.9 * worn) * (0.7 + 0.6 * a.r) * line;
+      vec4 stuff = texture2D(uStuff, mat2(0.96, 0.28, -0.28, 0.96) * p * 0.9);
+      vec2 bare = slabAt(p, a, b, c, texture2D(uStuff, mat2(0.8, -0.6, 0.6, 0.8) * p * 0.21).a);
+      albedo = bare.x * (1.0 + 0.14 * tone) * mix(0.5, 1.0, line) * mix(0.86, 1.0, grime);
+      sheen = bare.y * line;
+
+      vec2 q = (p - vec2(${f(FLOOR.x)}, ${f(FLOOR.z)})) / vec2(${f(FLOOR.width)}, ${f(FLOOR.depth)});
+      vec4 grown = grownAt(p);
+      // Damp is darker and shinier, dust paler and dull
+      float damp = smoothstep(0.1, 0.6, (0.5 - grown.a) * 2.0 + (a.g - 0.5) * 0.5), dust = max(grown.a - 0.5, 0.0) * 2.0;
+      albedo *= (1.0 - ${f(SURFACE.damp)} * damp) * (1.0 + ${f(SURFACE.dust)} * dust * (0.4 + 1.2 * c.r));
+      sheen *= (1.0 + 0.8 * damp) * (1.0 - 0.7 * dust);
+      blur = mix(blur, 0.12, damp);
+      // Cracks and holes. The small shift makes their edges ragged.
+      float deep = texture2D(uFloorCracks, q + ((vec2(c.b, c.g) - 0.5) * 0.028 + (c.r - 0.5) * 0.008) / ${f(FLOOR.width)}).r * 2.0 - 1.0;
+      float soften = max(fwidth(deep), 0.02);
+      float broken = smoothstep(-soften, soften, deep), rim = smoothstep(-0.75, 0.0, deep) * (1.0 - broken);
+      albedo *= 1.0 - 0.3 * rim * (1.0 - 0.9 * smoothstep(0.52, 0.6, c.r)); // dirt beside the crack, with small pale chips
+      sheen *= 1.0 - max(rim * 0.6, broken);
+      vec4 loose = looseAt(p, a, b, c, stuff);
+      float moss = mossAt(grown, c, stuff);
+      vec3 pit = soilAt(stuff, 0.6 * smoothstep(0.5, 1.0, deep), 0.5 * moss) * mix(${f(SURFACE.crack)}, 0.6, smoothstep(0.3, 1.0, deep));
+      float laid = loose.a * (1.0 - 0.8 * broken * (1.0 - smoothstep(0.3, 0.6, grown.r)));
+      float shade = 1.0 - 0.85 * grown.b;
+      tint = mix(mix(vec3(albedo), pit, broken) * shade, loose.rgb, laid);
+      albedo = 1.0;
+      sheen *= (1.0 - laid) * shade;
     } else {
       albedo = ${f(CONCRETE.ceiling)} * (0.5 + a.r * 0.5 + b.g * 0.5);
     }
@@ -50,16 +142,43 @@ const surface = /* glsl */`
     vec4 c = texture2D(uGrain, p * 1.07);
     float fine = texture2D(uGrain, p * vec2(3.7, 2.3)).r;
     float streak = texture2D(uGrain, vec2(p.x * 0.11, p.y * 0.009 + b.g * 0.02)).r;
+    vec4 stuff = texture2D(uStuff, p * 0.41);
+    float dirt = texture2D(uStuff, p.yx * vec2(0.13, 0.17) + 0.2).a;
     vec2 pour = p / ${f(TILE)};
     float tone = hash(floor(pour) + 7.0) - 0.5;
     float line = min(joint(pour.x, 0.0034), joint(pour.y, 0.0034));
     float marks = (0.35 + 1.1 * b.g) * (0.5 + streak) * (0.4 + 0.4 * a.r + 0.4 * c.r + 0.5 * fine);
     albedo = ${f(CONCRETE.wall)} * mix(0.92, marks, ${f(CONCRETE.wallTexture)}) * (1.0 + 0.16 * tone);
-    albedo *= mix(0.5, 1.0, line);
+    albedo *= mix(0.5, 1.0, line) * (1.0 + ${f(SURFACE.pores)} * (stuff.b - 0.73) * (0.6 + 3.0 * b.b * b.b)) * (1.0 + ${f(SURFACE.stains)} * 1.4 * (dirt - 0.64));
     float side = abs(n.x) > 0.5 ? edge.z : edge.x;
     open = (1.0 - 0.5 * exp(-edge.y * 1.4)) * (1.0 - 0.45 * exp(-side * 1.6));
+    if (!inside) {
+      bool across = abs(n.x) > 0.5;
+      float row = across ? (n.x > 0.0 ? 0.0 : 1.0) : (n.z > 0.0 ? 2.0 : 3.0);
+      vec2 at = vec2(across ? vPos.z + HALF.z : vPos.x + HALF.x, clamp(vPos.y, 0.06, HALF.y - 0.06));
+      vec2 q = vec2(at.x / ${f(WALLS.width)}, (at.y / HALF.y + row) / ${f(WALLS.rows)});
+      vec4 grown = texture2D(uWallSoft, q);
+      // Water marks run down in streaks: dark where damp, pale where salts came out
+      float runs = (streak - 0.5) * 1.1 + (a.g - 0.5) * 0.4;
+      float damp = smoothstep(0.08, 0.6, (0.5 - grown.a) * 2.0 + runs * smoothstep(0.5, 0.35, grown.a));
+      float salt = smoothstep(0.1, 0.7, (grown.a - 0.5) * 2.0 + runs * smoothstep(0.5, 0.65, grown.a));
+      albedo *= (1.0 - ${f(SURFACE.damp)} * damp) * (1.0 + 1.1 * salt * (0.4 + fine));
+      float deep = texture2D(uWallCracks, q + ((vec2(c.b, c.g) - 0.5) * 0.03 + (c.r - 0.5) * 0.008) / vec2(${f(WALLS.width)}, HALF.y * ${f(WALLS.rows)})).r * 2.0 - 1.0;
+      float soften = max(fwidth(deep), 0.02);
+      float broken = smoothstep(-soften, soften, deep), rim = smoothstep(-0.8, 0.0, deep) * (1.0 - broken);
+      albedo *= 1.0 - 0.25 * rim;
+      float rough = smoothstep(0.03, 0.45, deep); // a chipped patch shows the stones in the concrete
+      albedo = mix(albedo, ${f(CONCRETE.wall)} * mix(${f(SURFACE.crack * 2)}, 0.2 + 0.95 * stuff.r, rough), broken);
+      float moss = smoothstep(0.35, 0.8, grown.g + (c.g - 0.5) * 0.6 + (a.b - 0.5) * 0.5) * smoothstep(0.03, 0.25, grown.g);
+      tint = mix(vec3(albedo), ${f(SURFACE.moss * 0.8)} * (0.4 + 0.8 * c.r + 0.6 * fine) * vec3(${SURFACE.mossTint.map(f)}), moss * 0.75);
+      tint = mix(tint, ${f(SURFACE.soil * 0.8)} * (0.5 + c.r) * vec3(${SURFACE.soilTint.map(f)}), 0.6 * grown.r); // soil splashed up from the floor
+      albedo = 1.0;
+      sheen = 0.5 * damp * damp;
+      blur = 0.2;
+      open *= 1.0 - 0.8 * grown.b;
+    }
   }
 `;
 
 /** The part to hand to material() (src/shader.js). */
-export const shell = { head, surface, sideways: false };
+export const shell = { head, surface, sideways: false, uniforms: groundUniforms };

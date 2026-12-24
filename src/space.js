@@ -206,7 +206,7 @@ export default {
     const common = { material, renderer };
     const corner = buildCorner({ ...common, random: randomizer(21) });
     const overhead = buildOverhead({ ...common, random: randomizer(3), sockets: corner.sockets });
-    const growth = buildGrowth({ ...common, random: randomizer(34), routes: overhead.routes, footprints: corner.footprints });
+    const growth = buildGrowth({ ...common, random: randomizer(34), routes: overhead.routes, footprints: corner.footprints, ledges: corner.ledges ?? [] });
     const parts = [corner, overhead, growth];
     for (const part of parts) if (part.meshes.length) scene.add(...part.meshes);
 
