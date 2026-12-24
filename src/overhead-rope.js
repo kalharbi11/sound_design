@@ -4,8 +4,9 @@ import { GRID, KEEP_CLEAR, ROOM } from './plan.js';
 // Between two holds it takes the shape any hanging line takes (a catenary). Then it is settled: thick cable refuses tight
 // bends, beams are solid, and nothing enters the boxes around the lights. Points are [x, y, z].
 
-const ROUNDS = 24; // of settling
+const ROUNDS = 24; // of settling: an even number
 const STIFF = 28; // how much a cable resists bending, per metre of radius
+const TIGHTEST = 9; // the tightest bend it takes by itself, in its own radii
 const BEAM = { across: 0.1, along: 0.07, deep: 0.24 }; // half widths, and the depth of the lengthways ones, as in src/space.js
 const APART = GRID.across[1] - GRID.across[0];
 
@@ -98,8 +99,8 @@ export const blocked = (p) => {
  * wander: metres an old cable strays from the perfect line, from having been coiled up before.
  * Returns { points, press }, both flat lists: x, y, z, x, y, z... and pins, where in them each hold is.
  */
-export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = {}) {
-  const step = Math.min(0.13, 0.07 + radius * 2), list = [], rest = [], press = [], pins = [];
+export function settle(holds, radius, { wander = 0, random } = {}) {
+  const step = Math.min(0.13, 0.07 + radius * 2), list = [], rest = [], press = [], pins = [], level = [];
   const none = [0, 0, 0];
   holds.forEach((hold, i) => {
     pins.push([list.length, hold.at, hold.firm ?? 0.35]);
@@ -108,8 +109,10 @@ export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = 
     press.push(...from);
     if (!next) return;
     const line = hang(hold.at, next.at, hold.slack), n = Math.max(1, Math.round(line.long / step)), to = next.press ?? none;
+    const steep = Math.min(1, (1.5 * Math.hypot(next.at[0] - hold.at[0], next.at[2] - hold.at[2])) / line.long);
     for (let k = 1; k <= n; k++) {
       rest.push(line.long / n);
+      level.push(steep);
       if (k === n) break;
       list.push(...line(k / n));
       const away = Math.min(k, n - k) * step, loose = Math.exp(-away * 3); // strands part between two ties
@@ -117,8 +120,16 @@ export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = 
     }
   });
   const p = Float64Array.from(list), last = p.length - 3, bend = Math.min(0.5, Math.max(0.12, radius * STIFF));
-  for (let round = 0; round < rounds; round++) {
-    for (let k = 3; k < last; k++) p[k] += bend * ((p[k - 3] + p[k + 3]) / 2 - p[k]);
+  // The bend its own weight gives it, which stiffness leaves alone: none where it goes over something or straight down, and
+  // never tighter than it can
+  const sag = new Float64Array(p.length), held = new Set(pins.map(([k]) => k)), most = (step * step) / (2 * TIGHTEST * radius);
+  for (let k = 3; k < last; k += 3) if (!held.has(k)) {
+    const x = (p[k - 3] + p[k + 3]) / 2 - p[k], y = (p[k - 2] + p[k + 4]) / 2 - p[k + 1], z = (p[k - 1] + p[k + 5]) / 2 - p[k + 2], s = level[k / 3] * Math.min(1, most / Math.hypot(x, y, z));
+    sag[k] = x * s; sag[k + 1] = y * s; sag[k + 2] = z * s;
+  }
+  for (const [k] of pins) if (k && k < last && p[k - 2] + p[k + 4] > 2 * p[k + 1]) for (let c = k; c < k + 3; c++) sag[c] = (sag[c - 3] + sag[c + 3]) / 2;
+  for (let round = 0; round < ROUNDS; round++) {
+    for (let k = 3; k < last; k++) p[k] += bend * ((p[k - 3] + p[k + 3]) / 2 - p[k] - sag[k]);
     for (let sweep = 0; sweep < 2; sweep++) for (let k = 0, i = 0; k < last; k += 3, i++) {
       const x = p[k + 3] - p[k], y = p[k + 4] - p[k + 1], z = p[k + 5] - p[k + 2];
       const l = Math.sqrt(x * x + y * y + z * z) || 1e-6, s = (l - rest[i]) / l / 2;
@@ -126,7 +137,7 @@ export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = 
       p[k + 3] -= x * s; p[k + 4] -= y * s; p[k + 5] -= z * s;
     }
     for (const [k, at, firm] of pins) for (let c = 0; c < 3; c++) p[k + c] += (at[c] - p[k + c]) * firm;
-    for (let k = 0; k <= last; k += 3) { p[k + 1] -= 0.0008; keepOut(p, k, radius); }
+    if (round % 2) for (let k = 0; k <= last; k += 3) { p[k + 1] -= 0.0015; keepOut(p, k, radius); }
   }
   if (wander) {
     const waves = [2.5, 4, 7].map((f) => [f * (0.8 + random() * 0.4), random() * 7, random() * 7, random() * 7]); // radians a metre
@@ -171,7 +182,6 @@ export function pack(radii) {
     out[i] = best;
   }
   const size = Math.max(...out.map(([x, y], i) => Math.hypot(x, y) + radii[i]));
-  // The heaviest one went in first and the rest leaned on it: move the middle to where it now is
   return { slots: out, size };
 }
 

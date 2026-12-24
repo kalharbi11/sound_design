@@ -3,8 +3,8 @@ import { add, cross, frame, unit } from './overhead-rope.js';
 
 // Turns the paths of cables into shapes, and says what cables, metal and clear tubing are made of.
 
-const FINE = 0.0011; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
-const LONGEST = 0.5; // metres between two rings: light and haze are worked out per ring
+const FINE = 0.0013; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
+const LONGEST = 0.9; // metres between two rings: how closely the dark near a tie is followed
 const DIM = { z: -3, coarser: 2 }; // the far half is dark: high up there, both may be this much longer
 const LAYOUT = [['position', 3], ['normal', 3], ['uv', 2], ['paint', 3], ['look', 3]], EACH = 14;
 export const KIND = { plain: 0, ribbed: 1, /* plus the metres between two ribs */ braided: 2, ribbon: 3, duct: 4 };
@@ -126,9 +126,9 @@ export function sculptor() {
 
 const passed = { attributes: 'attribute vec3 paint; attribute vec3 look; varying vec3 vPaint; varying vec3 vLook;', head: 'varying vec3 vPaint; varying vec3 vLook;' };
 
-/** Everything solid: cables, ties, trays, pipes. */
+/** Everything solid: cables, ties, trays, pipes. Lit per pixel: with this many corners that is quicker than `fast`. */
 export const solid = {
-  fast: true, ...passed,
+  ...passed,
   vertex: 'vPaint = paint; vLook = look;',
   surface: /* glsl */`
     float kind = floor(vLook.x + 0.5), shine = vLook.y;
@@ -171,10 +171,11 @@ export const solid = {
  * Drawn with see-through, after everything solid.
  */
 export const clear = (creep) => ({
-  fast: true, ...passed, uniforms: { uCreep: creep },
+  ...passed, uniforms: { uCreep: creep },
   head: `${passed.head} uniform float uCreep;`,
-  vertex: 'vPaint = paint; vLook = look; soft = 1.0;',
+  vertex: 'vPaint = paint; vLook = look;',
   surface: /* glsl */`
+    soft = 1.0;
     float milk = vLook.y, square = clamp(dot(n, normalize(cameraPosition - vPos)), 0.0, 1.0), across = sqrt(1.0 - square * square);
     // The wall looks thickest at the edges
     float edge = smoothstep(0.55, 1.0, across);
@@ -196,7 +197,8 @@ export const clear = (creep) => ({
       alpha = mix(alpha, max(alpha, 0.55), wet);
     }
     vec3 bent = fwidth(n);
-    vec3 shine = glossAt(vPos, n, 0.02 + min(0.5, dot(bent, bent) * 0.4)) * 5.0 + glossAt(vPos, n, 0.25) * 1.5;
+    float fine = dot(bent, bent); // thinner than a few pixels: a sharp highlight would break up into dots
+    vec3 shine = (glossAt(vPos, n, 0.02 + min(0.5, fine * 0.4)) * 5.0 + glossAt(vPos, n, 0.25) * 1.5) / (1.0 + 2.0 * fine);
     emit = shine;
     alpha = clamp(alpha + shine.g * 6.0, 0.0, 0.95);
   `,
