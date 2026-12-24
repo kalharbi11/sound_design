@@ -53,6 +53,8 @@ const head = /* glsl */`
   uniform float uAir;    // brighter from far away, see FAR in src/screens.js
   uniform vec4 uNow;     // still picture 0-1, visitor's distance in metres, nearness 0-1, 1 = show the numbers
 
+  #define clock (uTime * (1.0 - uNow.x))
+
   // Fades detail that is finer than the pixels instead of letting it shimmer
   float clearly(float cycles) { return 1.0 - smoothstep(0.3, 0.75, cycles); }
   float wave(float a, float b) { return texture2D(uGrain, vec2(a, b)).g; }
@@ -68,12 +70,12 @@ const head = /* glsl */`
   // Snow: specks in lines, thicker and thinner in slow bands
   float snow(vec2 q, float seed) {
     vec2 grid = floor(vec2(136.0, 100.0) * sqrt(vGlass.xy / vec2(0.5, 0.39)));
-    float tick = floor(uTime * mix(22.0, 1.5, uNow.x)), wide = max(fwidth(q.x * grid.x), fwidth(q.y * grid.y));
+    float tick = floor(clock * 22.0), wide = max(fwidth(q.x * grid.x), fwidth(q.y * grid.y));
     vec2 cell = floor(q * grid);
     float a = hash(cell + fract(tick * 0.37) * 91.0 + seed * 17.0), b = hash(cell + vec2(1.0, 0.0) + fract(tick * 0.37) * 91.0 + seed * 17.0);
     float speck = mix(a, b, 0.45);
     speck = smoothstep(0.42, 0.85, speck);
-    float bands = wave(0.13 + seed, q.y * 0.35 - uTime * 0.021) * 0.8 + wave(0.53 + seed, q.y * 1.7 - uTime * 0.05) * 0.4;
+    float bands = wave(0.13 + seed, q.y * 0.35 - clock * 0.021) * 0.8 + wave(0.53 + seed, q.y * 1.7 - clock * 0.05) * 0.4;
     speck = 0.36 + (speck - 0.36) / max(1.0, wide * 1.3); // far away many specks share a pixel, which evens them out
     return speck * (0.3 + 1.35 * bands * bands);
   }
@@ -103,25 +105,25 @@ const surface = /* glsl */`
   float lines = clamp(vGlass.y * 420.0, 60.0, 190.0), row = q.y * lines, thick = fwidth(row);
   float rolled = q.y + vShow.z, seam = plain ? 1.0 : smoothstep(0.0, 0.035, abs(fract(rolled + 0.5) - 0.5)) + step(vShow.z, 0.0001);
   vec2 r = vec2(q.x, vShow.z > 0.0001 ? fract(rolled) : q.y);
-  float tear = torn * smoothstep(0.35, 0.8, wave(r.y * 0.9 + 0.2, uTime * 0.11 + seed));
-  r.x += tear * (0.35 * (wave(r.y * 4.0, uTime * 0.35) - 0.5) + 0.04 * (hash(vec2(floor(row), floor(uTime * 12.0))) - 0.5));
+  float tear = torn * smoothstep(0.35, 0.8, wave(r.y * 0.9 + 0.2, clock * 0.11 + seed));
+  r.x += tear * (0.35 * (wave(r.y * 4.0, clock * 0.35) - 0.5) + 0.04 * (hash(vec2(floor(row), floor(clock * 12.0))) - 0.5));
   vec3 picture = vec3(0.0), bleed = vec3(0.0);
 
   if (what < 0.5) {
   } else if (what < 1.5) {
     picture = bleed = vec3(snow(r, seed));
   } else if (what < 2.5) { // rolling bands
-    float y = r.y + uTime * 0.035;
+    float y = r.y + clock * 0.035;
     float b = 0.55 + 0.45 * sin(y * 25.0 + 2.5 * sin(y * 7.0 + seed * 6.0));
     float fine = 0.5 + 0.5 * sin(y * 25.13 * 5.0);
     b = b * b * (0.55 + 0.45 * mix(0.5, fine, clearly(fwidth(y * 20.0)))) + 0.25 * smoothstep(0.55, 0.8, wave(0.3 + seed, y * 0.6));
     picture = bleed = vec3(b * (0.8 + 0.4 * wave(r.x * 0.3 + seed, y * 0.2)) + 0.06 * snow(r, seed));
   } else if (what < 3.5) { // on, but empty
     float uneven = 0.5 + 0.75 * wave(r.x * 0.45 + seed, r.y * 0.4) - 0.9 * dot(c, c);
-    float hum = 0.9 + 0.1 * smoothstep(0.0, 0.25, abs(fract(r.y * 0.8 + uTime * 0.045) - 0.5));
+    float hum = 0.9 + 0.1 * smoothstep(0.0, 0.25, abs(fract(r.y * 0.8 + clock * 0.045) - 0.5));
     picture = bleed = vec3(uneven * hum * 0.85);
   } else if (what < 4.5) { // a trace
-    float shake = 1.0 + 1.6 * uNow.z * uNow.z, line, t = uTime * mix(1.0, 0.0, uNow.x);
+    float shake = 1.0 + 1.6 * uNow.z * uNow.z, line, t = clock;
     if (seed > 0.5) { // round and round
       vec2 m = (r - 0.5) * vGlass.xy / vGlass.y;
       float a = atan(m.y, m.x), wide = 0.26 + 0.05 * shake * sin(a * 3.0 + t * 0.7) + 0.025 * shake * sin(a * 7.0 - t * 1.3);
@@ -137,7 +139,7 @@ const surface = /* glsl */`
     picture = vec3(1.7 * exp(-line * line / (w * w)) + 0.2 * exp(-line * 26.0) + grid + 0.035);
     bleed = vec3(0.12);
   } else if (what < 5.5) { // figures: how far the visitor is from the corner, in millimetres; the other counters wander
-    float n = seed > 0.5 ? uNow.y * 1000.0 : 440.0 * 1000.0 + 700.0 * sin(uTime * 0.21 * (1.0 - uNow.x)) + 90.0 * sin(floor(uTime * 2.0 * (1.0 - uNow.x)));
+    float n = seed > 0.5 ? uNow.y * 1000.0 : 440.0 * 1000.0 + 700.0 * sin(clock * 0.21) + 90.0 * sin(floor(clock * 2.0));
     float place = floor(q.x * 7.0), unit = pow(10.0, 6.0 - place), digit = mod(floor(n / unit + 0.0001), 10.0);
     vec2 at = vec2((fract(q.x * 7.0) - 0.5) * 1.35 + 0.5, (q.y - 0.5) * 1.15 + 0.5);
     float lit2 = figure(digit, at), halo = exp(-dot((at - 0.5) * vec2(1.6, 1.9), (at - 0.5) * vec2(1.6, 1.9)) * 4.0);
@@ -146,7 +148,7 @@ const surface = /* glsl */`
     vec4 m = ${vec4(PRINT.meter)};
     vec4 ink = texture2D(uSheet, mix(m.xy, m.zw, q));
     float light = 0.35 + 0.75 * exp(-dot((q - vec2(0.5, 1.05)) * vec2(1.1, 1.5), (q - vec2(0.5, 1.05)) * vec2(1.1, 1.5)));
-    float level = 0.2 + 0.55 * uNow.z + 0.22 * (wave(uTime * 0.013 * (1.0 - uNow.x) + seed, 0.4) - 0.5) * (1.0 + 2.0 * uNow.z);
+    float level = 0.2 + 0.55 * uNow.z + 0.22 * (wave(clock * 0.013 + seed, 0.4) - 0.5) * (1.0 + 2.0 * uNow.z);
     float a = mix(-0.8, 0.8, clamp(level, 0.0, 1.05));
     vec2 d = (q - vec2(0.5, -0.12)) * vec2(1.6, 1.0);
     float off = abs(d.x * cos(a) - d.y * sin(a)), shadow = abs(d.x * cos(a + 0.03) - d.y * sin(a + 0.03)), reach = step(length(d), 0.98);

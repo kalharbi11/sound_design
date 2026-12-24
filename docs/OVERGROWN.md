@@ -128,3 +128,42 @@ The leaves' soft edges must not make the canvas see-through, or the page shines 
 
 The files in `public/growth/`: `leaves.webp` (all leaves on one sheet; its bottom row is pictures of many leaves, made from the others),
 `ground.webp` (four grey textures: rubble, soil, pores, dirt) and `plants.glb` (the scanned plants with far fewer triangles).
+
+### The corner
+The pile is made in code when the page loads, about 0.15 s. Its light is worked out after that, one thing per frame for a second. The only
+download is the videos. How to change what is on the screens: [SCREENS.md](SCREENS.md).
+
+| File | What is in it |
+|---|---|
+| `src/corner-screens.js` | What each screen shows: the list to edit |
+| `src/corner-pile.js` | What stands where |
+| `src/corner-sets.js` | The things: 8 kinds of televisions and monitors, 7 instruments, rack, trolley, crate, case |
+| `src/corner-kit.js` | The shapes they are made of |
+| `src/corner-print.js` | Scales, dials and labels, all with invented names, drawn on one sheet |
+| `src/corner-leads.js` | The short leads between them |
+| `src/corner-tubes.js` | The glass, the pictures, the videos and the glow in the haze |
+| `src/corner-light.js` | Which screens light each point of the pile |
+| `src/screens.js` | The light that everything else gets from the screens |
+
+- **Where they stand.** The pile was dropped once in a physics simulation, and the list has the places where everything came to rest. Move
+  whole stacks. A thing moved by hand has to stand on something. The leads are written as points, so they have to follow.
+- **Shapes.** Nearly everything is one skin over a row of rounded rectangles: from the edge of the glass, over the front, to the tube's
+  back. All of the pile is one mesh with the paint in its corners, so it is one draw.
+- **Light on the pile.** Each corner of the mesh remembers the four screens that light it most and how much. Their colours are added
+  when drawing, so the pile follows its pictures.
+- **Light in the hall.** Four lights stand in for all the screens. Their colours are the average of what the screens show. From far
+  away they count for more (`FAR`), as for eyes that got used to the dark.
+- **Coming nearer** (`gallery.state.nearness`): more snow over the videos, pictures that roll and tear more often, and now and then one
+  screen goes dark for a few seconds. One counter shows how far away the visitor is, in millimetres. With `prefers-reduced-motion` the pictures
+  stand still.
+- **Sockets** are only on tops, and on backs with a clear way up. **Ledges** are tops that are flat enough, without what stands on them.
+- Playwright's own Chromium can't play MP4 and shows snow. For pictures with videos, set `CHROMIUM` to Edge or Chrome.
+
+| Number | Where | What |
+|---|---|---|
+| `LIGHT`, `GLOSS`, `HAZE`, `FAR`, `REACH` | `src/screens.js` | The screens' light on surfaces, in reflections, in the haze, from far away, and how far it goes |
+| `GLOW`, `DUST`, `WEAR` | `src/corner.js` | The screens' light on the pile itself; how dusty and how worn it is |
+| `BRIGHT`, `HALO`, `COLOR` | `src/corner-tubes.js` | Brightness of the glass, the glow around it, how much colour is left in the videos |
+| `EVENTS`, `DARK` | `src/corner-tubes.js` | How often a picture rolls or tears, and how often a screen goes dark close by |
+
+In all 149,000 triangles, 3 draws and 0.5 MB.
