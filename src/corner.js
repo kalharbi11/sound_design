@@ -12,6 +12,7 @@ export const blocks = [{ x: CORNER.x + 1.5, z: CORNER.z + 1.5, width: 3, depth: 
  *   meshes, update(time, dt, eye),
  *   sockets: [{ at, out }] where cables from the ceiling plug in: the point and the direction it faces (Vector3)
  *   footprints: [{ x, z, width, depth, turn }] what stands on the floor, for its shadow and the weeds around it (turn in radians)
+ *   ledges: [{ x, y, z, width, depth, turn, kind }] flat tops where plants can sit: the middle of each, its size, turn in radians
  * }
  */
 export function buildCorner({ material, renderer, random }) {
@@ -25,6 +26,7 @@ export function buildCorner({ material, renderer, random }) {
   return {
     meshes: [mesh], update() {},
     sockets: parts.slice(3).map(([x, z, y, , h]) => ({ at: new Vector3(CORNER.x + x, y + h, CORNER.z + z), out: new Vector3(0, 1, 0) })),
+    ledges: parts.map(([x, z, y, width, h, depth]) => ({ x: CORNER.x + x, y: y + h, z: CORNER.z + z, width, depth, turn: 0, kind: 'set' })),
     footprints: parts.filter(([, , y]) => y === 0).map(([x, z, , width, , depth]) => ({ x: CORNER.x + x, z: CORNER.z + z, width, depth, turn: 0 })),
   };
 }

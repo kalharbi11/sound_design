@@ -3,7 +3,11 @@
 Asked for by the owner on 2026-12-24. The hall becomes an abandoned place: nature is slowly coming in, and the cables overhead
 all lead to a pile of old screens in the far left corner, where the music turns frightening.
 
-The word that matters most is **subtle**. It stays the same dark, foggy, quiet, almost colourless hall. Every part should
+**Second round (2026-12-24), after seeing the first pictures:** the owner wants clearly more plants. "You can look and then see the green", some
+corners fuller, and as much hanging from the cables and light fittings as in the photo with the hole in the roof. Plants also sit on the
+televisions and the other things in the corner. Still not overdone: a good part of the floor and walls stays bare.
+
+For everything else the word that matters most is **subtle**. It stays the same dark, foggy, quiet, almost colourless hall. Every part should
 look real and well made up close, and not shout from far away.
 
 ## The parts
@@ -24,6 +28,7 @@ Each part adds its own rows to `CREDITS.md` and one short section to this docume
 |---|---|---|
 | corner | overhead | `sockets: [{ at, out }]`: where cables from the ceiling plug in, and the direction each socket faces |
 | corner | growth | `footprints: [{ x, z, width, depth, turn }]`: what stands on the floor |
+| corner | growth | `ledges: [{ x, y, z, width, depth, turn, kind }]`: flat tops in the pile where plants can sit |
 | corner | everything | `src/screens.js`: the light the screens throw on surfaces, in reflections and in the haze |
 | overhead | growth | `routes: [{ points, radius, kind }]`: every cable's path, so vines can climb some of them |
 
@@ -41,7 +46,7 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 | Part | Triangles in all | Draws | Download |
 |---|---|---|---|
 | Cables | 350k | 6 | 0.3 MB |
-| Growth | 250k | 10 | 1.5 MB |
+| Growth | 420k, at most 300k from any one place | 18 | 2 MB |
 | Corner | 150k | 12 | 2.5 MB, of which videos 1.5 MB |
 
 - `src/screens.js` runs for every pixel of everything: at most 4 lights, and skip it quickly where they don't reach.
