@@ -1,4 +1,4 @@
-import { GRID, KEEP_CLEAR } from './plan.js';
+import { GRID, KEEP_CLEAR, ROOM } from './plan.js';
 
 // How a cable hangs. A cable is a list of holds: the places that carry it, and how much slack it has up to the next one.
 // Between two holds it takes the shape any hanging line takes (a catenary). Then it is settled: thick cable refuses tight
@@ -36,9 +36,12 @@ export function hang(a, b, slack = 0.01) {
   return at;
 }
 
-// Moves point k out of the beams and the boxes around the lights
+// Moves point k out of the walls, the beams and the boxes around the lights
 const LOW = Math.min(...KEEP_CLEAR.map((c) => c[4])) - 0.1;
 function keepOut(p, k, r) {
+  const wall = ROOM.width / 2 - r;
+  if (Math.abs(p[k]) > wall) p[k] = Math.sign(p[k]) * wall;
+  if (p[k + 2] < r - ROOM.depth / 2) p[k + 2] = r - ROOM.depth / 2;
   const x = p[k], y = p[k + 1], z = p[k + 2];
   if (y < LOW) return;
   if (y > GRID.bottom - r && y < GRID.top + r) {
@@ -69,6 +72,16 @@ function keepOut(p, k, r) {
     else p[k + 2] += z < c[1] ? -dz : dz;
   }
 }
+/** The slack that lets a line of this span hang through by `sag` metres */
+export const slackFor = (sag, span) => {
+  const q = (4 * sag) / span;
+  return q < 0.01 ? (q * q) / 6 : (Math.sqrt(1 + q * q) + Math.asinh(q) / q) / 2 - 1;
+};
+/** Would a cable on these holds hang into a light's box? */
+export const inLight = (holds) => holds.slice(1).some(({ at }, i) => {
+  const line = hang(holds[i].at, at, holds[i].slack);
+  return blocked([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].flatMap(line));
+});
 /** Does the cable run through a light's box? */
 export const blocked = (p) => {
   for (let k = 0; k < p.length; k += 3) {
@@ -83,7 +96,7 @@ export const blocked = (p) => {
  *   firm   0 = only where it starts out from, 1 = cannot move at all
  *   press  a direction with a length of 0-1: which way is open, and how closely something presses against the other side
  * wander: metres an old cable strays from the perfect line, from having been coiled up before.
- * Returns { points, press }, both flat lists: x, y, z, x, y, z...
+ * Returns { points, press }, both flat lists: x, y, z, x, y, z... and pins, where in them each hold is.
  */
 export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = {}) {
   const step = Math.min(0.13, 0.07 + radius * 2), list = [], rest = [], press = [], pins = [];
@@ -134,7 +147,7 @@ export function settle(holds, radius, { wander = 0, random, rounds = ROUNDS } = 
     const y = p[k + 1] - radius, near = (list, at) => list.some((b) => Math.abs(b - at) < 0.12);
     if (Math.abs(y - GRID.top) < 0.02 && (near(GRID.across, p[k + 2]) || near(GRID.along, p[k]))) press[k + 1] += 0.7;
   }
-  return { points: p, press };
+  return { points: p, press, pins: pins.map(([k]) => k) };
 }
 
 /** Where each cable sits in a round bundle: [[across, up], ...], thickest first, each as close to the middle as fits. */

@@ -1,7 +1,7 @@
 import { Mesh } from 'three';
 import { clear, KIND, solid } from './overhead-mesh.js';
 import { COLORS, DARK, LIQUIDS, parts, raw, STEEL } from './overhead-parts.js';
-import { add, frame, hang, pack, sub, unit } from './overhead-rope.js';
+import { add, frame, hang, inLight, pack, slackFor, sub, unit } from './overhead-rope.js';
 import { CORNER, GRID, ROOM } from './plan.js';
 
 // What hangs over the space: cables, clear tubing, a cable tray, vent pipes. Nearly everything leads to the far left corner,
@@ -30,7 +30,7 @@ const TRUNK = [[2.55, 7.45, 3.3], [2.05, 6.95, 2.6], [1.65, 6.2, 2.1], [1.5, 5.4
 const SPARE = 9; // cables in the trunk beyond one for each socket: they vanish between the screens
 
 const HOSES = [[-12.1, 0.062], [-10.9, 0.045]]; // out of the vent pipe on the left into the corner: z, radius
-const STRAYS = [[-10.9, -3], [-8.2, -3], [-6.6, -4], [-10.2, -4], [-9.9, -4], [-12.3, -4], [-7.4, -4]]; // over a beam and straight to the pile: x, beam
+const STRAYS = [[-10.9, -3], [-8.2, -3], [-6.6, -4], [-10.2, -4], [-9.9, -4], [-11.7, -4], [-7.4, -4]]; // over a beam and straight to the pile: x, beam
 
 // Bundles that go somewhere. n: how many cables; tubes: clear ones with them; sag: metres it hangs through between two holds;
 // tie: what keeps it together, every so many metres. by: what carries it, in order:
@@ -54,12 +54,16 @@ const RUNS = [
 ];
 // Slack slung between two places, left over from other times: x and beam, x and beam, how deep, how many, how many clear tubes
 const SLUNG = [
-  [-2, 2, 1.5, 2, 1.9, 8], [-0.4, 1, -1.9, 2, 1.7, 5], [0.7, 1, 2.6, 0, 1.5, 6], [1.6, 0, -1.7, 0, 2.3, 8], [2.4, 0, 0.8, -1, 1.3, 5], [0.2, 2, 2.2, 1, 1, 4],
+  [-0.2, 2, 2.3, 2, 1.5, 6], [-2.4, 1, -2, 2, 1.3, 5], [0.7, 1, 2.4, 0, 1.5, 6], [-0.8, 0, -4.3, 0, 2.2, 8], [2.4, 0, 0.8, -1, 1.3, 5], [0.2, 2, 2.2, 1, 1, 4],
   [6.4, 2, 7.9, 1, 1.5, 5], [5.6, 2, 8.6, 2, 1.8, 5], [5.1, 1, 6.2, 0, 1.7, 5], [8.8, 1, 5.9, 1, 1.3, 4], [6.9, 0, 9.4, -1, 1.6, 5],
   [-5.2, 3, -7.6, 2, 1.4, 5], [-4.6, 3, -7.9, 3, 1.7, 6], [-6.8, 2, -4.4, 2, 1.5, 6], [-6.2, 1, -7.2, 0, 1.4, 5], [-6.2, 0, -4.6, -1, 1.3, 4], [-7.6, 0, -4.4, 0, 1.8, 5], [-10.4, 1, -8.2, 0, 1, 4],
-  [-0.6, -2, 2.6, -2, 2.2, 8], [2.9, -1, 0.4, -2, 1.6, 5], [-2.6, -3, 0.6, -2, 1.7, 5], [-3.4, -3, -0.4, -3, 2, 5], [-1.8, -1, -3.9, -2, 1.5, 5], [-6.1, -2, -7.4, -3, 1.4, 5],
+  [-0.6, -2, 2.6, -2, 2.2, 8], [3.2, -1, 2.5, -2, 1.4, 5], [-2.6, -3, 0.6, -2, 1.7, 5], [-3.4, -3, -0.4, -3, 2, 5], [-1.8, -1, -3.9, -2, 1.5, 5], [-6.1, -2, -7.4, -3, 1.4, 5],
   [6.2, -2, 8.7, -3, 1.6, 5], [5.1, -3, 7.9, -3, 2, 5], [3.6, -3, 5.4, -4, 1.4, 4],
   [1.9, 3, 5, 3, 1.2, 5], [3.8, 4, 6.5, 3, 1.2, 4], [-1.8, 4, 1.2, 4, 1.1, 4], [-9.8, 3, -11.6, 2, 1.1, 4],
+  // Deep ones that show from the start
+  [-4.6, 2, 0.4, 2, 2.6, 8], [-1.2, 2, 1.7, 1, 1.9, 6], [2.2, 2, 0.3, 1, 1.3, 5], [0.2, 1, 4.5, 1, 1.9, 8], [1.9, 1, -1.4, 0, 1.7, 6], [5.2, 1, 9.6, 1, 2.3, 7], [-2.6, 1, -8.2, 1, 2.4, 7],
+  [4.3, 0, 7.7, 0, 1.9, 6], [0.6, 0, 3.4, 0, 1.2, 6], [-1.2, -1, -4, -1, 1.4, 6], [2.4, -1, 7.2, -1, 2.1, 6], [-4.6, -1, -7.9, -1, 1.7, 5], [1.9, 0, 5.2, -1, 1.5, 5],
+  // Mostly clear tubing
   [-4.7, 3, -4.5, 2, 0.8, 0, 3], [1.7, 3, 1.9, 2, 1.1, 1, 3], [-1.5, 1, -2, 0, 0.9, 1, 2], [4.7, 2, 4.4, 1, 0.9, 0, 2],
 ];
 const SINGLE = 26; // single cables, wherever
@@ -81,7 +85,7 @@ const WALLS = { left: { y: 5.7, from: 8.6, n: 4 }, back: { y: 6.5, from: 3.4, n:
  * }
  */
 export function buildOverhead({ material, random, sockets }) {
-  const { body, glass, routes, between, pick, shuffled, tinted, cable, tubing, mix, show, draw, ties, yPiece, hook, box, plug, pipe } = parts(random);
+  const { body, glass, routes, between, pick, shuffled, tinted, cable, tubing, mix, show, draw, ties, knot, tieAll, yPiece, box, plug, pipe } = parts(random);
   for (const p of PIPES) pipe(p);
 
   // A bundle: cables that share a way. Returns them as strands { spec, holds }, not drawn yet, so they can lead on somewhere
@@ -91,6 +95,7 @@ export function buildOverhead({ material, random, sockets }) {
     const order = slots.map((_, i) => i).sort((a, b) => slots[a][0] - slots[b][0]), loose = specs.map(() => between(1 - uneven, 1 + uneven));
     const middle = by.map(([what, x, y, z]) => (what === 'wall' ? [x, y, z] : what === 'up' ? [x, ROOM.height - 0.14, y]
       : what === 'lay' ? [x, TOP + 0.02, y] : what === 'hook' ? [x, UNDER - HOOK - size, beam(y)] : [x, TOP + 0.02, beam(y)]));
+    const here = () => strands.map(({ holds }) => [holds, holds.length - 1]);
     let turn = 0;
     const round = (at, way, slack) => { // pressed together in a round bundle
       const [side, up] = frame(way), c = Math.cos(turn), s = Math.sin(turn);
@@ -115,9 +120,14 @@ export function buildOverhead({ material, random, sockets }) {
     };
     middle.forEach((at, j) => {
       const [what] = by[j], on = middle[j + 1], way = unit(sub(on ?? at, middle[j - 1] ?? at)), level = unit([way[0], 0, way[2]]);
-      const span = on ? Math.hypot(...sub(on, at)) : 1, droop = (8 / 3) * (between(...sag) / span) ** 2, tied = tie && on && random() < 0.8;
-      const slack = (i) => (tied ? between(0.002, 0.012) : droop * loose[i] ** 2 * between(0.9, 1.1) + 0.002);
-      if (what === 'hook') { round(at, level, slack); hook(at, level, size); }
+      const lies = what === 'rest' || by[j + 1]?.[0] === 'rest', tied = tie && on && !lies && random() < 0.8; // on the beam: nothing hangs
+      const span = on ? Math.hypot(...sub(on, at)) : 1, droop = lies ? 0.01 : slackFor(between(...sag), span);
+      // Where it is tied before the next hold; between two ties each cable follows the curve of the whole, more or less
+      const line = tied && hang(at, on, droop), n = tied && Math.max(1, Math.round((line.long - 0.5) / (tie[1] * between(0.85, 1.2))));
+      const spots = tied ? [0, ...Array.from({ length: n }, (_, k) => (0.3 + ((line.long - 0.6) * (k + 0.5)) / n + between(-0.06, 0.06)) / line.long), 1] : [];
+      const follow = (k) => { const more = ((spots[k + 1] - spots[k]) * line.long) / Math.hypot(...sub(line(spots[k + 1]), line(spots[k]))) - 1; return () => more + between(0.0002, 0.003); };
+      const slack = tied ? follow(0) : (i) => droop * loose[i] ** 2 * between(0.9, 1.1) + 0.002;
+      if (what === 'hook') { round(at, level, slack); knot('hook', here(), level); }
       else if (what === 'up') {
         box([at[0], ROOM.height - 0.07, at[2]], [0.34, 0.14, 0.26]);
         round(at, [0, -1, 0.01], () => 0.001);
@@ -126,14 +136,11 @@ export function buildOverhead({ material, random, sockets }) {
         round(at, way, slack);
         body.turned(at, way, [[-0.4, size + 0.03], [0.03, size + 0.03], [0.03, size + 0.01], [-0.05, size + 0.01]], { ...DARK, sides: 14 });
       } else flat(at, what === 'lay' ? 2 : 0, Math.sign(frame(level)[0][what === 'lay' ? 2 : 0]) || 1, slack);
-      if (!tied) return;
-      const line = hang(at, on, droop), n = Math.max(1, Math.round((line.long - 0.5) / (tie[1] * between(0.85, 1.2))));
-      for (let k = 0; k < n; k++) {
-        const f = (0.3 + ((line.long - 0.6) * (k + 0.5)) / n + between(-0.06, 0.06)) / line.long, p = line(f);
-        const dir = unit(sub(line(Math.min(1, f + 0.02)), line(Math.max(0, f - 0.02))));
+      for (let k = 1; k < spots.length - 1; k++) {
+        const f = spots[k], dir = unit(sub(line(Math.min(1, f + 0.02)), line(Math.max(0, f - 0.02))));
         turn += between(-0.1, 0.5);
-        round(p, dir, slack);
-        ties[tie[0]](p, dir, size + 0.001);
+        round(line(f), dir, follow(k));
+        knot(tie[0], here(), dir);
       }
     });
     return strands;
@@ -186,10 +193,11 @@ export function buildOverhead({ material, random, sockets }) {
     queue.slice(sockets.length).forEach((_, i) => { const g = groups[i % groups.length]; g.push({ socket: pick(g).socket, spare: true }); });
     const plugged = groups.flat().sort((a, b) => !!a.spare - !!b.spare);
     queue.forEach((strand, i) => Object.assign(plugged[i], strand));
+    const gathered = [[], []];
     for (const group of groups) {
       const middle = [0, 1, 2].map((c) => group.reduce((sum, { socket }) => sum + socket.at.getComponent(c), 0) / group.length);
       const far = Math.hypot(middle[0] - TRUNK[3][0], middle[2] - TRUNK[3][2]), leaves = far > 1.9 ? 1 : far > 1 ? 2 : 3; // which of TRUNK it parts at
-      const own = pack(group.map((s) => s.spec.radius)), line = hang(TRUNK[leaves], add(middle, [0, 0.35, 0]), 0.05), knots = [0.3, 0.55];
+      const own = pack(group.map((s) => s.spec.radius)), line = hang(TRUNK[leaves], add(middle, [0, 0.35, 0]), 0.05), spots = [0.3, 0.55], tiedAt = [[], []];
       for (const strand of group) {
         const { holds, spec: { radius: r }, slot, socket, spare } = strand, mine = own.slots[group.indexOf(strand)];
         const tied = (at, way, [a, b], turn, whole, slack) => {
@@ -197,8 +205,14 @@ export function buildOverhead({ material, random, sockets }) {
           holds.push({ at: add(at, off), press: off.map((v) => v / whole), slack });
         };
         holds.at(-1).slack = between(0.02, 0.05);
-        for (let k = 0; k <= leaves; k++) tied(TRUNK[k], ways[k], slot, k / 2, size, between(0.003, 0.02));
-        knots.forEach((t, k) => tied(line(t), unit(sub(line(t + 0.05), line(t - 0.05))), mine, k, own.size, k ? between(0.02, 0.16) : between(0.002, 0.03)));
+        for (let k = 0; k <= leaves; k++) {
+          tied(TRUNK[k], ways[k], slot, k / 2, size, between(0.006, 0.02));
+          gathered[k]?.push([holds, holds.length - 1]);
+        }
+        spots.forEach((t, k) => {
+          tied(line(t), unit(sub(line(t + 0.05), line(t - 0.05))), mine, k, own.size, k ? between(0.02, 0.14) : between(0.002, 0.012));
+          tiedAt[k].push([holds, holds.length - 1]);
+        });
         const at = socket.at.toArray(), out = unit(socket.out.toArray());
         if (spare) { // in behind it, towards the wall
           const back = add(at, [CORNER.x - at[0], 0, CORNER.z - at[2]], between(0.12, 0.3));
@@ -210,7 +224,7 @@ export function buildOverhead({ material, random, sockets }) {
         }
         draw({ spec: strand.spec, holds, kind: 'trunk', low: true });
       }
-      knots.forEach((t) => ties[t < 0.5 ? 'tape' : 'zip'](line(t), unit(sub(line(t + 0.05), line(t - 0.05))), own.size + 0.001));
+      spots.forEach((t, k) => knot(k ? 'zip' : 'tape', tiedAt[k], unit(sub(line(t + 0.05), line(t - 0.05)))));
     }
     // Two ribbed hoses out of the vent pipe, and strays that never joined the others
     const near = (y, x, z) => [CORNER.x + x, y, CORNER.z + z];
@@ -223,13 +237,13 @@ export function buildOverhead({ material, random, sockets }) {
       ] });
     });
     for (const [x, n] of STRAYS) {
-      const spec = cable(true), { at } = pick(sockets), back = [at.x + (CORNER.x - at.x) * 0.25, at.y, at.z + (CORNER.z - at.z) * 0.25], z = beam(n);
+      const spec = cable('thin'), { at } = pick(sockets), back = [at.x + (CORNER.x - at.x) * 0.25, at.y, at.z + (CORNER.z - at.z) * 0.25], z = beam(n);
       draw({ spec, low: true, kind: 'trunk', holds: [
         { at: [x + 1.2, TOP + spec.radius, z], slack: 0.01 }, { at: [x, TOP + spec.radius, z], slack: between(0.05, 0.2) }, { at: add(back, [0, 0.03, 0]), firm: 0.3, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 },
       ] });
     }
-    ties.velcro(TRUNK[0], ways[0], size + 0.002);
-    ties.tape(TRUNK[1], ways[1], size + 0.002);
+    knot('velcro', gathered[0], ways[0]);
+    knot('tape', gathered[1], ways[1]);
     // It hangs from the last beam in two loops of strap
     for (const d of [-0.12, 0.16]) {
       const at = add(TRUNK[0], ways[0], d), R = size + 0.006, way = unit([ways[0][0], 0, ways[0][2]]), [side] = frame(way);
@@ -241,7 +255,7 @@ export function buildOverhead({ material, random, sockets }) {
 
   // ---- Clipped along the left and the back wall, then down behind the pile. on(distance, height, off the wall)
   const wallRun = ({ y, from, n }, end, on) => {
-    const strands = Array.from({ length: n }, (_, i) => ({ spec: cable(true), holds: [], kind: 'wall', low: true, row: y - i * 0.028 })), low = y - (n - 1) * 0.028;
+    const strands = Array.from({ length: n }, (_, i) => ({ spec: cable('thin'), holds: [], kind: 'wall', low: true, row: y - i * 0.028 })), low = y - (n - 1) * 0.028;
     const way = unit(sub(on(1, y, 0), on(0, y, 0))), out = unit(sub(on(0, y, 1), on(0, y, 0))), tilt = [way, [0, 1, 0], out];
     body.block(on(from + 0.14, (y + low) / 2, 0.05), [0.3, 0.2, 0.12], { color: COLORS.dark[1], tilt });
     for (let d = from; d > end; d -= WALLS.clip * between(0.9, 1.1)) {
@@ -250,7 +264,8 @@ export function buildOverhead({ material, random, sockets }) {
     }
     for (const strand of strands) {
       const { spec: { radius: r }, holds } = strand, d = end + between(-0.5, 0.2);
-      holds.push({ at: on(d, y - 0.3, r + 0.01), slack: 0.01 }, { at: on(d - 0.15, 3.4, r + 0.02), slack: 0.01 }, { at: on(d - 0.2, 0.02, r + 0.02), firm: 1 });
+      holds.at(-1).slack = between(0.02, 0.06);
+      holds.push({ at: on(d, between(2.8, 3.8), r + 0.01), slack: 0.01 }, { at: on(d - 0.15, 0.02, r + 0.02), firm: 1 });
       draw(strand);
     }
   };
@@ -260,19 +275,23 @@ export function buildOverhead({ material, random, sockets }) {
   // ---- The rest: slack, single cables, loose ends, coils
   const away = () => pick([-1, 1]) * between(0.7, 1.6); // how far along the beam its hidden end lies
   const sling = (specs, x0, b0, x1, b1, how, kind) => {
+    let hung = 0;
     for (const s of bundle(specs, [['rest', x0 + away(), b0], ['over', x0, b0], ['over', x1, b1], ['rest', x1 + away(), b1]], how)) {
-      s.holds[0].slack = s.holds[2].slack = 0.01; // lies flat along the beam
-      draw({ ...s, kind: s.spec.what === 'tube' ? 'tube' : kind });
+      if (!inLight(s.holds) && draw({ ...s, kind: s.spec.what === 'tube' ? 'tube' : kind })) hung++;
     }
+    return hung;
   };
-  for (const [x0, b0, x1, b1, sag, n, tubes = random() < 0.2 ? 1 : 0] of SLUNG) sling(mix(n, tubes), x0, b0, x1, b1, { sag: [sag * 0.9, sag * 1.1], uneven: 0.16 }, 'slung');
+  for (const [x0, b0, x1, b1, sag, n, tubes = random() < 0.2 ? 1 : 0] of SLUNG) {
+    const tie = random() < 0.4 && !tubes && [pick(['zip', 'tape', 'velcro']), 1.3];
+    sling(mix(n, tubes, sag > 1.6 ? 2 : 0), x0, b0, x1, b1, { sag: [sag * 0.9, sag * 1.1], uneven: 0.16, tie }, 'slung');
+  }
   const within = (v, most) => Math.max(-most, Math.min(most, v));
-  for (let i = 0; i < SINGLE; i++) {
+  for (let i = 0, tries = 0; i < SINGLE && tries < SINGLE * 3; tries++) {
     const x = between(-11, 11), b = Math.round(between(-4, 4));
-    sling([random() < 0.12 ? tubing() : cable(true)], x, b, within(x + between(-4, 4), 11.5), within(b + pick([-2, -1, 1, 2]), 4), { sag: [0.25, 1.4] });
+    i += sling([random() < 0.12 ? tubing() : cable('thin')], x, b, within(x + between(-4, 4), 11.5), within(b + pick([-2, -1, 1, 2]), 4), { sag: [0.25, 1.4] });
   }
   for (let i = 0; i < LOOSE; i++) {
-    const b = Math.round(between(-4, 4)), x = between(-10.5, 10.5), side = pick([-1, 1]), spec = cable(true), z = beam(b) + side * 0.13;
+    const b = Math.round(between(-4, 4)), x = between(-10.5, 10.5), side = pick([-1, 1]), spec = cable('thin'), z = beam(b) + side * 0.13;
     const line = draw({ spec, kind: 'loose', holds: [
       { at: [x + away(), TOP + spec.radius, beam(b)], slack: 0.01 }, { at: [x, TOP + spec.radius, beam(b)], slack: 0.02 },
       { at: [x + between(-0.03, 0.03), UNDER - 0.05, z], firm: 0.05, slack: 0.001 },
@@ -281,11 +300,11 @@ export function buildOverhead({ material, random, sockets }) {
     if (line) plug(line);
   }
   for (const [x, b, r, turns, tube] of COILS) {
-    const spec = tube ? tubing(LIQUIDS[3]) : cable(true), side = pick([-1, 1]), top = [x, UNDER - 0.1, beam(b) + side * 0.14], face = between(-0.5, 0.5), seed = between(0, 9);
+    const spec = { ...(tube ? { ...tubing(LIQUIDS[2]), radius: 0.0065 } : cable('thin')), fine: 0.002 }, side = pick([-1, 1]), top = [x, UNDER - 0.1, beam(b) + side * 0.14], face = between(-0.5, 0.5), seed = between(0, 9);
     const u = [Math.cos(face), 0, Math.sin(face)], v = [-u[2], 0, u[0]], thick = Math.sqrt(turns) * spec.radius;
     const wave = (a, k) => Math.sin(a * 0.39 + k) * 0.6 + Math.sin(a * 0.93 + k * 2) * 0.4, points = [], press = [];
-    for (let a = 0; a <= turns * Math.PI * 2; a += Math.PI / 8) { // tight together where it hangs, looser below
-      const low = (1 - Math.cos(a)) / 2, R = r * (1 + 0.05 * wave(a, seed) * low), across = wave(a, seed + 3) * thick * (0.7 + 1.6 * low);
+    for (let a = 0; a <= turns * Math.PI * 2; a += Math.PI / 9) { // tight together where it hangs, looser below
+      const low = (1 - Math.cos(a)) / 2, R = r * (1 + 0.11 * wave(a, seed) * low), across = wave(a, seed + 3) * thick * (0.8 + 2.4 * low);
       points.push(...add(add(add(top, u, Math.sin(a) * R * 0.94), v, across), [0, -2.16 * R * low + wave(a, seed + 5) * thick * 0.7, 0]));
       press.push(...add(v.map((c) => c * Math.sign(across) * 0.45), [0, -Math.cos(a) * 0.3, 0]));
     }
@@ -305,7 +324,7 @@ export function buildOverhead({ material, random, sockets }) {
   {
     const [x, b] = DRIP, z = beam(b) + 0.3, spec = tubing(LIQUIDS[4]), r = spec.radius = 0.008, high = 7.3, y = [x - 0.06, 6.45, z + 0.02], fork = (s) => add(y, [s * 0.026, -0.045, 0]);
     draw({ spec, holds: [
-      { at: [x + 1.4, TOP + r, beam(b)], slack: 0.01 }, { at: [x + 0.35, TOP + r, beam(b)], slack: 0.05 }, { at: [x, high + 0.25, z], slack: 0, firm: 0.6 },
+      { at: [x + 1.4, TOP + r, beam(b)], slack: 0.01 }, { at: [x + 0.35, TOP + r, beam(b)], slack: 0.05 }, { at: [x, high + 0.25, z], slack: 0, firm: 0.25 },
       { at: [x, high, z], firm: 1, slack: 0 }, { at: [x, high - 0.13, z], firm: 1, slack: 0.02 }, { at: add(y, [0, 0.05, 0]), firm: 1, slack: 0 }, { at: y, firm: 1 },
     ] });
     draw({ spec: { ...spec, open: 0.3 }, holds: [{ at: y, firm: 1, slack: 0 }, { at: fork(-1), firm: 1, slack: 0.22 }, { at: [x - 1.3, TOP + r, beam(b)], slack: 0.01 }, { at: [x - 2.2, TOP + r, beam(b)] }] });
@@ -319,7 +338,7 @@ export function buildOverhead({ material, random, sockets }) {
   }
   // The curled lead: a spring along the path of a hanging cable
   {
-    const [a, b] = SPIRAL.map(([x, n]) => [x, UNDER, beam(n) + 0.12]), spec = { ...cable(true), what: 'plain', kind: 0, color: COLORS.dark[2], shine: 0.5, radius: 0.0032 }, line = hang(a, b, 0.4), points = [];
+    const [a, b] = SPIRAL.map(([x, n]) => [x, UNDER, beam(n) + 0.12]), spec = { ...cable('thin'), what: 'plain', kind: 0, color: COLORS.dark[2], shine: 0.5, radius: 0.0032 }, line = hang(a, b, 0.4), points = [];
     for (let k = 0, n = Math.round(line.long / 0.013) * 7; k <= n; k++) {
       const t = k / n, [side, up] = frame(unit(sub(line(Math.min(1, t + 0.01)), line(Math.max(0, t - 0.01))))), w = 0.012 * Math.min(1, t * 12, (1 - t) * 12), turn = (k / 7) * Math.PI * 2;
       points.push(add(add(line(t), side, Math.cos(turn) * w), up, Math.sin(turn) * w));
@@ -327,8 +346,9 @@ export function buildOverhead({ material, random, sockets }) {
     show(raw(points), { ...spec, sides: 4, fine: 0.002 }, 'loose');
   }
 
+  tieAll();
+
   const creep = { value: 0 }, still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (draw.left) console.info(`overhead: ${draw.left} cables left out`);
   return {
     meshes: [new Mesh(body.build(), material(solid)), new Mesh(glass.build(), material(clear(creep)))],
     update(time, dt) { if (!still) creep.value += dt * 0.012; },

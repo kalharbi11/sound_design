@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { KIND, sculptor } from './overhead-mesh.js';
-import { add, along, blocked, cross, frame, lengthOf, settle, sub, unit } from './overhead-rope.js';
+import { add, along, blocked, cross, dot, frame, lengthOf, settle, sub, unit } from './overhead-rope.js';
 import { GRID, ROOM } from './plan.js';
 
 // The kinds of cable and tubing, and what holds them: ties, hooks, boxes, pipes. src/overhead.js says what goes where.
@@ -15,7 +15,7 @@ const CABLES = [
   [1.4, 0.026, 0.036, 'plain', 0.2, 'black'],
   [3.6, 0.0055, 0.009, 'plain', 0.35, 'grey'],
   [2, 0.005, 0.0075, 'plain', 0.3, 'pale'],
-  [0.9, 0.016, 0.026, 'ribbed', 0.35, 'dark'],
+  [0.9, 0.016, 0.026, 'ribbed', 0.15, 'dark'],
   [0.6, 0.009, 0.012, 'braided', 0.15, 'grey'],
   [0.2, 0.0055, 0.007, 'plain', 0.4, 'dull'],
   [0.35, 0.022, 0.032, 'ribbon', 0.2, 'grey'], // radius is half its width
@@ -29,11 +29,11 @@ export const COLORS = {
   dull: [[0.085, 0.03, 0.022], [0.03, 0.045, 0.07], [0.09, 0.07, 0.025]],
   plug: [[0.32, 0.32, 0.31]],
 };
-export const STEEL = { color: [0.12, 0.122, 0.125], shine: 0.45 }, DARK = { color: [0.03, 0.03, 0.031], shine: 0.35 };
+export const STEEL = { color: [0.1, 0.102, 0.105], shine: 0.2 }, DARK = { color: [0.03, 0.03, 0.031], shine: 0.35 };
 // What the clear tubes carry: colour, how full, how milky the tube is
 export const LIQUIDS = [
   [[0.1, 0.1, 0.1], 0, 0], [[0.1, 0.1, 0.1], 0, 0], [[0.1, 0.1, 0.1], 0, 0.6], [[0.1, 0.1, 0.1], 0, 0.85],
-  [[0.2, 0.17, 0.06], 0.75, 0], [[0.15, 0.19, 0.09], 0.6, 0.1], [[0.2, 0.22, 0.2], 0.85, 0.05],
+  [[0.17, 0.15, 0.075], 0.75, 0], [[0.14, 0.17, 0.095], 0.6, 0.1], [[0.2, 0.22, 0.2], 0.85, 0.05],
 ];
 // Ends: [[metres from the end of the cable, radius], ...]
 const PLUGS = [
@@ -53,10 +53,10 @@ export function parts(random) {
 
   const often = CABLES.reduce((sum, [n]) => sum + n, 0);
   const choose = () => { let at = random() * often; return CABLES.find(([n]) => (at -= n) < 0) ?? CABLES[0]; };
-  /** Some cable. thin: only the thin, supple kinds. */
-  const cable = (thin) => {
+  /** Some cable. size: 'thin' = only the supple kinds, 'thick' = only the heavy ones */
+  const cable = (size) => {
     let kind = choose();
-    while (thin && (kind[2] > 0.014 || kind[3] === 'ribbon')) kind = choose();
+    while ((size === 'thin' && (kind[2] > 0.014 || kind[3] === 'ribbon')) || (size === 'thick' && kind[1] < 0.014)) kind = choose();
     const [, from, to, what, shine, color] = kind, wide = between(from, to), ribbon = what === 'ribbon';
     return {
       what, kind: KIND[what] + (what === 'ribbed' ? between(0.012, 0.02) : 0), radius: ribbon ? wide * 0.35 : wide, color: tinted(color), shine: shine * between(0.6, 1.2),
@@ -64,8 +64,8 @@ export function parts(random) {
     };
   };
   /** Clear tubing. liquid: see LIQUIDS */
-  const tubing = (liquid = pick(LIQUIDS)) => ({ what: 'tube', radius: between(0.0055, 0.0095), color: liquid[0], kind: liquid[1], shine: liquid[2], open: random(), sides: 6 });
-  const mix = (n, tubes = 0) => [...Array.from({ length: n }, () => cable()), ...Array.from({ length: tubes }, () => tubing())];
+  const tubing = (liquid = pick(LIQUIDS)) => ({ what: 'tube', radius: between(0.0055, 0.0095), color: liquid[0], kind: liquid[1], shine: liquid[2], open: random(), sides: 5 });
+  const mix = (n, tubes = 0, thick = 0) => [...Array.from({ length: n }, (_, i) => cable(i < thick && 'thick')), ...Array.from({ length: tubes }, () => tubing())];
 
   const show = (line, spec, kind) => {
     (spec.what === 'tube' ? glass : body).tube(line, spec);
@@ -85,10 +85,11 @@ export function parts(random) {
     const line = settle(holds, spec.radius, { random, wander: spec.radius < 0.01 ? 0.011 : 0.006 }), p = line.points;
     let lowest = Infinity;
     for (let k = 1; k < p.length; k += 3) lowest = Math.min(lowest, p[k]);
-    if (blocked(p) || (!low && lowest < LOWEST)) { draw.left++; return null; }
+    if (blocked(p) || (!low && lowest < LOWEST)) return null;
+    hung.set(holds, { line, radius: spec.radius });
     return show(line, spec, kind);
   };
-  draw.left = 0;
+  const hung = new Map(), knots = [];
 
   /** What keeps a bundle of radius r together at a point */
   const ties = {
@@ -109,7 +110,7 @@ export function parts(random) {
     for (const s of [-1, 1]) body.turned(at, add(way, side, s * 0.6), arm, { color, shine: 0.6 });
   };
   /** A clamp on the beam's underside, a rod, and a hook of flat steel around a bundle of radius r */
-  const hook = (at, way, r) => {
+  ties.hook = (at, way, r) => {
     const swing = frame(way)[0].map((c) => c * pick([-1, 1])), R = r + 0.004;
     const points = Array.from({ length: 13 }, (_, i) => {
       const a = Math.PI / 2 - (i / 12) * Math.PI * 1.45;
@@ -118,6 +119,21 @@ export function parts(random) {
     body.tube(raw(points), { radius: 0.01, flat: [0.012, 0.0015], side: way, ...STEEL });
     body.rod(add(at, [0, R, 0]), [at[0], GRID.bottom, at[2]], 0.004, STEEL);
     body.block([at[0], GRID.bottom - 0.012, at[2]], [0.05, 0.03, 0.05], STEEL);
+  };
+  /** Puts one of `ties` around these holds: [[a strand's holds, which of them], ...]. They settle a little and it has to fit
+   *  them, so tieAll() draws it when all of them hang. */
+  const knot = (kind, list, way) => knots.push([kind, list, way]);
+  const tieAll = () => {
+    for (const [kind, list, way] of knots) {
+      const found = list.flatMap(([holds, i]) => {
+        const it = hung.get(holds), k = it?.line.pins[i];
+        return it ? [{ at: [...it.line.points.slice(k, k + 3)], r: it.radius }] : [];
+      });
+      if (!found.length) continue;
+      const at = [0, 1, 2].map((c) => (Math.min(...found.map((f) => f.at[c] - f.r)) + Math.max(...found.map((f) => f.at[c] + f.r))) / 2);
+      const size = Math.max(...found.map((f) => { const d = sub(f.at, at), on = dot(d, way); return Math.sqrt(Math.max(0, dot(d, d) - on * on)) + f.r; }));
+      ties[kind](at, way, size + 0.001);
+    }
   };
   const box = (at, size) => body.block(at, size, { color: COLORS.dark[1], shine: 0.3 });
   const plug = (line) => {
@@ -159,5 +175,5 @@ export function parts(random) {
       }
     }
   };
-  return { body, glass, routes, between, pick, shuffled, tinted, cable, tubing, mix, show, draw, ties, yPiece, hook, box, plug, pipe };
+  return { body, glass, routes, between, pick, shuffled, tinted, cable, tubing, mix, show, draw, ties, knot, tieAll, yPiece, box, plug, pipe };
 }

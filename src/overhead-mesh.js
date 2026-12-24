@@ -3,8 +3,9 @@ import { add, cross, frame, unit } from './overhead-rope.js';
 
 // Turns the paths of cables into shapes, and says what cables, metal and clear tubing are made of.
 
-const FINE = 0.0012; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
+const FINE = 0.001; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
 const LONGEST = 0.5; // metres between two rings: light and haze are worked out per ring
+const DIM = { z: -4, coarser: 1.7 }; // the far half is dark: high up there, both may be this much longer
 const LAYOUT = [['position', 3], ['normal', 3], ['uv', 2], ['paint', 3], ['look', 3]], EACH = 14;
 export const KIND = { plain: 0, ribbed: 1, /* plus the metres between two ribs */ braided: 2, ribbon: 3, duct: 4 };
 
@@ -32,7 +33,7 @@ export function sculptor() {
 
   /** A cable along a path from settle(). flat: [half width, half thickness] for ribbon. fine: instead of FINE, in metres. */
   const tube = ({ points: p, press }, { radius, color, kind = 0, shine = 0.3, sides, flat, twist = 0, fine, from = 0, side: start, open = 1 }) => {
-    sides ??= radius > 0.024 ? 9 : radius > 0.014 ? 7 : radius > 0.0105 ? 6 : 5;
+    sides ??= radius > 0.024 ? 9 : radius > 0.014 ? 7 : radius > 0.0105 ? 6 : radius > 0.0072 ? 5 : 4;
     const seam = kind === KIND.braided || kind === KIND.duct, n = flat ? 4 : sides + (seam ? 1 : 0), end = p.length - 3;
     const tangent = (k) => unit([p[Math.min(k + 3, end)] - p[Math.max(k - 3, 0)], p[Math.min(k + 3, end) + 1] - p[Math.max(k - 3, 0) + 1], p[Math.min(k + 3, end) + 2] - p[Math.max(k - 3, 0) + 2]]);
     let t = tangent(0), side = start ?? frame(t)[0], s = from, rings = 0;
@@ -65,8 +66,8 @@ export function sculptor() {
       const a = [p[k], p[k + 1], p[k + 2]], b = [p[k + 3], p[k + 4], p[k + 5]], next = tangent(k + 3);
       const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
       const angle = Math.acos(Math.min(1, t[0] * next[0] + t[1] * next[1] + t[2] * next[2]));
-      const off = fine ?? FINE * Math.max(1.5, a[1] - 1.6), parts = Math.min(5, Math.ceil(Math.sqrt((angle * l) / 8 / off)));
-      if (gone && (((turned + angle) * (gone + l)) / 8 > off || gone + l > LONGEST || parts > 1)) {
+      const dim = a[2] < DIM.z && a[1] > 6.5 ? DIM.coarser : 1, off = fine ?? FINE * dim * Math.max(1.5, a[1] - 1.6), parts = Math.min(5, Math.ceil(Math.sqrt((angle * l) / 8 / off)));
+      if (gone && (((turned + angle) * (gone + l)) / 8 > off || gone + l > LONGEST * dim || parts > 1)) {
         s += gone;
         ring(a, t, k, 0);
         turned = gone = 0;
