@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Int8BufferAttribute, Matrix4, Mesh, Quaternion, Euler, Uint8BufferAttribute, Vector3 } from 'three';
 import { kit } from './corner-kit.js';
+import { buildLeads } from './corner-leads.js';
 import { hit, hull, inside, litBy } from './corner-light.js';
 import { PILE } from './corner-pile.js';
 import { printedSheet } from './corner-print.js';
@@ -9,7 +10,7 @@ import { CORNER, randomizer } from './plan.js';
 
 // The pile of old televisions and test equipment in the far left corner, where the music turns frightening.
 // This file puts it together. What stands where: corner-pile.js. The things: corner-sets.js, made of the shapes in corner-kit.js.
-// Their print: corner-print.js. What the screens show: corner-screens.js, drawn by corner-tubes.js. Which screen lights what:
+// The leads between them: corner-leads.js. Their print: corner-print.js. What the screens show: corner-screens.js, drawn by corner-tubes.js. Which screen lights what:
 // corner-light.js for the pile itself, screens.js for everything else.
 
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
@@ -149,6 +150,7 @@ const skin = {
 const COMING = new Vector3(CORNER.x + 1.45, 5.5, CORNER.z + 1.2); // where the cables from the ceiling part (TRUNK in src/overhead.js)
 const LOOKING = new Vector3(CORNER.x + 6, 1.65, CORNER.z + 6);    // and where the visitor sees them from
 const PLUGS = 16;
+const TOPS = 20;
 const blocked = (from, to, hulls) => hulls.some((b) => hit(b, from.x, from.y, from.z, to.x - from.x, to.y - from.y, to.z - from.z) <= 1);
 
 /** The sockets worth a cable from above: free, and with a way there that keeps off the screens. The highest first. */
@@ -196,11 +198,12 @@ function tops() {
       for (let j = j0; j <= j1 && all; j++) for (let i = i0; i <= i1; i++) if (!free[j][i]) { all = false; break; }
       if (all) best = { score, w, d, u: ((i0 + i1 + 1) / 2 / N - 0.5) * thing.w, v: middle + ((j0 + j1 + 1) / 2 / N - 0.5) * deep };
     }
-    if (!best || best.w * best.d < 0.018 || Math.min(best.w, best.d) < 0.07) return;
+    if (!best || best.w * best.d < 0.018 || Math.min(best.w, best.d) < 0.11) return;
     const { x, y, z } = at(best.u, best.v);
     list.push({ x, y, z, width: best.w, depth: best.d, turn: thing.turn, kind });
   });
-  return list;
+  const worth = (l) => l.width * l.depth * (1 + l.y * 0.35); // a few high ones too
+  return list.sort((a, b) => worth(b) - worth(a)).slice(0, TOPS);
 }
 
 /**
@@ -214,7 +217,7 @@ function tops() {
  */
 export function buildCorner({ material, renderer, random }) {
   const sheet = printedSheet(renderer, randomizer(8));
-  const k = kit(), faces = [], sockets = [];
+  const k = kit(), faces = [], sockets = [], plugs = {}, backs = {};
   things.forEach((thing, i) => {
     thing.from = k.out.position.length / 3;
     k.begin(thing.matrix, i);
@@ -229,6 +232,13 @@ export function buildCorner({ material, renderer, random }) {
     thing.to = k.out.position.length / 3;
     thing.hulls = (made.hulls ?? [[0, 0, 0, ...SETS[thing.set].size]]).map((box) => hull(thing.matrix, box));
     for (const [at, out] of made.sockets) sockets.push({ ...k.where(at, out), thing: i });
+    const { name } = thing.more;
+    if (name) { plugs[name] = k.plugs; if (made.sockets.length) backs[name] = k.where(...made.sockets[0]); }
+  });
+  const still = new Matrix4(), leads = buildLeads(k, { plugs, backs }).map((lead) => {
+    const low = [9, 9, 9], high = [-99, -99, -99];
+    for (let i = lead.from * 3; i < lead.to * 3; i++) { low[i % 3] = Math.min(low[i % 3], k.out.position[i]); high[i % 3] = Math.max(high[i % 3], k.out.position[i]); }
+    return { ...lead, hulls: [hull(still, [...low.map((v, c) => (v + high[c]) / 2), ...low.map((v, c) => high[c] - v + 0.02)])] };
   });
   faces.home = { x: CORNER.x, z: CORNER.z };
   const tubes = buildTubes({ material, random, faces, glass: k.glass, sheet });
@@ -246,7 +256,7 @@ export function buildCorner({ material, renderer, random }) {
   geometry.setAttribute('much', much);
   geometry.setIndex(index);
   // Its light is worked out one thing per frame, while the visitor is still far away
-  const shade = geometry.attributes.color, light = litBy(k.out, things, faces, { which: which.array, much: much.array, shut(i, v) { shade.array[i * 4 + 3] = color[i * 4 + 3] * v; } });
+  const shade = geometry.attributes.color, light = litBy(k.out, [...things, ...leads], faces, { which: which.array, much: much.array, shut(i, v) { shade.array[i * 4 + 3] = color[i * 4 + 3] * v; } });
   let dark = true;
   const update = (...frame) => {
     if (dark && light.next().done) { dark = false; which.needsUpdate = much.needsUpdate = shade.needsUpdate = true; }

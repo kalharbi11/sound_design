@@ -35,12 +35,12 @@ export function hit(b, px, py, pz, dx, dy, dz) {
 
 /**
  * One thing at a time, so the page never waits for it: each step of this finishes one.
- * things: [{ from, to: its part of the vertices, hulls }]; faces: [{ at, out, right, up, w, h, thing, lights }] the screens.
+ * things: [{ from, to: its part of the vertices, hulls, thin: true if it keeps no light away }]; faces: [{ at, out, right, up, w, h, thing, lights }] the screens.
  * which: 4 screens per vertex, much: how much of each. shut(vertex, open): how much of the hall's light gets there, 0-1.
  */
 export function* litBy({ position, normal }, things, faces, { which, much, shut }) {
   const open = new Float32Array(position.length / 3);
-  const all = things.flatMap((t, i) => t.hulls.map((b) => ({ b, thing: i, r: Math.hypot(b[12], b[13], b[14]) })));
+  const all = things.flatMap((t, i) => t.thin ? [] : t.hulls.map((b) => ({ b, thing: i, r: Math.hypot(b[12], b[13], b[14]) })));
   // A few points on each screen, a little in front of the glass, so its own frame catches light
   const samples = faces.map(({ at, out, right, up, w, h }) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [0, 1, 2].map((c) => at.getComponent(c) + out.getComponent(c) * 0.035 + right.getComponent(c) * w * i * 0.33 + up.getComponent(c) * h * j * 0.33))));
   const best = [0, 0, 0, 0], from = [0, 0, 0, 0];

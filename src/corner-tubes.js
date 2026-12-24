@@ -61,7 +61,8 @@ const head = /* glsl */`
     vec2 at = vPart.xy + vPart.zw * q.x + vPart2.xy * q.y;
     float w = vPart2.z;
     vec3 c = ${Array.from({ length: FILES }, (_, i) => `${i < FILES - 1 ? `w < ${i}.5 ? ` : ''}texture2D(uFile${i}, at, blurred).rgb`).join(' : ')};
-    c *= c * (0.3 * c + 0.7);
+    c *= c * (0.3 * c + 0.7) * 1.35;
+    c /= 1.0 + 0.5 * c * c; // a white background glows, but keeps its lines
     return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, ${COLOR.toFixed(2)});
   }
   // Snow: specks in lines, thicker and thinner in slow bands
@@ -118,7 +119,7 @@ const surface = /* glsl */`
   } else if (what < 3.5) { // on, but empty
     float uneven = 0.5 + 0.75 * wave(r.x * 0.45 + seed, r.y * 0.4) - 0.9 * dot(c, c);
     float hum = 0.9 + 0.1 * smoothstep(0.0, 0.25, abs(fract(r.y * 0.8 + uTime * 0.045) - 0.5));
-    picture = bleed = vec3(uneven * hum * 1.12);
+    picture = bleed = vec3(uneven * hum * 0.85);
   } else if (what < 4.5) { // a trace
     float shake = 1.0 + 1.6 * uNow.z * uNow.z, line, t = uTime * mix(1.0, 0.0, uNow.x);
     if (seed > 0.5) { // round and round
@@ -153,8 +154,8 @@ const surface = /* glsl */`
     picture *= 1.0 - 0.35 * reach * (1.0 - smoothstep(0.0, 0.016, shadow));
     picture *= 1.0 - 0.95 * reach * (1.0 - smoothstep(0.003, 0.006 + fwidth(d.x), off));
   } else {
-    picture = fromFile(r, 0.0) * 1.35;
-    bleed = fromFile(r, 3.5) * 1.35;
+    picture = fromFile(r, 0.0);
+    bleed = fromFile(r, 3.5);
   }
   if (what > 6.5) picture = mix(picture, vec3(snow(r, seed)), vShow.w);
   if (uNow.w > 0.5 && vGlass.z > 0.5) { // ?screens: every screen says its number
@@ -312,7 +313,7 @@ export function buildTubes({ material, random, faces, glass, sheet }) {
         const data = g.getImageData(0, 0, 8, 6).data, sum = [0, 0, 0];
         for (let i = 0; i < data.length; i++) if (i % 4 < 3) sum[i % 4] += (data[i] / 255) ** 2.6 / 48;
         const grey = sum[0] * 0.3 + sum[1] * 0.59 + sum[2] * 0.11;
-        s.seen = sum.map((v) => (grey + (v - grey) * COLOR) * 1.35);
+        s.seen = sum.map((v) => { const c = (grey + (v - grey) * COLOR) * 1.35; return c / (1 + 0.5 * c * c); }); // as in fromFile
       } catch { /* not ready yet */ }
       return;
     }

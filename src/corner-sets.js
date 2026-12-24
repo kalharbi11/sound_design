@@ -2,7 +2,7 @@ import { COUNTER_WINDOW, PANELS, PRINT } from './corner-print.js';
 
 // The televisions, monitors and test instruments of the corner, each built from a few numbers.
 // SETS[name] = { size: [width, height, depth], build(k, o) }. k is the kit (src/corner-kit.js); the thing's own middle is at 0,
-// its front faces z. o: { random, tint, face(shape) }. build returns { hulls, sockets }:
+// its front faces z. o: { random, tint, face(shape), plain: nobody sees its back }. build returns { hulls, sockets }:
 //   hulls    boxes [x, y, z, w, h, d] about as big as its parts, for shadows. None: one box of its whole size.
 //   sockets  [at, direction]: where a cable from above can plug in
 
@@ -29,6 +29,10 @@ const FINISHES = {
   red: { color: [0.24, 0.035, 0.025], sheen: 1.2, blur: 0.12 },
   white: { color: [0.62, 0.6, 0.54], sheen: 1, blur: 0.14 },
   lamp: { color: [0.9, 0.26, 0.08], sheen: 0, blur: 0.4, kind: 5 },
+  // leads
+  cord: { color: [0.2, 0.185, 0.16], sheen: 0.6, blur: 0.22, kind: 6 },
+  ochre: { color: [0.27, 0.16, 0.035], sheen: 0.7, blur: 0.2, kind: 6 },
+  slate: { color: [0.075, 0.105, 0.15], sheen: 0.7, blur: 0.2, kind: 6 },
   power: { color: [0.2, 0.7, 0.3], sheen: 0, blur: 0.4, kind: 5 },
 };
 export const paint = (name, shade = 1) => (shade === 1 ? FINISHES[name] : { ...FINISHES[name], color: FINISHES[name].color.map((c) => Math.min(1, c * shade)) });
@@ -40,8 +44,8 @@ const line = (k, r, z, angle, color = 'white') => k.place([0, 0, 0], [0, 0, -ang
 const CONTROLS = {
   // A turning knob on a wide foot, ribbed around its edge
   skirt(k, r, angle) {
-    k.turned([[0, r * 1.16], [r * 0.8, r * 1.16, { wear: 0.8 }], [r * 0.9, r * 1.05, { flute: 1 }], [r * 0.98, r * 0.34, { flute: 1, open: 0.7 }], [r * 1.02, r * 0.3], [r * 1.36, r * 0.12, { wear: 0.6 }], [r * 1.38, 0, { open: 0.4 }]], paint('bakelite'), { sides: 24, flutes: 0.07 });
-    k.turned([[0, r * 1.19], [r * 0.6, r * 1.19], [r * 0.63, r * 1.16]], paint('metal'), { sides: 16 });
+    k.turned([[0, r * 1.16], [r * 0.8, r * 1.16, { wear: 0.8 }], [r * 0.9, r * 1.05, { flute: 1 }], [r * 0.98, r * 0.34, { flute: 1, open: 0.7 }], [r * 1.02, r * 0.3], [r * 1.36, r * 0.12, { wear: 0.6 }], [r * 1.38, 0, { open: 0.4 }]], paint('bakelite'), { sides: r < 0.014 ? 16 : 24, flutes: 0.07 });
+    k.turned([[0, r * 1.19], [r * 0.6, r * 1.19], [r * 0.63, r * 1.16]], paint('metal'), { sides: r < 0.014 ? 12 : 16 });
     line(k, r * 0.9, r * 1.2, angle);
   },
   // A pointer you grip between two fingers
@@ -79,8 +83,12 @@ const CONTROLS = {
     k.place([0, 0, 0.004], [-0.45, 0, 0], () => k.turned([[0, 0.02], [0.0022, 0.0195], [0.0028, 0.017], [0.0014, 0]], paint('chrome'), { sides: 8 }));
   },
   // Binding post, for a bare wire or a plug
-  post(k) { k.turned([[0, 0.022], [0.0045, 0.022], [0.0065, 0.02, { wear: 0.5 }], [0.0065, 0.009], [0.003, 0.008, { open: 0.5 }], [0.003, 0.003, { open: 0.5 }], [0.0075, 0.003], [0.0075, 0]], paint((k.posts = (k.posts ?? 0) + 1) % 2 ? 'red' : 'bakelite'), { sides: 12 }); },
+  post(k) {
+    k.plugs.push(k.where([0, 0, 0.022], [0, 0, 1]));
+    k.turned([[0, 0.022], [0.0045, 0.022], [0.0065, 0.02, { wear: 0.5 }], [0.0065, 0.009], [0.003, 0.008, { open: 0.5 }], [0.003, 0.003, { open: 0.5 }], [0.0075, 0.003], [0.0075, 0]], paint((k.posts = (k.posts ?? 0) + 1) % 2 ? 'red' : 'bakelite'), { sides: 12 });
+  },
   jack(k) {
+    k.plugs.push(k.where([0, 0, 0.006], [0, 0, 1]));
     k.turned([[0.0032, 0.007], [0.0052, 0.0065, { wear: 0.4 }], [0.0056, 0.002], [0.0085, 0.0015]], paint('chrome'), { sides: 8 });
     k.turned([[0, 0.003], [0.0034, 0.0068]], paint('hole'), { sides: 8 });
   },
@@ -120,7 +128,7 @@ function slats(k, { at, w, h, n, color, across = false, turn = [], thick = 0.007
 }
 const sticker = (k, i, at, turn = [], w = 0.075) => k.box([w, w * 0.62, 0.0008], paint('grey'), { at, turn, bevel: 0.0001, wear: 0, back: false, print: { at: PRINT.stickers[i], w, h: w * 0.62 } });
 const plate = (k, name, at, w = 0.08, ground = 'black') => k.box([w, w * 0.19, 0.0022], paint(ground), { at, bevel: 0.0006, back: false, print: { at: PRINT[name], w, h: w * 0.19 } });
-const foot = (k, x, y, z, r = 0.014, h = 0.016) => k.turned([[0, h], [r * 0.8, h], [r, h * 0.7], [r, 0]], paint('rubber'), { sides: 10, at: [x, y, z], turn: [Math.PI / 2] });
+const foot = (k, x, y, z, r = 0.014, h = 0.016) => k.turned([[0, h], [r * 0.8, h], [r, h * 0.7], [r, 0]], paint('rubber'), { sides: 8, at: [x, y, z], turn: [Math.PI / 2] });
 /** A bent rod: a grip that stands `out` from a face, `long` between its ends */
 function grip(k, at, turn, long, out, r = 0.005, color = 'chrome') {
   k.place(at, turn, () => {
@@ -129,11 +137,13 @@ function grip(k, at, turn, long, out, r = 0.005, color = 'chrome') {
   });
 }
 /** The plugs and holes on a set's back */
-function sockets(k, y, z, random) {
+function sockets(k, y, z, { random, plain }) {
+  const list = [[[0.055, y, z - 0.014], [0, 0, -1]], [[-0.055 + 0.035 * Math.floor(random() * 3), y, z - 0.01], [0, 0, -1]]];
+  if (plain) return list;
   k.box([0.16, 0.05, 0.003], paint('metal', 0.6), { at: [0, y, z], turn: [0, Math.PI], bevel: 0.001, back: false });
   for (const x of [-0.055, -0.02, 0.015]) k.place([x, y, z - 0.0015], [0, Math.PI, 0], () => CONTROLS.jack(k));
   k.place([0.055, y, z - 0.0015], [0, Math.PI, 0], () => k.turned([[0, 0.012], [0.008, 0.012], [0.011, 0.004], [0.012, 0]], paint('bakelite'), { sides: 12 }));
-  return [[[0.055, y, z - 0.014], [0, 0, -1]], [[-0.055 + 0.035 * Math.floor(random() * 3), y, z - 0.01], [0, 0, -1]]];
+  return list;
 }
 
 // ---- A television or monitor -------------------------------------------------------------------------------------------------
@@ -166,10 +176,10 @@ function cabinet(k, o, { size: [w, h, d], hole, shell, front, tail = 'black', re
   ], paint(tail), { corner: 3, step: 0.13 });
   o.face({ w: hole.w + 0.012, h: hole.h + 0.012, r: hole.r, dome, at: [at.x, at.y, z - recess - 0.002] });
   // Slots for the heat
-  slats(k, { at: [0, by + th * 0.15, e], w: tw * 0.7, h: th * 0.42, n: 9, color: tail, turn: [0, Math.PI] });
+  if (!o.plain) slats(k, { at: [0, by + th * 0.15, e], w: tw * 0.7, h: th * 0.42, n: 9, color: tail, turn: [0, Math.PI] });
   return {
     hulls: [[0, 0, (z + c) / 2, w, h, z - c], [0, by, (c + e) / 2, tw * 1.1, th * 1.1, c - e]],
-    sockets: sockets(k, by - th * 0.24, e, o.random),
+    sockets: sockets(k, by - th * 0.24, e, o),
   };
 }
 const topSlots = (k, w, h, z, n, color, long = 0.12) => slats(k, { at: [0, h / 2, z], w, h: long, n, color, across: true, turn: [-Math.PI / 2], thick: 0.004 });
@@ -359,6 +369,17 @@ export const SETS = {
     sticker(k, 3, [0.16, 0.02, hd + 0.0002], [0, 0, 0.06], 0.13);
     return { sockets: [] };
   } },
+  // A strip of mains sockets on the floor
+  strip: { size: [0.36, 0.04, 0.062], build(k) {
+    const [w, h, d] = this.size;
+    k.box([w, h, d], paint('cream', 0.8), { bevel: 0.006, wear: 1 });
+    for (let i = 0; i < 5; i++) k.place([-0.13 + i * 0.056, h / 2, 0], [-Math.PI / 2, 0, 0], () => {
+      k.turned([[0, 0.0004], [0.016, 0.0004], [0.0175, 0.003, { wear: 0.6 }], [0.019, 0]], paint('dark'), { sides: 16 });
+      k.plugs.push(k.where([0, 0, 0.002], [0, 0, 1]));
+    });
+    k.place([0.155, h / 2, 0], [-Math.PI / 2, 0, 0], () => CONTROLS.lamp(k, 0.005));
+    return { sockets: [] };
+  } },
   // A steel laboratory trolley
   trolley: { size: [0.84, 0.74, 0.54], build(k, o) {
     const [w, h, d] = this.size, hh = h / 2, tube = paint('chrome', 0.7), sheet = paint('grey', 0.8);
@@ -400,6 +421,6 @@ function instrument(name, { shell, ground, feet, grips, handle, strap }) {
     if (strap) k.sweep([-1, -0.8, -0.4, 0, 0.4, 0.8, 1].map((t) => [0, h / 2 + 0.034 * (1 - t ** 4) + 0.004, t * 0.12]), 0.0075, paint('rubber'), { sides: 6 });
     if (h > 0.3) for (const s of [-1, 1]) slats(k, { at: [s * w / 2, h * 0.14, -d * 0.1], w: d * 0.5, h: h * 0.3, n: 8, color: coat, turn: [0, s * Math.PI / 2], thick: 0.004 });
     if (!strap && !handle) slats(k, { at: [0, h / 2, -d * 0.12], w: w * 0.6, h: d * 0.4, n: 10, color: coat, turn: [-Math.PI / 2], thick: 0.004 });
-    return { sockets: [...sockets(k, -h * 0.1, -z + 0.012, o.random), [[w * 0.28, h / 2, -d * 0.3], [0, 1, 0]]] };
+    return { sockets: [...sockets(k, -h * 0.1, -z + 0.012, o), [[w * 0.28, h / 2, -d * 0.3], [0, 1, 0]]] };
   };
 }

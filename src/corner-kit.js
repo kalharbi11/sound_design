@@ -119,6 +119,7 @@ export function kit() {
 
   const api = {
     out, glass, loft,
+    plugs: [], // where a lead can go into the thing being built: { at, out }
     /** Everything built inside `build` is placed there: position, then turns around x, y and z. */
     place([x = 0, y = 0, z = 0], [rx = 0, ry = 0, rz = 0], build) {
       const outer = matrix;
@@ -131,7 +132,7 @@ export function kit() {
       return made;
     },
     /** Start on another thing, at this matrix */
-    begin(at, number) { matrix = at; offset = number * 3.7; },
+    begin(at, number) { matrix = at; offset = number * 3.7; api.plugs = []; },
     /** A point and a direction of the thing being built, in the hall */
     where: (at, dir) => ({ at: new Vector3(...at).applyMatrix4(matrix), out: new Vector3(...dir).transformDirection(matrix) }),
 
@@ -147,7 +148,7 @@ export function kit() {
     turned(profile, paint, { sides = 16, at = [0, 0, 0], turn = [], ...more } = {}) {
       api.place(at, turn, () => loft(profile.map(([r, z, extra]) => [r * 2, r * 2, r, z, extra]), paint, { corner: Math.max(1, Math.round(sides / 4)), step: 9, ...more }));
     },
-    /** A cable, a handle or a rod along points */
+    /** A cable, a handle or a rod along points. radius: one, [first, last] or one for each point */
     sweep(points, radius, paint, { sides = 6, open = 1 } = {}) {
       const path = points.map((at) => new Vector3(...at)), first = out.position.length / 3;
       X.set(0, 0, 0);
@@ -158,7 +159,7 @@ export function kit() {
         else along += at.distanceTo(path[i - 1]);
         X.addScaledVector(Z, -X.dot(Z)).normalize();
         Y.crossVectors(Z, X);
-        const r = Array.isArray(radius) ? radius[0] + (radius[1] - radius[0]) * i / (path.length - 1) : radius;
+        const r = !Array.isArray(radius) ? radius : radius.length === path.length ? radius[i] : radius[0] + (radius[1] - radius[0]) * i / (path.length - 1);
         for (let j = 0; j <= sides; j++) {
           const a = (j / sides) * Math.PI * 2;
           n.copy(X).multiplyScalar(Math.cos(a)).addScaledVector(Y, Math.sin(a));
@@ -174,7 +175,7 @@ export function kit() {
     },
     /** The glass of a tube. The picture covers it from edge to edge; `dome` is how far the middle stands out. */
     tube(screen, { w, h, r, dome, at = [0, 0, 0], bulge = 0.02 }) {
-      const rows = 9, corner = 4, first = glass.position.length / 3;
+      const rows = dome > 0.001 ? 6 : 1, corner = 4, first = glass.position.length / 3;
       for (let k = 0; k <= rows; k++) {
         const s = k / rows, ring = around({ w: w * s || 1e-5, h: h * s || 1e-5, r: r * s ** 3, bulge: bulge * s }, corner, 5, 4);
         for (const [x, y] of ring) {
