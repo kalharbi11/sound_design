@@ -18,5 +18,5 @@
 | `public/corner/videos/nature.mp4` (four clips, cut, cropped and made small) | Wikimedia Commons: [Moon jellyfish](https://commons.wikimedia.org/wiki/File:Aurelia_aurita-Moon_jellyfish.ogv) and [Compass jellyfish](https://commons.wikimedia.org/wiki/File:Chrysaora_hysoscella-Compass_jellyfish.ogv) by Gh5046, [Jellyfish, Deepwater Exploration of the Marianas](https://commons.wikimedia.org/wiki/File:Jellyfish_-_Deepwater_Exploration_of_the_Marianas_expedition_-_April_24,_2016.webm) by NOAA Ocean Exploration, [Ostracod](https://commons.wikimedia.org/wiki/File:Microscopic_ostracod_emerging_from_shell.webm) by ShakiAaa | Public domain; the ostracod is [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 The Wirescape engine is GPL-3.0-only. Its source is published at
-https://github.com/kalharbi11/wirescape-lab/tree/gallery-engine. This `wirescape.wasm` needs workshop commit `6ce453fb`
-there. The branch's commit `92ab04d` is the source of an older build, so update it before publishing this one.
+https://github.com/kalharbi11/wirescape-lab/tree/gallery-engine. The branch's commit `7dce732e` is the source of this
+`wirescape.wasm` (workshop commit `6ce453fb`).
