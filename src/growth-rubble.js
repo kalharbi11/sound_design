@@ -117,17 +117,18 @@ export function rubble(ground, random) {
       const a = between(0, 6.283), d = r * random() ** 0.7 * 1.25;
       floor.dab(cx + Math.cos(a) * d, cz + Math.sin(a) * d, r * between(0.35, 0.65), 0, 0.42);
     }
-    floor.dab(cx, cz, r * 1.35, 0, 0.8);
+    for (let i = 0; i < 9; i++) floor.dab(cx + r * 0.6 * Math.cos(i * 0.785) * (i && 1), cz + r * 0.6 * Math.sin(i * 0.785) * (i && 1), r * 0.8, 0, 0.75);
   };
 
   /** A broken place in the floor. spot: { x, z, radius, pieces, heap (height), stones, open (how much of it is a hole) } */
-  const breakUp = ({ x, z, radius, pieces = 40, heap: high = 0.15, stones = 80, open = 0.45, turn = 0 }) => {
+  const breakUp = ({ x, z, radius, pieces = 40, heap: high = 0.15, stones = 80, open = 0.45, turn = 0, sand }) => {
     const seeds = [];
     for (let i = 0; i < pieces; i++) {
       const a = between(0, 6.283), d = radius * random() ** 0.75;
       seeds.push([x + Math.cos(a) * d, z + Math.sin(a) * d]);
     }
     if (high) heap(x, z, radius * 0.62, high, turn);
+    if (sand) heap(x + sand[0], z + sand[1], sand[2], sand[3], turn + 1);
     const edges = new Map(); // so neighbours share the same ragged edge
     const ragged = (a, b) => {
       const key = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])].map((v) => v.toFixed(3)).join();
@@ -210,12 +211,12 @@ export function rubble(ground, random) {
       surface: /* glsl */`
         vec4 a = texture2D(uGrain, vRest * 0.31);
         vec4 c = texture2D(uGrain, mat2(0.6, -0.8, 0.8, 0.6) * vRest * 1.13);
-        vec4 stuff = texture2D(uStuff, mat2(0.96, 0.28, -0.28, 0.96) * vRest * 0.52);
+        vec4 stuff = texture2D(uStuff, mat2(0.96, 0.28, -0.28, 0.96) * vRest * 0.9);
         float kind = vLook.x * 2.55;
         open = vLook.y;
         if (kind > 1.5) {
           vec4 loose = looseAt(vRest, a, texture2D(uGrain, mat2(0.8, 0.6, -0.6, 0.8) * vRest * 0.083), c, stuff);
-          if (loose.a < 0.5) discard;
+          if (loose.a < 0.3) discard;
           albedo = 1.0;
           tint = loose.rgb;
         } else if (kind > 0.5) {

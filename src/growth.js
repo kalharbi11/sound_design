@@ -12,17 +12,18 @@ export const GROWTH = {
   amount: 1,        // all the plants: 0 = none, 1 = as designed, 1.5 = half as much again
   cracks: 1,        // how many cracks
   cables: 0.1,      // share of the cables a vine has found
-  mostVines: 11,    // but never more than this many
-  color: 0.6,      // of the leaves: 0 = grey, 1 = as photographed
-  pale: 2.8,        // how light the leaves are
+  mostVines: 12,    // but never more than this many
+  color: 0.55,      // of the leaves: 0 = grey, 1 = as photographed
+  pale: 6.5,        // how light the leaves are
   soft: 0.8,        // how much light passes through them, 0 to 1
-  above: 0.62,      // the same for those overhead, near the lamps
+  above: 0.9,      // the same for those overhead, near the lamps
   sway: 0.012,      // metres the tips move
 };
 const W = ROOM.width / 2, D = ROOM.depth / 2;
-// The broken places in the floor. radius and heap (its height) in metres.
+// The broken places in the floor. radius and heap (its height) in metres; sand: a second heap of plain sand and grit, how far
+// from the middle (x, z), its radius and height.
 const BROKEN = [
-  { x: -5.75, z: 4.5, radius: 1.8, heap: 0.2, pieces: 80, stones: 190, open: 0.46, turn: 0.5 }, // by a corner where four slabs meet, under a pointed lamp
+  { x: -5.75, z: 4.5, radius: 1.8, heap: 0.2, pieces: 80, stones: 190, open: 0.46, turn: 0.5, sand: [0.5, 0.6, 0.66, 0.13] }, // by a corner where four slabs meet, under a pointed lamp
   { x: 1.75, z: -4.35, radius: 0.95, heap: 0.06, pieces: 44, stones: 60, open: 0.4, turn: 2 },
 ];
 // -------------------------------------------------------------------------------------------------------------------
@@ -134,6 +135,12 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
     far: flat((u, y, o) => new Vector3(u, y, -D + o), [1, 0, 0], [0, 0, 1], ground.far),
     start: flat((u, y, o) => new Vector3(u, y, D - o), [1, 0, 0], [0, 0, -1], ground.start),
   };
+  const inner = W + DOOR.thick, half = NICHE.width / 2;
+  const roomlet = (mid) => ({ // the small rooms' walls: beside the doorway, and to the left and right as you come in
+    door: flat((u, y, o) => new Vector3(inner + o, y, mid + u), [0, 0, 1], [1, 0, 0], null, (u, y) => Math.abs(u) < DOOR.width / 2 + 0.07 && y < DOOR.height + 0.07 || Math.abs(u) > half || y > NICHE.height),
+    left: flat((u, y, o) => new Vector3(u, y, mid - half + o), [1, 0, 0], [0, 0, 1], null, (u, y) => u < inner || y > NICHE.height),
+    right: flat((u, y, o) => new Vector3(u, y, mid + half - o), [1, 0, 0], [0, 0, -1], null, (u, y) => u > W + NICHE.depth || y > NICHE.height),
+  });
   const up = new Vector3(0, 1, 0);
   /** A climber on a wall from (u, y), heading: an angle, 0 along the wall. Leaves get smaller and fewer towards its ends. */
   const climb = (on, u, y, heading, length, { kinds = LEAVES.ivy, size = 0.05, leaves = 20, branches = 1.6, thick = 0.006, wander = 1, bare = 0 } = {}) => {
@@ -150,10 +157,10 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
         next += between(0.4, 1.6) / (leaves * (1 - 0.5 * t));
         const a = way + between(0.5, 1.5) * (random() < 0.5 ? -1 : 1), droop = between(0.3, 0.8), l = size * between(0.55, 1.25) * (1 - 0.5 * t);
         const dir = on.along.clone().multiplyScalar(Math.cos(a) * (1 - droop)).addScaledVector(up, Math.sin(a) * (1 - droop) - droop).addScaledVector(on.out, between(0.1, 0.55)).normalize();
-        const from = 0.008 + between(0, 0.03);
-        green.leaf(pick(random() < 0.05 ? LEAVES.old : kinds), on.at(u + Math.cos(a) * 0.012, y + Math.sin(a) * 0.012, from), dir,
-          on.out.clone().addScaledVector(up, between(0.1, 0.9)).addScaledVector(on.along, between(-0.5, 0.5)), l, { tone: between(0.6, 1.1) * (kinds === LEAVES.dark ? 0.6 : 1), warm: between(0, 0.22), curl: between(0.05, 0.45), fold: between(0.05, 0.35), swing: 0.06 });
-        on.sheet?.dab(u + Math.cos(a) * l * 0.4, y - l * 0.75, l * 1.3, 2, 0.35);
+        const from = 0.008 + between(0, 0.04), stalk = l * between(0.1, 1.3); // leaves stand off the stem on stalks
+        green.leaf(pick(random() < 0.05 ? LEAVES.old : kinds), on.at(u + Math.cos(a) * stalk, Math.max(0.02, y + Math.sin(a) * stalk * 0.7), from), dir,
+          on.out.clone().addScaledVector(up, between(0.1, 0.9)).addScaledVector(on.along, between(-0.5, 0.5)), l, { tone: between(0.6, 1.1), warm: between(0, 0.22), curl: between(0.05, 0.45), fold: between(0.05, 0.35), swing: 0.06, rows: y > 3 ? 1 : 2 });
+        on.sheet?.dab(u + Math.cos(a) * (stalk + l * 0.3), y - l * 0.6, l * 1.4, 2, 0.4);
       }
       if (random() < branches * step && t < 0.8) young.push([u, y, way + between(0.4, 1) * (random() < 0.5 ? -1 : 1), (length - s) * between(0.35, 0.8)]);
     }
@@ -165,7 +172,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
   const spill = (on, u, y, wide, drop, options) => {
     for (let k = many(wide * 13); k > 0; k--) {
       const t = between(-1, 1), full = 1 - 0.6 * Math.abs(t);
-      climb(on, u + t * wide / 2, y + between(-0.1, 0.1), DOWNWARD + between(-0.35, 0.35), drop * full * (0.12 + 0.88 * random() ** 2.6), { leaves: 34, branches: 1.2, size: 0.065, wander: 0.7, thick: 0.004, ...options });
+      climb(on, u + t * wide / 2, y + between(-0.1, 0.1), DOWNWARD + between(-0.35, 0.35), drop * full * (0.12 + 0.88 * random() ** 2.6), { leaves: 40, branches: 1.4, size: 0.07, wander: 0.7, thick: 0.004, ...options });
     }
   };
 
@@ -236,8 +243,8 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
   // Under the pointed lamp: the big broken place, green on its lit side
   {
     const { x, z } = BROKEN[0];
-    for (const [dx, dz, size] of [[-0.35, -0.2, 1.25], [0.55, 0.35, 0.95], [-0.95, 0.5, 0.8]]) if (many(1)) clump(FERN, x + dx, z + dz, { size, around: 4, spread: 0.3 });
-    for (let i = many(34); i > 0; i--) { const a = between(0, 6.283), d = 1.2 * random() ** 0.8; clump(pick([GRASS, GRASS, TALL, WEED]), x + 0.1 + Math.cos(a) * d, z - 0.1 + Math.sin(a) * d * 0.8, { size: between(0.85, 1.6) * (1.15 - 0.4 * d), around: 6 }); }
+    for (const [dx, dz, size] of [[-0.45, -0.3, 1.25], [0.85, -0.25, 0.95], [-0.95, 0.5, 0.8]]) if (many(1)) clump(FERN, x + dx, z + dz, { size, around: 4, spread: 0.3 });
+    for (let i = many(34); i > 0; i--) { const a = between(2.2, 6.6), d = 1.2 * random() ** 0.8; clump(pick([GRASS, GRASS, TALL, WEED]), x + 0.1 + Math.cos(a) * d, z - 0.1 + Math.sin(a) * d * 0.8, { size: between(0.85, 1.6) * (1.15 - 0.4 * d), around: 6 }); }
     fallen(x, z, 2.2, 46);
     floor.tone(x, z, 2.6, 0.3, 0.5);
   }
@@ -257,6 +264,34 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
     fallen(x, z - 0.6, 1.9, 22);
   }
   cracks.forEach((trail) => weeds(trail, 7));
+  // Round what stands in the corner: grass where the walls' water collects behind it, thinner towards the hall
+  for (const { x, z, width, depth, turn = 0 } of footprints) {
+    for (let i = many((width + depth) * 2.2); i > 0; i--) {
+      const along = random() < width / (width + depth), side = random() < 0.65 ? 1 : -1;
+      const u = along ? between(-0.5, 0.5) * width : side * (width / 2 + between(0.02, 0.12)), v = along ? side * (depth / 2 + between(0.02, 0.12)) : between(-0.5, 0.5) * depth;
+      const px = x + u * Math.cos(turn) + v * Math.sin(turn), pz = z - u * Math.sin(turn) + v * Math.cos(turn);
+      if (px < -W + 0.05 || pz < -D + 0.05) continue;
+      if (random() < 0.4) clump(pick([GRASS, GRASS, WEED, FERN]), px, pz, { size: between(0.6, 1.1), around: 3 });
+      else grow(pick([BLADE, BLADE, SORREL, GRASS, DEAD]), px, pz, { size: between(0.7, 1.2) });
+      floor.dab(px, pz, between(0.15, 0.4), 0, 0.4);
+    }
+    fallen(x, z, Math.max(width, depth) * 0.9, 3);
+  }
+  // One small thing in each small room, away from the panels
+  {
+    const [a, b, c] = [...NICHE.at].sort((p, q) => q - p);
+    split(inner + 0.02, a - half + 0.9, 0.35, { length: 1.7, width: 0.005 });
+    split(W + NICHE.depth - 0.9, b + half - 0.02, -2.1, { length: 1.5, width: 0.005 });
+    split(inner - 0.1, c - DOOR.width / 2, 0.5, { length: 2.2, width: 0.005 });
+    if (many(1)) {
+      clump(FERN, inner + 0.3, a - half + 0.3, { size: 0.95, around: 6, spread: 0.24 });
+      clump(GRASS, inner + 0.62, a - half + 0.95, { size: 0.7, around: 4 });
+      clump(WEED, W + NICHE.depth - 0.3, b + half - 0.28, { size: 0.9, around: 5 });
+      clump(GRASS, W + NICHE.depth - 0.75, b + half - 0.22, { size: 0.8, around: 4 });
+      clump(GRASS, inner + 0.12, c - DOOR.width / 2 - 0.16, { size: 0.9, around: 7 });
+    }
+    fallen(inner + 0.6, a - half + 0.6, 0.8, 5); fallen(W + NICHE.depth - 0.6, b + half - 0.6, 0.8, 4); fallen(inner + 0.5, c - 0.9, 0.9, 5);
+  }
   // Weeds in the slab joints: straight ahead from the start, and here and there further in
   weeds(straight(0, 13.2, 0, 7.6), 13, { size: 0.9 });
   for (const [z, size] of [[11.75, 0.85], [11.3, 0.6], [9.3, 1.05], [7.9, 0.7]]) if (many(1)) clump(GRASS, between(-0.02, 0.02), z, { size, around: 6, spread: 0.12 });
@@ -311,10 +346,22 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
     ['left', 5.15, 0.03, UPWARD + 0.25, 2.5, { size: 0.055, kinds: LEAVES.dark }], ['left', 5.3, 0.03, UPWARD - 0.45, 1.7, {}],
     ['far', 7.1, 9.8, DOWNWARD, 4.2, { size: 0.055, bare: 0.1 }], ['far', 8.1, 0.03, UPWARD - 0.3, 1.8, { kinds: LEAVES.dark }],
     ['right', -1.55, 0.03, UPWARD + 0.12, 3.4, { size: 0.045, branches: 0.7 }], ['right', -1.7, 0.03, UPWARD + 0.5, 1.3, { size: 0.04 }],
-  ]) climb(wall[name], u, y, heading, length * Math.min(1.3, 0.4 + 0.6 * n) * (n > 0 ? 1 : 0), { leaves: 24 * n, ...options });
+    // out of the ceiling's corner, over the screens
+    ['left', -15.9, 9.8, DOWNWARD - 0.1, 4.2, { size: 0.065 }], ['left', -14.6, 9.8, DOWNWARD + 0.1, 2.2, {}], ['far', -12.5, 9.8, DOWNWARD, 3.4, { size: 0.065 }], ['far', -11.2, 9.8, DOWNWARD + 0.2, 1.8, { kinds: LEAVES.dark }],
+  ]) climb(wall[name], u, y, heading, length * Math.min(1.3, 0.4 + 0.6 * n) * (n > 0 ? 1 : 0), { leaves: 48 * n, branches: 2.4, ...options });
 
   spill(wall.left, 6.3, 6.9, 1.9, 3.8);
   spill(wall.left, 7.7, 7, 0.7, 1.3, { kinds: LEAVES.dark });
+
+  {
+    const [a, b, c] = [...NICHE.at].sort((p, q) => q - p).map(roomlet), some = { leaves: 40 * n, size: 0.045 };
+    if (many(1)) {
+      climb(a.door, -half + 0.12, 0.03, UPWARD + 0.1, 1.9, some); climb(a.left, inner + 0.15, 0.03, UPWARD - 0.2, 1.3, some);
+      climb(b.right, W + NICHE.depth - 0.15, NICHE.height, DOWNWARD - 0.15, 2.1, some);
+      climb(c.door, -DOOR.width / 2 - 0.2, 0.03, UPWARD - 0.05, 2.6, some);
+    }
+    for (let i = many(9); i > 0; i--) hang(W + NICHE.depth - between(0.04, 0.5), NICHE.height, NICHE.at[1] + half - between(0.04, 0.5), between(0.3, 1.7), { thick: between(0.0015, 0.003), warm: 0.6 });
+  }
 
   // Along the foot of the walls
   const foot = (name, u, wide, count, list, size = 1) => {
@@ -341,13 +388,13 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
     const near = (l) => Math.hypot(l[0] - BROKEN[0].x, l[1] - BROKEN[0].z), [lx, lz] = [...DOWN.at].sort((a, b) => near(a) - near(b))[0];
     for (let i = many(40); i > 0; i--) {
       const a = between(1.6, 6.4), d = between(0.5, 1.25), leafy = random() < 0.4;
-      hang(lx + Math.cos(a) * d, ROOM.height, lz + Math.sin(a) * d, between(1.8, leafy ? 4.6 : 6.2), { leaves: leafy ? between(9, 18) : 0, size: 0.055, thick: between(0.003, 0.0065), warm: between(0.35, 0.8) });
+      hang(lx + Math.cos(a) * d, ROOM.height, lz + Math.sin(a) * d, between(1.8, leafy ? 4.6 : 6.2), { leaves: leafy ? between(12, 26) : 0, size: 0.075, thick: between(0.003, 0.0065), warm: between(0.35, 0.8) });
     }
   }
   /**
    * A vine wound round a cable between two distances along it, with shoots hanging down. cable: a curve, radius: the cable's.
    */
-  const twine = (curve, radius, from, to, { leaves = 42, size = 0.06, shoots = 3, longest = 1.1, kinds = LEAVES.ivy } = {}) => {
+  const twine = (curve, radius, from, to, { leaves = 60, size = 0.1, shoots = 4.5, longest = 1.1, kinds = LEAVES.ivy } = {}) => {
     const length = curve.getLength(), pitch = between(0.35, 0.7) * (random() < 0.5 ? -1 : 1), lush = wobble(random), points = [], way = new Vector3(), side = new Vector3(), over = new Vector3();
     let next = from;
     for (let s = from; s <= to; s += 0.055) {
@@ -394,8 +441,8 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
   for (const [i, end] of [[0, 1], [3, -1]]) {
     const [x, z] = STRIP.at[i], beam = GRID.across.reduce((best, b) => (Math.abs(b - z - end * 1.65) < Math.abs(best - z - end * 1.65) ? b : best));
     const face = beam - end * 0.11, y = GRID.top + 0.02;
-    twine(line([x - 1.7, y, beam], [x - 0.8, y + 0.04, beam], [x, y + 0.02, face], [x + 0.7, y + 0.03, beam], [x + 1.3, y, beam]), 0.02, 0.1, 2.8, { leaves: 70, shoots: 9, longest: 1.3, size: 0.065 });
-    twine(line([x - 0.5, GRID.bottom + 0.05, face], [x - 0.1, GRID.bottom + 0.2, face], [x + 0.5, GRID.bottom + 0.04, face]), 0.01, 0, 1, { leaves: 50, shoots: 7, longest: 0.8 });
+    twine(line([x - 1.7, y, beam], [x - 0.8, y + 0.04, beam], [x, y + 0.02, face], [x + 0.7, y + 0.03, beam], [x + 1.3, y, beam]), 0.02, 0.1, 2.8, { leaves: 90, shoots: 10, longest: 1.3 });
+    twine(line([x - 0.5, GRID.bottom + 0.05, face], [x - 0.1, GRID.bottom + 0.2, face], [x + 0.5, GRID.bottom + 0.04, face]), 0.01, 0, 1, { leaves: 70, shoots: 8, longest: 0.8 });
   }
 
   ground.finish(renderer);

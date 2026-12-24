@@ -1,6 +1,6 @@
 import {
-  BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Int8BufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4,
-  Mesh, RepeatWrapping, RGBAFormat, SRGBColorSpace, TextureLoader, Uint16BufferAttribute, Uint8BufferAttribute, Vector3,
+  BufferGeometry, CustomBlending, DataTexture, DoubleSide, Float32BufferAttribute, Int8BufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4,
+  Mesh, OneFactor, RepeatWrapping, RGBAFormat, SRGBColorSpace, TextureLoader, Uint16BufferAttribute, Uint8BufferAttribute, Vector3, ZeroFactor,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { groundUniforms } from './ground.js';
@@ -18,7 +18,7 @@ const cell = (x, y, size, boxes, tip) => boxes.map(([l, t, r, b]) => {
 export const LEAVES = {
   ivy: cell(1536, 512, 512, [[0.041, 0.043, 0.301, 0.295], [0.357, 0.051, 0.646, 0.307], [0.707, 0.047, 0.965, 0.285], [0.352, 0.355, 0.652, 0.646], [0.695, 0.348, 0.98, 0.654], [0.016, 0.684, 0.316, 0.986], [0.07, 0.371, 0.291, 0.637]], 'right'),
   old: cell(1536, 512, 512, [[0.414, 0.717, 0.635, 0.943], [0.76, 0.738, 0.947, 0.924]], 'right'), // turning yellow
-  dark: cell(1536, 1024, 512, [[0.051, 0.016, 0.381, 0.326], [0.064, 0.369, 0.404, 0.678], [0.627, 0.396, 0.91, 0.637], [0.045, 0.693, 0.432, 0.988], [0.592, 0.691, 0.898, 0.977]], 'up'),
+  dark: cell(1536, 1024, 512, [[0.051, 0.016, 0.381, 0.326], [0.064, 0.369, 0.404, 0.678], [0.627, 0.396, 0.91, 0.637], [0.045, 0.693, 0.432, 0.988], [0.592, 0.691, 0.898, 0.977]], 'up').map((l) => ({ ...l, tone: 0.55 })), // photographed paler than it is
   dead: cell(512, 1024, 512, [[0.109, 0.061, 0.412, 0.191], [0.604, 0.061, 0.906, 0.191], [0.096, 0.293, 0.402, 0.451], [0.584, 0.297, 0.895, 0.453], [0.063, 0.549, 0.443, 0.721], [0.092, 0.791, 0.396, 0.943]], 'left'),
   small: cell(1024, 1280, 256, [[0.605, 0.799, 0.875, 0.969], [0.318, 0.801, 0.609, 0.969]], 'corner'),
 };
@@ -44,7 +44,7 @@ export function greenery(area, { color, pale, soft, sway }) {
    * lift from the middle, curl: how far the tip drops.
    */
   const leaf = (kind, base, way, face, size, { warm = 0, shade = 1, swing = 0, tone = 1, fold = 0.25, curl = 0.25, rows = 2 } = {}) => {
-    const to = part(base), first = to.position.length / 3, { box: [l, t, r, b], tip, ratio } = kind;
+    const to = part(base), { box: [l, t, r, b], tip, ratio } = kind;
     side.crossVectors(way, face).normalize();
     out.crossVectors(side, way).normalize();
     for (let i = 0; i <= rows; i++) {
@@ -55,14 +55,13 @@ export function greenery(area, { color, pale, soft, sway }) {
         const across = (k + 1) / 2;
         const [u, v] = tip === 'right' ? [l + (r - l) * s, t + (b - t) * across] : tip === 'left' ? [r + (l - r) * s, b + (t - b) * across] : tip === 'up' ? [l + (r - l) * across, b + (t - b) * s]
           : [l + (r - l) * (s * 0.94 + (across - 0.5) * 0.28 + 0.03), b + (t - b) * (s * 0.94 - (across - 0.5) * 0.5 + 0.03)]; // lying across its box, corner to corner
-        put(to, at, n, Math.min(r, Math.max(l, u)), Math.min(b, Math.max(t, v)), warm, shade, swing, tone);
+        put(to, at, n, Math.min(r, Math.max(l, u)), Math.min(b, Math.max(t, v)), warm, shade, swing, tone * (kind.tone ?? 1));
         if (i && k > -1) {
           const c = to.position.length / 3 - 1;
           to.index.push(c - 4, c - 3, c - 1, c - 3, c, c - 1);
         }
       }
     }
-    return first;
   };
 
   /** A stem or root along points (Vector3s), from radius r0 to r1 */
@@ -123,21 +122,25 @@ export function greenery(area, { color, pale, soft, sway }) {
     const green = material({
       fast: true,
       uniforms: { uLeaves: { value: picture }, uSway: { value: sway } },
-      options: { side: DoubleSide, alphaToCoverage: true },
-      attributes: 'attribute vec4 look; varying vec4 vLook; uniform float uSway;',
+      // Soft edges through the antialiasing. The blending leaves the canvas itself opaque, or the page would shine through.
+      options: { side: DoubleSide, alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor },
+      attributes: 'attribute vec4 look; centroid varying vec4 vLook; uniform float uSway;',
       vertex: /* glsl */`
         vLook = look;
         soft = ${soft.toFixed(2)};
+        if (n.y < 0.0) n = -n; // leaves turn towards the light, which is above
+        n.y += 0.7;
         p.xz += uSway * look.z * vec2(sin(uTime * 0.7 + p.x * 1.3 + p.y * 0.9), cos(uTime * 0.53 + p.z * 1.1 + p.y * 1.4));
       `,
-      head: 'varying vec4 vLook; uniform sampler2D uLeaves;',
+      head: 'centroid varying vec4 vLook; uniform sampler2D uLeaves;',
       surface: /* glsl */`
         vec4 leaf = texture2D(uLeaves, vUv);
         // Smaller copies of the picture have weaker edges; give them back
         vec2 size = fwidth(vUv) * vec2(${SHEET[0]}.0, ${SHEET[1]}.0);
-        alpha = leaf.a * (1.0 + 0.25 * max(0.0, log2(max(size.x, size.y))));
+        alpha = leaf.a * (1.0 + 0.14 * max(0.0, log2(max(size.x, size.y))));
         alpha = clamp((alpha - 0.45) / max(fwidth(alpha), 0.02) + 0.5, 0.0, 1.0);
         if (alpha < 0.02) discard;
+        leaf.rgb /= 1.0 + 6.0 * leaf.g; // evens out dark leaves and pale stalks
         float grey = dot(leaf.rgb, vec3(0.25, 0.6, 0.15));
         tint = mix(vec3(grey), leaf.rgb, ${color.toFixed(2)});
         tint = mix(tint, grey * vec3(1.45, 1.05, 0.6), vLook.x); // towards dry and brown

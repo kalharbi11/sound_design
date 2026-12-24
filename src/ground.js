@@ -8,7 +8,7 @@ import { f } from './shader.js';
 
 // ---- Numbers to tune -----------------------------------------------------------------------------------------------
 export const SURFACE = {
-  soil: 0.17, rubble: 0.4,       // how pale the soil and the broken concrete are
+  soil: 0.21, rubble: 0.46,       // how pale the soil and the broken concrete are
   soilTint: [1.08, 0.98, 0.84], mossTint: [0.86, 1.0, 0.5],
   moss: 0.12,                    // how pale the moss is
   crack: 0.1,                    // light left inside a crack
@@ -49,7 +49,7 @@ export const groundHead = /* glsl */`
   }
   // Soil to rubble (coarse 0 to 1), and moss over it: colour times albedo
   vec3 soilAt(vec4 stuff, float coarse, float moss) {
-    vec3 soil = mix(${f(SURFACE.soil)} * (0.3 + 2.4 * stuff.g) * vec3(${SURFACE.soilTint.map(f)}), ${f(SURFACE.rubble)} * (0.25 + 1.4 * stuff.r) * vec3(1.02, 1.0, 0.95), coarse);
+    vec3 soil = mix(${f(SURFACE.soil)} * (0.3 + 2.4 * stuff.g) * vec3(${SURFACE.soilTint.map(f)}), ${f(SURFACE.rubble)} * (0.25 + 1.4 * stuff.r) * vec3(1.1, 1.0, 0.86), coarse);
     return mix(soil, ${f(SURFACE.moss)} * (0.35 + 0.9 * stuff.r + 1.2 * stuff.g) * vec3(${SURFACE.mossTint.map(f)}), moss);
   }
 `;
@@ -106,7 +106,7 @@ const surface = /* glsl */`
       float tone = hash(floor(slab) + (inside ? mid : 0.0)) - 0.5;
       float line = min(joint(slab.x, 0.0017), joint(slab.y, 0.0017));
       float grime = min(joint(slab.x, 0.03 + 0.03 * a.g), joint(slab.y, 0.03 + 0.03 * a.b));
-      vec4 stuff = texture2D(uStuff, mat2(0.96, 0.28, -0.28, 0.96) * p * 0.52);
+      vec4 stuff = texture2D(uStuff, mat2(0.96, 0.28, -0.28, 0.96) * p * 0.9);
       vec2 bare = slabAt(p, a, b, c, texture2D(uStuff, mat2(0.8, -0.6, 0.6, 0.8) * p * 0.21).a);
       albedo = bare.x * (1.0 + 0.14 * tone) * mix(0.5, 1.0, line) * mix(0.86, 1.0, grime);
       sheen = bare.y * line;
@@ -149,7 +149,7 @@ const surface = /* glsl */`
     float line = min(joint(pour.x, 0.0034), joint(pour.y, 0.0034));
     float marks = (0.35 + 1.1 * b.g) * (0.5 + streak) * (0.4 + 0.4 * a.r + 0.4 * c.r + 0.5 * fine);
     albedo = ${f(CONCRETE.wall)} * mix(0.92, marks, ${f(CONCRETE.wallTexture)}) * (1.0 + 0.16 * tone);
-    albedo *= mix(0.5, 1.0, line) * (1.0 + ${f(SURFACE.pores)} * (stuff.b - 0.73) * 2.0) * (1.0 + ${f(SURFACE.stains)} * 1.4 * (dirt - 0.64));
+    albedo *= mix(0.5, 1.0, line) * (1.0 + ${f(SURFACE.pores)} * (stuff.b - 0.73) * (0.6 + 3.0 * b.b * b.b)) * (1.0 + ${f(SURFACE.stains)} * 1.4 * (dirt - 0.64));
     float side = abs(n.x) > 0.5 ? edge.z : edge.x;
     open = (1.0 - 0.5 * exp(-edge.y * 1.4)) * (1.0 - 0.45 * exp(-side * 1.6));
     if (!inside) {
@@ -167,8 +167,8 @@ const surface = /* glsl */`
       float soften = max(fwidth(deep), 0.02);
       float broken = smoothstep(-soften, soften, deep), rim = smoothstep(-0.8, 0.0, deep) * (1.0 - broken);
       albedo *= 1.0 - 0.25 * rim;
-      float rough = smoothstep(0.5, 1.0, deep); // a chipped patch shows the stones in the concrete
-      albedo = mix(albedo, ${f(CONCRETE.wall)} * mix(${f(SURFACE.crack * 2)}, 0.35 + 1.1 * stuff.r, rough), broken);
+      float rough = smoothstep(0.03, 0.45, deep); // a chipped patch shows the stones in the concrete
+      albedo = mix(albedo, ${f(CONCRETE.wall)} * mix(${f(SURFACE.crack * 2)}, 0.2 + 0.95 * stuff.r, rough), broken);
       float moss = smoothstep(0.35, 0.8, grown.g + (c.g - 0.5) * 0.6 + (a.b - 0.5) * 0.5) * smoothstep(0.03, 0.25, grown.g);
       tint = mix(vec3(albedo), ${f(SURFACE.moss * 0.8)} * (0.4 + 0.8 * c.r + 0.6 * fine) * vec3(${SURFACE.mossTint.map(f)}), moss * 0.75);
       tint = mix(tint, ${f(SURFACE.soil * 0.8)} * (0.5 + c.r) * vec3(${SURFACE.soilTint.map(f)}), 0.6 * grown.r); // soil splashed up from the floor
