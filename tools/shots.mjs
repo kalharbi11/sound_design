@@ -3,6 +3,7 @@
 //   node tools/shots.mjs <out folder> x,y,z,yaw,pitch  any other place (metres and degrees; yaw 0 looks at the back wall, 90 left)
 //   --time     also measure how long the graphics card needs per frame (slower; run it with nothing else going on)
 //   --phone    a phone's shape
+//   --sharp    more pixels, for pictures someone else will look at
 //   --wait=N   let N more seconds pass before the first picture (videos, animation)
 //   --against=<folder>   how much each picture differs from the one there (0-255: average and largest)
 // Needs Playwright: installed here, or PLAYWRIGHT = path to a folder that has it (.../node_modules/playwright).
@@ -67,7 +68,7 @@ async function difference(page, name) {
   return `differs ${average.toFixed(2)}, at most ${most}`;
 }
 async function visit(list) {
-  const page = await browser.newPage({ viewport: flags.phone ? { width: 390, height: 844 } : { width: 1440, height: 810 } });
+  const page = await browser.newPage({ viewport: flags.phone ? { width: 390, height: 844 } : { width: 1440, height: 810 }, deviceScaleFactor: flags.sharp ? 2 : 1 });
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/sound/i.test(m.location().url)) say(m.type(), m.text()); });
   page.on('pageerror', (e) => say('error', e.message));
   await page.route('**/sound/*.wasm', (route) => route.abort());
