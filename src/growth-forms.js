@@ -21,6 +21,7 @@ export function forms({ green, stones, ground, random, amount, above }) {
   const between = (a, b) => a + (b - a) * random();
   const pick = (list) => list[Math.floor(random() * list.length)];
   const many = (n) => Math.floor(n * amount + random());
+  const coarser = (points) => points.filter((_, i) => i % 2 === 0 || i === points.length - 1); // for thin stems
   const hung = (p) => KEEP_CLEAR.some(([x, z, w, d, low]) => p.y > low && Math.abs(p.x - x) < w && Math.abs(p.z - z) < d);
   // Light reaching the floor, about 0 to 1: under the strips and the pointed lamps
   const bright = (x, z) => Math.min(1, STRIP.at.reduce((s, [a, b]) => s + 0.5 * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / 12), 0)
@@ -90,17 +91,17 @@ export function forms({ green, stones, ground, random, amount, above }) {
     place(({ x, z, near, out }, y) => {
       const way = new Vector3(between(-0.3, 0.3), 1, between(-0.3, 0.3)).addScaledVector(out, between(0, 0.5)).normalize(), a = between(-0.9, 0.9) + Math.atan2(out.z, out.x);
       green.leaf(pick(LEAVES.turf), new Vector3(x, y - 0.03, z), way, new Vector3(Math.cos(a), 0.2, Math.sin(a)), high * (0.4 + 0.75 * near) * between(0.7, 1.25),
-        { rows: 1, fold: 0.06, curl: between(0, 0.3), normal: new Vector3(between(-0.4, 0.4), 1, between(-0.4, 0.4)).addScaledVector(out, 0.4).normalize(), shade: [0.4, 1], swing: [0, 0.3], tone: between(0.75, 1.3), warm: between(0, 0.14) });
+        { rows: 1, fold: 0, curl: between(0, 0.3), normal: new Vector3(between(-0.4, 0.4), 1, between(-0.4, 0.4)).addScaledVector(out, 0.4).normalize(), shade: [0.4, 1], swing: [0, 0.3], tone: between(0.75, 1.3), warm: between(0, 0.14) });
       floor.dab(x, z, 0.32, 2, 0.6);
       floor.dab(x, z, 0.4, 0, 0.35);
-    }, area * 13);
+    }, area * 22);
     place(({ x, z, near, out }, y) => { // ivy lying over it
       if (near < 0.2) return;
-      const way = out.clone().add(new Vector3(between(-0.9, 0.9), between(-0.15, 0.25), between(-0.9, 0.9))).normalize();
-      green.leaf(pick(LEAVES.thatch), new Vector3(x, y + 0.03 + 0.3 * high * near, z), way, new Vector3(between(-0.3, 0.3), 1, between(-0.3, 0.3)), between(0.35, 0.6) * (0.6 + 0.5 * near), { fold: -0.18, curl: 0.45, shade: [0.75, 1], tone: between(0.6, 1), warm: between(0, 0.2) });
+      const way = out.clone().add(new Vector3(between(-0.9, 0.9), between(-0.1, 0.3), between(-0.9, 0.9))).normalize();
+      green.leaf(pick(LEAVES.sprig), new Vector3(x, y + 0.03 + 0.3 * high * near, z), way, new Vector3(between(-0.4, 0.4), 1, between(-0.4, 0.4)), between(0.3, 0.45), { fold: -0.18, curl: 0.35, shade: [0.6, 1], tone: between(0.6, 1), warm: between(0, 0.2) });
       floor.dab(x, z, 0.35, 2, 0.6);
-    }, area * 1.6 * ivy);
-    place(({ x, z, near }) => clump(pick([GRASS, GRASS, TALL, WEED, NETTLE, GRASS]), x, z, { size: between(0.8, 1.3) + 0.3 * near, around: 1 }), area * 1.1);
+    }, area * 2.4 * ivy);
+    place(({ x, z, near }) => clump(pick([GRASS, GRASS, TALL, WEED, NETTLE, GRASS]), x, z, { size: between(0.8, 1.3) + 0.3 * near, around: 1 }), area * 1.4);
     place(({ x, z, near }) => clump(FERNS, x, z, { size: between(0.75, 1.15) + 0.35 * near, around: 1, spread: 0.3 }), area * 0.65 * ferns);
     place(({ x, z }) => { floor.dab(x, z, between(0.3, 0.6), 1, between(0.4, 0.8)); }, area * 5);
   };
@@ -138,15 +139,16 @@ export function forms({ green, stones, ground, random, amount, above }) {
       const points = Array.from({ length: 6 }, (_, i) => root.clone().lerp(at, i / 5).add(new Vector3(between(-0.03, 0.03) * i / 5, 0.12 * tall * Math.sin(Math.PI * i / 5), between(-0.03, 0.03) * i / 5)));
       green.stem(points, 0.007, 0.003, { tone: 0.5, warm: 0.45, shade: 0.5 });
     }
-    for (let i = many(80 * full * tall ** 1.3); i > 0; i--) {
-      const { at, r } = pick(middles), out = new Vector3(between(-1, 1), between(-0.7, 1), between(-1, 1)).normalize(), base = at.clone().addScaledVector(out, r * between(0, 0.45));
-      // They lie over each other like shingles, face out and tip up, light on top and dark below and inside
-      const way = new Vector3(between(-0.75, 0.75) + lean[0], between(0.35, 1.1), between(-0.75, 0.75) + lean[1]).addScaledVector(out, between(0.2, 0.7)).normalize();
-      base.addScaledVector(way, -0.12);
+    for (let i = many(150 * full * tall ** 1.6); i > 0; i--) {
+      // Twigs over each other, tips up and outwards: dark inside and below, light at the tips and on top
+      const { at, r } = pick(middles), out = new Vector3(between(-1, 1), between(-0.7, 1), between(-1, 1)).normalize(), deep = random() ** 0.7, base = at.clone().addScaledVector(out, r * 0.8 * deep);
+      const way = new Vector3(between(-0.6, 0.6) + lean[0], between(0.1, 1), between(-0.6, 0.6) + lean[1]).addScaledVector(out, between(0.2, 1)).normalize();
+      base.addScaledVector(way, -0.1);
       if (base.y < y0 + 0.02) base.y = y0 + 0.02;
-      const high = Math.min(1, (base.y - y0) / tall), size = Math.min(0.62, r * between(0.95, 1.6)), sun = Math.max(0, 0.45 + 0.4 * out.y + 0.25 * (high - 0.4));
-      green.leaf(pick(LEAVES.spray), base, way, out.clone().add(new Vector3(between(-0.5, 0.5), between(-0.2, 0.5), between(-0.5, 0.5))), size,
-        { normal: out.add(new Vector3(0, 0.35, 0)).normalize(), fold: between(-0.2, 0.2), curl: between(-0.1, 0.35), shade: [0.22 + 0.45 * sun, 0.42 + 0.8 * sun], swing: [high * 0.4, high * 0.7], tone: between(0.7, 1.35), warm: between(0, 0.18) });
+      const high = Math.min(1, (base.y - y0) / tall), sun = Math.max(0, 0.45 + 0.4 * out.y + 0.25 * (high - 0.4));
+      green.leaf(pick(LEAVES.twig), base, way, out.clone().add(new Vector3(between(-0.6, 0.6), between(-0.2, 0.5), between(-0.6, 0.6))), between(0.26, 0.42) * Math.min(1, 0.6 + 0.4 * tall),
+        { rows: 1, normal: out.add(new Vector3(0, 0.35, 0)).normalize(), fold: between(-0.25, 0.25), shade: [(0.05 + 0.3 * sun) * (0.3 + 0.8 * deep), (0.35 + 0.95 * sun) * (0.25 + deep)], swing: [high * 0.4, high * 0.7], tone: between(0.55, 1.5), warm: between(0, 0.18) });
+      if (i % 24 === 0) green.stem([root.clone().add(new Vector3(between(-0.1, 0.1), 0, between(-0.1, 0.1))), root.clone().lerp(base, 0.5).add(new Vector3(between(-0.06, 0.06), 0.06 * tall, between(-0.06, 0.06))), base], between(0.004, 0.009), 0.002, { tone: 0.32, warm: 0.3, shade: 0.5 });
     }
     const sprig = (start, way, length, thick, depth) => { // single leaves, for the edge of it
       const points = [start], n = Math.max(3, Math.ceil(length / 0.06)), dir = way.clone();
@@ -161,7 +163,7 @@ export function forms({ green, stones, ground, random, amount, above }) {
             { rows: 1, tone: between(0.7, 1.25), warm: random() < 0.06 ? 0.6 : between(0, 0.2), shade: 0.45 + 0.55 * high, swing: high * 0.8 });
         }
       }
-      green.stem(points, thick, thick * 0.4, { tone: 0.55, warm: 0.4, shade: 0.7, swing: (t) => t * 0.5 * Math.min(1, (start.y - y0) / tall + 0.2) });
+      green.stem(coarser(points), thick, thick * 0.4, { tone: 0.55, warm: 0.4, shade: 0.7, swing: (t) => t * 0.5 * Math.min(1, (start.y - y0) / tall + 0.2) });
     };
     for (let i = many(shoots * tall); i > 0; i--) {
       const { at, r } = pick(middles), out = new Vector3(between(-1, 1), between(0, 1.3), between(-1, 1)).normalize();
@@ -198,7 +200,7 @@ export function forms({ green, stones, ground, random, amount, above }) {
       const way = new Vector3(between(-0.05, 0.05), -1, between(-0.05, 0.05)).normalize(), end = at.clone().addScaledVector(way, long);
       if (!free && (hung(at) || hung(end))) return;
       const kind = LEAVES.strand[(left < 0.9 * size ? (random() < 0.5 ? 0 : 2) : 1) + (random() < 0.5 ? 3 : 0)]; // thinner at the end
-      green.leaf(kind, at, way, face, long, { rows: 2, fold: 0.5, curl: 0, normal: face.clone().addScaledVector(UP, 0.4).normalize(), swing: [swing(at.y), swing(end.y)], tone: tone * between(0.75, 1.2), warm: between(0, 0.2) });
+      green.leaf(kind, at, way, face, long, { rows: 1, fold: 0.5, curl: 0, normal: face.clone().addScaledVector(UP, 0.4).normalize(), swing: [swing(at.y), swing(end.y)], tone: tone * between(0.75, 1.2), warm: between(0, 0.2) });
       at.copy(end).addScaledVector(way, -0.07);
       left -= long - 0.07;
     }
@@ -242,8 +244,11 @@ export function forms({ green, stones, ground, random, amount, above }) {
     left: flat((u, y, o) => new Vector3(u, y, mid - half + o), [1, 0, 0], [0, 0, 1], null, (u, y) => u < inner || y > NICHE.height),
     right: flat((u, y, o) => new Vector3(u, y, mid + half - o), [1, 0, 0], [0, 0, -1], null, (u, y) => u > W + NICHE.depth || y > NICHE.height),
   });
-  /** A climber on a wall from (u, y), heading: an angle, 0 along the wall. Leaves get smaller and fewer towards its ends. */
-  const climb = (on, u, y, heading, length, { kinds = LEAVES.ivy, size = 0.05, leaves = 20, branches = 1.6, thick = 0.006, wander = 1, bare = 0 } = {}) => {
+  /**
+   * A climber on a wall from (u, y), heading: an angle, 0 along the wall. Leaves get smaller and fewer towards its ends.
+   * leaves: how many per metre, sprigs: how many pictures of several leaves per metre, for thick places
+   */
+  const climb = (on, u, y, heading, length, { kinds = LEAVES.ivy, size = 0.05, leaves = 20, branches = 1.6, thick = 0.006, wander = 1, bare = 0, sprigs = 0 } = {}) => {
     const bend = wobble(random), step = 0.07, points = [on.at(u, y, 0.006)], young = [];
     let kink = 0, next = bare * length;
     for (let s = step; s < length; s += step) {
@@ -259,24 +264,27 @@ export function forms({ green, stones, ground, random, amount, above }) {
         const dir = on.along.clone().multiplyScalar(Math.cos(a) * (1 - droop)).addScaledVector(UP, Math.sin(a) * (1 - droop) - droop).addScaledVector(on.out, between(0.1, 0.55)).normalize();
         const from = 0.008 + between(0, 0.04), stalk = l * between(0.1, 1.3); // leaves stand off the stem on stalks
         green.leaf(pick(random() < 0.05 ? LEAVES.old : kinds), on.at(u + Math.cos(a) * stalk, Math.max(0.02, y + Math.sin(a) * stalk * 0.7), from), dir,
-          on.out.clone().addScaledVector(UP, between(0.1, 0.9)).addScaledVector(on.along, between(-0.5, 0.5)), l, { tone: between(0.6, 1.1), warm: between(0, 0.22), curl: between(0.05, 0.45), fold: between(0.05, 0.35), swing: 0.06, rows: y > 3 || random() < 0.65 ? 1 : 2 });
+          on.out.clone().addScaledVector(UP, between(0.1, 0.9)).addScaledVector(on.along, between(-0.5, 0.5)), l, { tone: between(0.6, 1.1), warm: between(0, 0.22), curl: between(0.05, 0.45), fold: between(0.05, 0.35), swing: 0.06, rows: 1 });
         on.sheet?.dab(u + Math.cos(a) * (stalk + l * 0.3), y - l * 0.6, l * 1.4, 2, 0.4);
+      }
+      if (random() < sprigs * step * (1.2 - t)) {
+        const a = way + between(-1.3, 1.3), l = between(0.24, 0.42) * (1 - 0.35 * t), low = Math.min(1, 0.45 + y * 0.5);
+        if (!on.blocked(u + Math.cos(a) * l * 1.2, y + Math.sin(a) * l) && y + Math.sin(a) * l > 0) {
+          green.leaf(pick(LEAVES.sprig), on.at(u, y, between(0.01, 0.07)), on.along.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP, Math.sin(a)).addScaledVector(on.out, between(0.02, 0.3)).normalize(), on.out.clone().addScaledVector(on.along, between(-0.4, 0.4)), l,
+            { rows: 1, fold: between(-0.2, 0.2), normal: on.out.clone().addScaledVector(UP, 0.5).normalize(), shade: [0.6 * low, 1.1 * low], tone: between(0.55, 1.15), warm: between(0, 0.18), swing: [0, 0.05] });
+          on.sheet?.dab(u + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.5, l * 0.6, 2, 0.5);
+        }
       }
       if (random() < branches * step && t < 0.8) young.push([u, y, way + between(0.4, 1) * (random() < 0.5 ? -1 : 1), (length - s) * between(0.35, 0.8)]);
     }
-    if (points.length > 2) green.stem(points, thick, thick * 0.35, { warm: 0.35, tone: 0.6 });
-    for (const [bu, by, way, l] of young) if (l > 0.15) climb(on, bu, by, way, l, { kinds, size: size * 0.9, leaves, branches: branches * 0.6, thick: thick * 0.7, wander });
+    if (points.length > 2) green.stem(coarser(points), thick, thick * 0.35, { warm: 0.35, tone: 0.6 });
+    for (const [bu, by, way, l] of young) if (l > 0.15) climb(on, bu, by, way, l, { kinds, size: size * 0.9, leaves, branches: branches * 0.6, thick: thick * 0.7, wander, sprigs });
   };
-  /** Ivy grown thick on a wall at u, `wide` and `tall` metres, thinning out into climbers */
+  /** Ivy grown thick on a wall at u, about `wide` and `tall` metres: climbers from the floor, close together, highest in the middle */
   const cover = (on, u, wide, tall, { full = 1 } = {}) => {
-    const shape = wobble(random);
-    for (let i = many(wide * tall * 22 * full); i > 0; i--) {
-      const high = random() ** 1.7, d = high, side = between(-1, 1), cu = u + side * 0.5 * wide * (1.1 - 0.6 * high) + 0.3 * shape(high * 3), cy = 0.25 + high * tall; // thickest near the floor
-      if (shape(20 + cu * 1.7) * shape(40 + cy * 1.9) + 0.75 - 0.5 * high - 0.4 * Math.abs(side) < random() * 0.6) continue;
-      if (on.blocked(cu, cy) || on.blocked(cu, cy - 0.6) || on.blocked(cu - 0.35, cy) || on.blocked(cu + 0.35, cy)) continue;
-      const size = between(0.3, 0.6) * (1.1 - 0.4 * d), a = DOWNWARD + between(-1.5, 1.5), way = on.along.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP, Math.sin(a));
-      green.leaf(pick(LEAVES.thatch), on.at(cu, cy, between(0.015, 0.1)).addScaledVector(way, -size * 0.4), way.addScaledVector(on.out, between(0, 0.14)).normalize(), on.out, size, { fold: -0.1, curl: -0.04, normal: on.out.clone().addScaledVector(UP, 0.5).normalize(), tone: between(0.5, 1.1), warm: between(0, 0.18), shade: between(0.6, 1), swing: 0.03 });
-      on.sheet?.dab(cu, cy, size * 0.75, 2, 0.6);
+    for (let i = many(wide * 5.5 * full); i > 0; i--) {
+      const side = between(-1, 1) * random() ** 0.4;
+      climb(on, u + side * wide * 0.5, 0.03, UPWARD - side * between(-0.1, 0.5), tall * (1.1 - 0.65 * Math.abs(side)) * between(0.45, 1.15), { sprigs: 9, leaves: 22, size: 0.06, branches: 1.5 });
     }
   };
 
@@ -308,7 +316,7 @@ export function forms({ green, stones, ground, random, amount, above }) {
         else if (l > 0.12) hang(q.x, q.y, q.z, l, { leaves: between(13, 24), size: size * 0.95, thick: 0.002, tone, free });
       }
     }
-    if (points.length > 3) green.stem(points, 0.0035, 0.002, { tone: 0.7, warm: 0.4 });
+    if (points.length > 3) green.stem(coarser(points), 0.0035, 0.002, { tone: 0.7, warm: 0.4 });
   };
 
   return { between, pick, many, grow, clump, deadLeaf, fallen, weeds, straight, carpet, island, bank, bush, hang, strand, curtain, wall, roomlet, climb, cover, twine, flat };

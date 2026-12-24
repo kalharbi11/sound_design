@@ -1,5 +1,5 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, IcosahedronGeometry, Matrix4, Mesh, Uint8BufferAttribute, Vector3 } from 'three';
-import { FLOOR, groundHead, groundUniforms, looseHead, SURFACE } from './ground.js';
+import { daylight, FLOOR, groundHead, groundUniforms, looseHead, SURFACE } from './ground.js';
 import { wobble } from './growth-map.js';
 import { f } from './shader.js';
 
@@ -89,12 +89,12 @@ export function rubble(ground, random) {
   };
 
   // A low heap: soil pushed up from below, and grit that has slid down from it
-  const heap = (cx, cz, r, high, turn, rings = 14, sides = 40) => {
+  const heap = (cx, cz, r, high, turn, rings = 14, sides = 40, rough = 1) => {
     const bumps = wobble(random), c = Math.cos(turn), s = Math.sin(turn), shape = (x, z) => {
       const u = ((x - cx) * c + (z - cz) * s) / r, v = ((z - cz) * c - (x - cx) * s) / (r * 0.72), d = Math.hypot(u, v), a = Math.atan2(v, u) * 32 / Math.PI + 32;
       const reach = 1 + 0.16 * bumps(a * 0.25) + 0.09 * bumps(a * 0.75 + 9);
       const k = Math.max(0, 1 - (d / reach) ** 2);
-      return high * k ** 1.4 * (1 + 0.35 * bumps(u * 3.1 + 20) * bumps(v * 3.7 + 40)) + 0.012 * bumps(u * 9 + v * 5) * Math.min(1, k * 4) - 0.02 * (1 - Math.min(1, k * 6));
+      return high * k ** 1.4 * (1 + 0.35 * rough * bumps(u * 3.1 + 20) * bumps(v * 3.7 + 40)) + 0.012 * rough * bumps(u * 9 + v * 5) * Math.min(1, k * 4) - 0.02 * (1 - Math.min(1, k * 6));
     };
     heaps.push(shape);
     const at = (i, j) => {
@@ -196,7 +196,7 @@ export function rubble(ground, random) {
   };
 
   /** A low mound of soil for a bank of green to stand on */
-  const mound = (x, z, r, high, turn = 0) => heap(x, z, r, high, turn, 5, 18);
+  const mound = (x, z, r, high, turn = 0) => heap(x, z, r, high, turn, 6, 20, 0.2);
 
   const build = (material) => {
     const g = new BufferGeometry();
@@ -210,7 +210,7 @@ export function rubble(ground, random) {
       options: { side: DoubleSide },
       attributes: 'attribute vec2 rest; attribute vec4 look; varying vec2 vRest; varying vec4 vLook;',
       vertex: 'vRest = rest; vLook = look;',
-      head: `varying vec2 vRest; varying vec4 vLook; ${groundHead} ${looseHead}`,
+      head: `varying vec2 vRest; varying vec4 vLook; ${groundHead} ${looseHead} ${daylight}`,
       surface: /* glsl */`
         vec4 a = texture2D(uGrain, vRest * 0.31);
         vec4 c = texture2D(uGrain, mat2(0.6, -0.8, 0.8, 0.6) * vRest * 1.13);
@@ -229,6 +229,7 @@ export function rubble(ground, random) {
           albedo = slabAt(vRest, a, texture2D(uGrain, mat2(0.8, 0.6, -0.6, 0.8) * vRest * 0.083), c, texture2D(uStuff, mat2(0.8, -0.6, 0.6, 0.8) * vRest * 0.21).a).x * 1.05;
           albedo *= 1.0 - 0.45 * smoothstep(0.3, 0.75, a.b * 0.7 + c.b * 0.35 + stuff.g * 0.15); // dirt washed over it
         }
+        emit = dayAt(vPos, n) * albedo * tint * open;
       `,
     }));
   };

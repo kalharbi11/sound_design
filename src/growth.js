@@ -42,6 +42,8 @@ const BUSHES = [
   [2.1, -5.1, 0.95, { wide: 0.8 }], [-3.2, -9.3, 1.15, { wide: 0.75 }], [-2.4, -9, 0.7, {}],                                // at the small broken place, and on the way to the corner
   [7.8, -11.9, 1.8, { wide: 0.7 }], [6.75, -11.7, 0.95, {}], [8.75, -12.5, 1.2, {}],                                          // far right
 ];
+// What people bump into (see `blocks` in src/corner.js): the bushes above knee height, a bit smaller than they look
+export const blocks = BUSHES.filter(([, , tall]) => tall > 0.8 && GROWTH.amount > 0).map(([x, z, tall, { wide = 0.8 }]) => ({ x, z, width: tall * (0.25 + 0.5 * wide), depth: tall * (0.25 + 0.5 * wide) }));
 // Low islands of green on the floor: x, z, radius, { long, turn, high, mound (its height), ferns, ivy }
 const ISLANDS = [
   [-6.2, 3.7, 1.25, { long: 1.35, turn: 0.2, high: 0.45, mound: 0.1, ferns: 1.5 }],
@@ -212,12 +214,12 @@ export function buildGrowth({ material, renderer, random, routes, footprints, le
   }
 
   // Ivy: thick in a few places above the banks, and climbers from there and from the top
-  for (const [name, u, wide, tall, full] of [['left', 4.6, 2.4, 2.5, 1], ['left', 1.7, 1.5, 1.3, 0.8], ['right', 5.9, 1.9, 2.1, 1], ['right', -1.72, 0.5, 1.6, 0.8], ['far', 7.6, 2.4, 2.3, 0.9]]) cover(wall[name], u, wide, tall, { full });
+  for (const [name, u, wide, tall, full] of [['left', 4.6, 2.4, 2.5, 1], ['left', 1.7, 1.5, 1.3, 0.8], ['right', 5.9, 1.9, 2.1, 1], ['right', -1.72, 0.5, 1.6, 0.8], ['far', 7.6, 2.4, 2.3, 0.6]]) cover(wall[name], u, wide, tall, { full });
   const n = amount, lengthen = Math.min(1.3, 0.4 + 0.6 * n) * (n > 0 ? 1 : 0);
   for (const [name, u, y, heading, length, options] of [
-    ['left', 5.15, 0.4, UPWARD + 0.15, 3.4, { size: 0.06, kinds: LEAVES.dark }], ['left', 4.2, 1.6, UPWARD - 0.25, 2.6, { size: 0.06 }], ['left', 3.4, 0.03, UPWARD - 0.3, 2.4, {}], ['left', 1.7, 0.5, UPWARD - 0.5, 2.2, {}], ['left', 0.9, 0.03, UPWARD + 0.2, 1.7, {}],
-    ['far', 7.1, 9.8, DOWNWARD, 4.2, { size: 0.06, bare: 0.1 }], ['far', 8.1, 0.6, UPWARD - 0.3, 3, { kinds: LEAVES.dark }], ['far', 7, 1, UPWARD + 0.3, 2.6, {}],
-    ['right', 5.9, 1.2, UPWARD + 0.1, 3.2, { size: 0.055 }], ['right', 6.4, 0.5, UPWARD - 0.4, 2.4, {}], ['right', 5.3, 0.4, UPWARD + 0.35, 2.2, {}],
+    ['left', 5.15, 0.03, UPWARD + 0.15, 3.8, { size: 0.06 }], ['left', 4.2, 0.03, UPWARD - 0.1, 4, { size: 0.06 }], ['left', 3.4, 0.03, UPWARD - 0.3, 2.4, {}], ['left', 1.7, 0.03, UPWARD - 0.3, 2.6, {}], ['left', 0.9, 0.03, UPWARD + 0.2, 1.7, {}],
+    ['far', 7.1, 9.8, DOWNWARD, 4.2, { size: 0.06, bare: 0.1 }], ['far', 8.1, 0.03, UPWARD - 0.3, 3.4, { kinds: LEAVES.dark }], ['far', 7.2, 0.03, UPWARD + 0.2, 3.2, {}],
+    ['right', 5.9, 0.03, UPWARD + 0.1, 4, { size: 0.055 }], ['right', 6.4, 0.03, UPWARD - 0.3, 2.8, {}], ['right', 5.3, 0.03, UPWARD + 0.3, 2.6, {}],
     ['right', -1.55, 0.03, UPWARD + 0.12, 3.6, { size: 0.05, branches: 1 }], ['right', -1.7, 0.03, UPWARD + 0.5, 2, { size: 0.045 }],
     // out of the ceiling's corner, over the screens
     ['left', -15.9, 9.8, DOWNWARD - 0.1, 4.6, { size: 0.07 }], ['left', -14.6, 9.8, DOWNWARD + 0.1, 3, {}], ['left', -13, 9.8, DOWNWARD, 2, {}],
@@ -250,7 +252,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints, le
       climb(rb.right, deep - 0.15, NICHE.height, DOWNWARD - 0.15, 2.4, some); climb(rb.right, deep - 0.5, NICHE.height, DOWNWARD - 0.3, 1.3, some);
       island(inner + 0.25, c - DOOR.width / 2 - 0.45, 0.4, { high: 0.28, mound: 0.05, ivy: 0.6 });
       cover(rc.door, -DOOR.width / 2 - 0.7, 1, 0.8, { full: 1.4 });
-      climb(rc.door, -DOOR.width / 2 - 0.2, 0.03, UPWARD - 0.05, 3, some); climb(rc.door, -DOOR.width / 2 - 0.8, 1.2, UPWARD + 0.2, 2, some);
+      climb(rc.door, -DOOR.width / 2 - 0.2, 0.03, UPWARD - 0.05, 3, some); climb(rc.door, -DOOR.width / 2 - 0.8, 0.03, UPWARD + 0.1, 2.6, some);
     }
     for (let i = many(14); i > 0; i--) hang(deep - between(0.04, 0.6), NICHE.height, b + half - between(0.04, 0.6), between(0.3, 2), { leaves: random() < 0.4 ? 18 : 0, size: 0.05, thick: between(0.0015, 0.003), warm: 0.6 });
     fallen(inner + 0.6, a - half + 0.6, 0.8, 6); fallen(deep - 0.6, b + half - 0.6, 0.8, 6); fallen(inner + 0.5, c - 0.9, 0.9, 6);

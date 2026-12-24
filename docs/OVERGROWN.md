@@ -94,7 +94,8 @@ Where things grow is in `src/growth.js`; how each kind is put together is in `sr
   pictures once, at load. The cracks grow from slab corners, joints and doorways, branch, and get thinner towards their ends. The
   shader reads the pictures and adds the texture of sand, soil and pores.
 - **Broken floor** (`src/growth-rubble.js`): slab pieces lifted over a low heap of soil and sand. One large place under the left
-  pointed lamp, a smaller one past the middle. Visitors walk through heaps, mounds and bushes: they are not in `blocks`.
+  pointed lamp, a smaller one past the middle. Nobody bumps into heaps and mounds; bushes over 0.8 m are in
+  `blocks`, which `src/space.js` adds to the corner's.
 - **Green on the floor**: banks along the walls, islands under the lamps, bushes from knee to head high. They stand where light falls,
   because green in the dark can't be seen. Move a pointed lamp (`DOWN` in `src/plan.js`) and its island has to follow by hand.
 - **From above**: curtains of ivy from beams and pipes, vines on some cables, ivy over three strip housings and two pointed lamps
@@ -103,12 +104,13 @@ Where things grow is in `src/growth.js`; how each kind is put together is in `sr
 - **On the pile**: works with any `ledges` and `footprints`. Tops with free space get moss, grass and dead leaves; three get a lot, with
   ferns. Ivy goes over the sides and the back. A set looks along its own +z, turned by `turn`; if that side faces a wall, the side
   facing the hall counts as its front. A front only gets a few short shoots at its outer edges.
-- **Leaves**: the insides of bushes, banks and curtains are pictures of many leaves, the edges are single leaves. That gives fullness
-  for few triangles.
+- **Leaves**: bushes are many small pictures of twigs (`LEAVES.twig`), dark inside and light at the tips, with shoots of single leaves
+  reaching out. Ivy on walls climbs from the floor, with sprigs (`LEAVES.sprig`) and single leaves on its stems, so nothing floats.
+  Such pictures fade when seen from their edge, and their gaps stay half see-through from far away; otherwise they look like patches.
 - **Light**: leaves make up for part of the dark (`lift`), so they show in dim places without turning white beside a lamp. `DAYLIGHT`
   is soft light from gaps in the roof. Only floor, walls and leaves catch it, not cables or the pile.
 - **Drawn by area**: one mesh for each part of the hall. What is out of view or beyond `far` isn't drawn, and small weeds in the other
-  half are left out beyond `close`. In all about 315,000 triangles, at most about 290,000 from one place, 16 draws.
+  half are left out beyond `close`. In all about 300,000 triangles, at most about 288,000 from one place, 16 draws.
 
 Numbers to tune:
 

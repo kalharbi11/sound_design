@@ -27,13 +27,14 @@ export const LEAVES = {
   dead: cell(512, 1024, 512, [[0.109, 0.061, 0.412, 0.191], [0.604, 0.061, 0.906, 0.191], [0.096, 0.293, 0.402, 0.451], [0.584, 0.297, 0.895, 0.453], [0.063, 0.549, 0.443, 0.721], [0.092, 0.791, 0.396, 0.943]], 'left'),
   // Pictures of many leaves at once, for the inside of bushes, curtains and banks. Drawn like one large leaf.
   strand: cell(0, 1536, 512, [[0.095, 0.004, 0.255, 0.996], [0.4, 0.004, 0.63, 0.986], [0.765, 0.004, 0.885, 0.916]], 'down'), // a hanging shoot, 0.9 m
-  thatch: cell(512, 1536, 512, [[0.07, 0.02, 0.9, 0.915]], 'down'), // many of them, 0.8 m
-  spray: cell(1024, 1536, 512, [[0, 0.04, 0.985, 1]], 'up'), // a bush's branch, 0.7 m
+  thatch: cell(512, 1536, 512, [[0.03, 0.01, 0.455, 0.45]], 'down'), // many of them, 0.8 m
+  sprig: cell(512, 1536, 512, [[0.51, 0.04, 0.99, 0.499], [0.01, 0.53, 0.49, 1], [0.51, 0.53, 0.99, 1]], 'up'), // ivy climbing, 0.4 m
+  twig: cell(1024, 1536, 512, [[0.01, 0.01, 0.49, 0.499], [0.51, 0.01, 0.99, 0.499], [0.01, 0.51, 0.49, 1], [0.51, 0.51, 0.99, 1]], 'up'), // of a bush, 0.36 m
   turf: cell(1536, 1536, 512, [[0, 0.19, 0.95, 0.497], [0, 0.605, 1, 1]], 'up'), // grass, weeds and ferns from the side, 0.35 and 0.45 m high
   small: cell(1024, 1280, 256, [[0.6, 0.79, 0.868, 0.958], [0.325, 0.79, 0.608, 0.958]], 'corner'),
 };
 // The same ones mirrored, so repeats are harder to see
-for (const name of ['strand', 'thatch', 'spray', 'turf']) LEAVES[name].push(...LEAVES[name].map((l) => ({ ...l, across: l.across.map((v) => -v) })));
+for (const name of ['strand', 'thatch', 'sprig', 'twig', 'turf']) LEAVES[name].push(...LEAVES[name].map((l) => ({ ...l, across: l.across.map((v) => -v) })));
 const BARK = [(1280 + 8) / SHEET[0], (1280 + 8) / SHEET[1], (1280 + 248) / SHEET[0], (1280 + 248) / SHEET[1]];
 
 /**
@@ -60,7 +61,7 @@ export function greenery(area, { color, pale, soft, lift = 0, rim = 0, sway }) {
     const to = part(base), from2 = (v, s) => (v.length ? v[0] + (v[1] - v[0]) * s : v), { from, along, across, ratio } = kind;
     side.crossVectors(way, face).normalize();
     out.crossVectors(side, way).normalize();
-    const flat = rows === 1 && (size < 0.05 || (base.y > 4 && size < 0.2)), points = flat ? 2 : 3; // small or far overhead: no fold, half the triangles
+    const flat = rows === 1 && (!fold || size < 0.05 || (base.y > 4 && size < 0.2)), points = flat ? 2 : 3; // small or far overhead: no fold, half the triangles
     for (let i = 0; i <= rows; i++) {
       const s = i / rows, drop = -curl * s * s * size, wide = size * ratio * 0.5;
       for (let k = -1; k <= 1; k += flat ? 2 : 1) {
@@ -150,8 +151,13 @@ export function greenery(area, { color, pale, soft, lift = 0, rim = 0, sway }) {
         vec4 leaf = texture2D(uLeaves, vUv);
         // Smaller copies of the picture have weaker edges; give them back
         vec2 size = fwidth(vUv) * vec2(${SHEET[0]}.0, ${SHEET[1]}.0);
-        alpha = leaf.a * (1.0 + 0.14 * max(0.0, log2(max(size.x, size.y))));
-        alpha = clamp((alpha - 0.45) / max(fwidth(alpha), 0.02) + 0.5, 0.0, 1.0);
+        float smaller = max(0.0, log2(max(size.x, size.y)));
+        bool many = vUv.y > 0.75; // a picture of many leaves
+        alpha = leaf.a * (many ? 1.0 : 1.0 + 0.14 * smaller);
+        // From further away the gaps between many leaves become half see-through; cut sharply they would close up to a patch
+        alpha = clamp((alpha - 0.45) / max(fwidth(alpha), many ? mix(0.02, 0.8, smoothstep(1.7, 4.0, smaller)) : 0.02) + 0.5, 0.0, 1.0);
+        // Seen from its edge such a picture is only streaks (grass is looked down on, and may stay longer)
+        if (many) alpha *= smoothstep(0.0, 0.28, -(vUv.x > 0.75 ? 0.06 : 0.17) + abs(dot(normalize(vPos - cameraPosition), normalize(cross(dFdx(vPos), dFdy(vPos))))));
         if (alpha < 0.02) discard;
         leaf.rgb /= 1.0 + 3.0 * leaf.g; // evens out dark leaves and pale stalks
         float grey = dot(leaf.rgb, vec3(0.25, 0.6, 0.15));
