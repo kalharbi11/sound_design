@@ -190,7 +190,8 @@ const halo = (count) => ({
   attributes: `attribute float screen; attribute vec4 at; attribute vec3 out2; uniform vec3 uGlow[${count}]; uniform float uAir; flat varying vec3 vGlow;`,
   vertex: /* glsl */`
     vec3 look = normalize(cameraPosition - at.xyz), across = normalize(cross(vec3(0.0, 1.0, 0.0), look)), high = cross(look, across);
-    p = vec4(at.xyz + look * 0.22 + (across * position.x + high * position.y) * at.w, 1.0);
+    vec3 there = at.xyz + (across * position.x + high * position.y) * at.w, back = cameraPosition - there;
+    p = vec4(there + normalize(back) * min(0.2 + 0.45 * at.w, 0.6 * length(back)), 1.0); // nearer, so a set that leans doesn't cut through it
     vGlow = uGlow[int(screen + 0.5)] * uAir * uAir * smoothstep(-0.1, 0.9, dot(look, out2));
   `,
   head: /* glsl */`

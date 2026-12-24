@@ -25,7 +25,7 @@ const things = PILE.map(({ set, at: [x, y, z], turn: [ry, rx, rz], ...more }) =>
   // Its size as it stands: one lying on its side is as wide as it was high
   const lying = new Matrix4().makeRotationFromEuler(new Euler(rx * RAD, 0, rz * RAD, 'YXZ')).elements, size = SETS[set].size;
   const [w, h, d] = [0, 1, 2].map((row) => size.reduce((sum, s, i) => sum + Math.abs(lying[i * 4 + row]) * s, 0));
-  return { set, more, matrix, x: CORNER.x + x, y, z: CORNER.z + z, w, h, d, turn: ry * RAD, tip: rx };
+  return { set, more, matrix, x: CORNER.x + x, y, z: CORNER.z + z, w, h, d, turn: ry * RAD };
 });
 const standing = things.filter((t) => t.y - t.h / 2 < 0.05);
 const corners = ({ x, z, w, d, turn }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * w / 2 * Math.cos(turn) + b * d / 2 * Math.sin(turn), z - a * w / 2 * Math.sin(turn) + b * d / 2 * Math.cos(turn)]);
@@ -148,8 +148,8 @@ const skin = {
 
 // ---- What the other parts get ------------------------------------------------------------------------------------------
 const COMING = new Vector3(CORNER.x + 1.45, 5.5, CORNER.z + 1.2); // where the cables from the ceiling part (TRUNK in src/overhead.js)
-const LOOKING = new Vector3(CORNER.x + 6, 1.65, CORNER.z + 6);    // and where the visitor sees them from
-const PLUGS = 16;
+const LOOKING = [[6, 6], [4, 4], [3, 5]].map(([u, v]) => new Vector3(CORNER.x + u, 1.65, CORNER.z + v)); // and where the visitor sees them from
+const PLUGS = 14;
 const TOPS = 20;
 const blocked = (from, to, hulls) => hulls.some((b) => hit(b, from.x, from.y, from.z, to.x - from.x, to.y - from.y, to.z - from.z) <= 1);
 
@@ -158,18 +158,18 @@ function reachable(all, faces) {
   const hulls = things.map((thing) => thing.hulls), every = hulls.flat(), between = new Vector3(), ray = new Vector3(), on = new Vector3();
   const rated = all.map((socket) => {
     const { at, out, thing } = socket, start = at.clone().addScaledVector(out, 0.03), free = at.clone().addScaledVector(out, 0.2);
-    if (free.x < CORNER.x + 0.03 || free.z < CORNER.z + 0.03 || blocked(start, free, every)) return null;
+    if (free.x < CORNER.x + 0.03 || free.z < CORNER.z + 0.03 || (out.y > 0.7 && at.y < 1.2) || blocked(start, free, every)) return null;
     let bad = blocked(free, COMING, every) ? 1.5 : 0;
-    for (let i = 1; i <= 10; i++) { // does the cable hang in front of a screen here?
-      ray.subVectors(between.lerpVectors(free, COMING, i / 11), LOOKING);
+    for (const eye of LOOKING) for (let i = 1; i <= 12; i++) { // does the cable hang in front of a screen here?
+      ray.subVectors(between.lerpVectors(free, COMING, i / 13), eye);
       for (const { at: middle, out: facing, right, up, w, h } of faces) {
-        const t = on.subVectors(middle, LOOKING).dot(facing) / ray.dot(facing);
+        const t = on.subVectors(middle, eye).dot(facing) / ray.dot(facing);
         if (!(t > 1)) continue;
-        on.copy(LOOKING).addScaledVector(ray, t).sub(middle);
-        if (Math.abs(on.dot(right)) < w / 2 && Math.abs(on.dot(up)) < h / 2) bad += 0.5;
+        on.copy(eye).addScaledVector(ray, t).sub(middle);
+        if (Math.abs(on.dot(right)) < w * 0.55 && Math.abs(on.dot(up)) < h * 0.55) return null;
       }
     }
-    return { at, out, thing, bad: bad - at.y * 0.12 };
+    return { at, out, thing, bad: bad - at.y * 0.12 - (out.y > 0.7 ? 0.5 : 0) }; // tops first, then what is high up
   }).filter(Boolean).sort((a, b) => a.bad - b.bad);
   const used = new Map();
   return rated.filter(({ thing }) => { const n = used.get(thing) ?? 0; used.set(thing, n + 1); return n < 2; }).slice(0, PLUGS).map(({ at, out }) => ({ at, out }));
@@ -179,15 +179,20 @@ function reachable(all, faces) {
 function tops() {
   const list = [], N = 8, p = new Vector3(), up = new Vector3();
   things.forEach((thing) => {
-    if (Math.abs(thing.tip) > 45) return; // its screen is on top
-    const base = { rack: 'base', crate: 'base', trolley: 'base' }[thing.set], kind = base ?? (['console', 'table', 'plastic', 'cube', 'portable', 'computer', 'studio', 'tiny'].includes(thing.set) ? 'set' : 'instrument');
+    const e = thing.matrix.elements, tall = [0, 1, 2].reduce((a, b) => (Math.abs(e[b * 4 + 1]) > Math.abs(e[a * 4 + 1]) ? b : a)), sign = Math.sign(e[tall * 4 + 1]);
+    const slope = up.set(e[tall * 4], e[tall * 4 + 1], e[tall * 4 + 2]).multiplyScalar(sign).clone(), high = SETS[thing.set].size[tall] / 2;
+    if (tall === 2 || slope.y < 0.96) return; // its screen is on top, or it leans too much
+    const kind = ['rack', 'crate', 'trolley', 'case'].includes(thing.set) || tall !== 1 ? 'base' : (['console', 'table', 'plastic', 'cube', 'portable', 'computer', 'studio', 'tiny'].includes(thing.set) ? 'set' : 'instrument');
     const lying = Math.abs(thing.h - SETS[thing.set].size[1]) > 0.02, box = thing.hulls[0], c = Math.cos(thing.turn), s = Math.sin(thing.turn);
     // Only the cabinet of a television is flat on top; the tube's back slopes down behind it
-    const deep = lying ? thing.d : box[14] * 2, middle = lying ? 0 : (box[0] - thing.x) * s + (box[2] - thing.z) * c, top = thing.y + thing.h / 2;
-    const at = (u, v) => p.set(thing.x + u * c + v * s, top, thing.z - u * s + v * c);
+    const deep = lying ? thing.d : box[14] * 2, middle = lying ? 0 : (box[0] - thing.x) * s + (box[2] - thing.z) * c;
+    const at = (u, v) => { // on the top as it slopes
+      p.set(thing.x + u * c + v * s, 0, thing.z - u * s + v * c);
+      return p.setY(thing.y + (high - (p.x - thing.x) * slope.x - (p.z - thing.z) * slope.z) / slope.y);
+    };
     const free = Array.from({ length: N }, (_, j) => Array.from({ length: N }, (_, i) => {
       at(((i + 0.5) / N - 0.5) * thing.w, middle + ((j + 0.5) / N - 0.5) * deep);
-      up.copy(p).setY(top + 0.28); p.y += 0.035;
+      up.copy(p).setY(p.y + 0.28); p.y += 0.035;
       return !things.some((other) => other !== thing && (blocked(p, up, other.hulls) || other.hulls.some((b) => inside(b, p))));
     }));
     let best = null; // the largest free rectangle

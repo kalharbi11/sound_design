@@ -173,7 +173,7 @@ function cabinet(k, o, { size: [w, h, d], hole, shell, front, tail = 'black', re
   k.loft([
     [w - 0.034, h - 0.034, radius, c + 0.004, { open: 0.5 }], [w * 0.95, h * 0.95, radius * 1.5, c - 0.006, { y: 0 }], [tw + (w - tw) * 0.45, th + (h - th) * 0.45, 0.03, c - (c - e) * 0.32, { y: by }],
     [tw, th, 0.035, c - (c - e) * 0.42, { y: by }], [tw * 0.94, th * 0.94, 0.03, e + 0.012, { y: by }], [tw * 0.88, th * 0.88, 0.025, e, { y: by, wear: 0.5 }], [0, 0, 0, e, { y: by }],
-  ], paint(tail), { corner: 3, step: 0.13 });
+  ], paint(tail), { corner: 3, step: o.plain ? 0.25 : 0.13 });
   o.face({ w: hole.w + 0.012, h: hole.h + 0.012, r: hole.r, dome, at: [at.x, at.y, z - recess - 0.002] });
   // Slots for the heat
   if (!o.plain) slats(k, { at: [0, by + th * 0.15, e], w: tw * 0.7, h: th * 0.42, n: 9, color: tail, turn: [0, Math.PI] });
@@ -338,7 +338,7 @@ export const SETS = {
       sheet(tall, ground);
       panel(k, name, ground, { z: 0.004, random: o.random, thick: 0.001, screws: false });
       for (const s of [-1, 1]) for (const e of [-1, 1]) screw(k, s * 0.254, e * (tall / 2 - 0.018), 0.004, o.random() * 3);
-      k.box([0.47, tall - 0.012, 0.4], paint('grey', 0.5), { at: [0, 0, -0.202], bevel: 0.002 });
+      k.box([0.47, tall - 0.012, 0.4], paint('grey', 0.5), { at: [0, 0, -0.202], bevel: 0.002, step: 0.25 });
       more?.();
     });
     front('filter', ['cream', 0.6], 0.177);
@@ -365,8 +365,17 @@ export const SETS = {
       }
     }
     for (let i = 0; i < 5; i++) k.box([w - 0.03, 0.016, 0.092], wood(), { at: [0, hh - 0.008, -hd + 0.06 + i * 0.1], bevel: 0.003, wear: 1, step: 0.26 });
-    k.box([w - 0.1, h - 0.06, d - 0.1], paint('hole'), { open: 0.2, bevel: 0.01 });
+    k.box([w - 0.1, h - 0.06, d - 0.1], paint('hole'), { open: 0.2, bevel: 0.01, step: 1 });
     sticker(k, 3, [0.16, 0.02, hd + 0.0002], [0, 0, 0.06], 0.13);
+    return { sockets: [] };
+  } },
+  // A dented steel case, for the holes behind
+  case: { size: [0.36, 0.76, 0.3], build(k, o) {
+    const [w, h, d] = this.size, coat = [o.paint ?? 'steel', o.tint];
+    k.box([w, h, d], paint(...coat), { bevel: 0.008, wear: 1 });
+    for (const y of [-0.29, 0.29]) k.box([w + 0.008, 0.03, d + 0.008], paint('metal', 0.5), { at: [0, y, 0], bevel: 0.003, wear: 1, step: 0.4 });
+    grip(k, [0, 0.12, d / 2], [0, 0, 0], 0.13, 0.03, 0.005, 'black');
+    sticker(k, 2, [0.06, -0.12, d / 2 + 0.0004], [0, 0, 0.1], 0.13);
     return { sockets: [] };
   } },
   // A strip of mains sockets on the floor

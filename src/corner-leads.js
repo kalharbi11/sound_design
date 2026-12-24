@@ -17,25 +17,25 @@ const LEADS = [
   { from: 'rack 15', to: 'rack 36', color: 'slate', sag: 0.07 },
   { from: 'rack 33', to: 'rack 37', color: 'rubber', sag: 0.09 },
   { from: 'rack 34', to: 'rack 39', color: 'red', sag: 0.12 },
-  { from: 'rack 1', to: 'rack 20', color: 'rubber', via: [[2.72, 0.93, 0.8], [2.7, 0.83, 0.82]] },
-  { from: 'top osc 1', to: 'rack 19', color: 'cord', via: [[3.12, 1.96, 0.77], [3.3, 1.8, 0.74], [3.37, 1.45, 0.74], [3.36, 1.02, 0.77], [3.31, 0.84, 0.75]] },
+  { from: 'rack 1', to: 'rack 20', color: 'rubber', via: [[2.57, 0.93, 0.77], [2.55, 0.83, 0.79]] },
+  { from: 'top osc 1', to: 'rack 19', color: 'cord', via: [[2.99, 1.96, 0.74], [3.17, 1.82, 0.72], [3.25, 1.45, 0.72], [3.22, 1.02, 0.74], [3.16, 0.84, 0.74]] },
   // From the big oscillator to the round tube beside it
   { from: 'beat 1', to: 'scope 0', color: 'red', sag: 0.05 },
   { from: 'beat 0', to: 'scope 1', color: 'rubber', sag: 0.08 },
   { from: 'left scope 0', to: 'left filter 1', color: 'ochre', sag: 0.03 },
   { from: 'left scope 3', to: 'left filter 0', color: 'rubber', sag: 0.05 },
-  { from: 'left osc 1', to: [0.5, 0.3, 1.36], color: 'rubber', thick: 0.0032, via: [[0.86, 1.64, 1.72], [0.9, 1.5, 1.54], [0.88, 1.1, 1.44], [0.76, 0.55, 1.42]] },
+  { from: 'left osc 1', to: [0.45, 0.3, 2.3], color: 'rubber', thick: 0.0032, via: [[0.76, 1.66, 2.08], [0.8, 1.6, 2.24], [0.78, 1.4, 2.32], [0.72, 0.9, 2.34], [0.6, 0.5, 2.32]] },
   // One hangs over the edge of the trolley, plugged into nothing
-  { from: 'left meter 1', to: { lie: [[0.785, 0.4, 3.4], 0], down: true }, color: 'red', via: [[0.64, 0.765, 3.35], [0.735, 0.752, 3.385], [0.775, 0.7, 3.4], [0.785, 0.55, 3.4]] },
+  { from: 'left meter 1', to: { lie: [[0.785, 0.4, 3.03], 0], down: true }, color: 'red', via: [[0.66, 0.765, 2.99], [0.735, 0.752, 3.02], [0.775, 0.7, 3.03], [0.785, 0.55, 3.03]] },
   // On the floor. Everything runs off one strip of sockets, and the strip off nothing
   { from: 'low counter 0', to: 'low noise 1', color: 'slate', sag: 0.05 },
-  { from: 'low noise 0', to: 'beat 2', color: 'rubber', via: [[1.96, 0.05, 2.62], [2.02, FLOOR, 2.42], [1.77, FLOOR, 2.14], [1.72, FLOOR, 1.7], [1.62, FLOOR, 1.35], [1.8, FLOOR, 1.05], [1.93, 0.12, 0.83], [2.0, 0.34, 0.74]] },
+  { from: 'low noise 0', to: 'beat 2', color: 'rubber', via: [[1.84, 0.03, 2.52], [1.86, FLOOR, 2.33], [1.68, FLOOR, 2.1], [1.68, FLOOR, 1.75], [1.62, FLOOR, 1.35], [1.8, FLOOR, 1.02], [1.93, 0.12, 0.8], [2.02, 0.34, 0.7]] },
   { from: 'strip 0', to: [0.55, 0.05, 1.5], color: 'cord', thick: 0.0042, mains: true, via: [[1.22, 0.05, 1.86], [1.08, FLOOR, 1.92], [0.95, FLOOR, 1.78], [0.72, FLOOR, 1.62]] },
   { from: 'strip 1', to: [1.7, 0.05, 0.8], color: 'rubber', thick: 0.0042, mains: true, via: [[1.36, 0.06, 1.62], [1.4, FLOOR, 1.5], [1.58, FLOOR, 1.36], [1.68, FLOOR, 1.02]] },
-  { from: 'strip 3', to: [2.0, 0.05, 1.5], color: 'rubber', thick: 0.0042, mains: true, via: [[1.52, 0.05, 1.6], [1.66, FLOOR, 1.56], [1.8, FLOOR, 1.63]] },
-  { from: 'strip 4', to: 'low counter back', color: 'slate', thick: 0.0038, mains: true, via: [[1.52, 0.055, 1.78], [1.44, FLOOR, 1.96], [1.2, FLOOR, 2.0], [1.16, FLOOR, 2.12], [1.22, 0.1, 2.2]] },
-  { from: { lie: [[2.36, 0.014, 2.62], 28] }, to: [1.48, 0.02, 1.66], color: 'cord', thick: 0.0046, mains: true, via: [[2.2, FLOOR, 2.58], [2.02, FLOOR, 2.36], [2.1, FLOOR, 2.12], [1.86, FLOOR, 1.98], [1.6, FLOOR, 1.82]] },
-  { from: 'turned back', to: [4.0, 0.03, 0.75], color: 'rubber', thick: 0.004, via: [[3.24, 0.06, 1.78], [3.32, FLOOR, 1.95], [3.6, FLOOR, 1.86], [3.52, FLOOR, 1.5], [3.72, FLOOR, 1.22], [3.98, FLOOR, 1.02]] },
+  { from: 'strip 3', to: [1.95, 0.05, 1.76], color: 'rubber', thick: 0.0042, mains: true, via: [[1.52, 0.05, 1.6], [1.64, FLOOR, 1.58], [1.76, FLOOR, 1.66]] },
+  { from: 'strip 4', to: 'low counter back', color: 'slate', thick: 0.0038, mains: true, via: [[1.52, 0.055, 1.78], [1.42, FLOOR, 1.94], [1.18, FLOOR, 2.0], [1.12, FLOOR, 2.14], [1.2, 0.1, 2.24]] },
+  { from: { lie: [[2.36, 0.014, 2.62], 28] }, to: [1.48, 0.02, 1.7], color: 'cord', thick: 0.0046, mains: true, via: [[2.2, FLOOR, 2.57], [2.02, FLOOR, 2.42], [1.8, FLOOR, 2.23], [1.62, FLOOR, 2.05], [1.55, FLOOR, 1.86]] },
+  { from: 'turned back', to: [3.05, 0.03, 0.75], color: 'rubber', thick: 0.004, via: [[2.66, 0.06, 1.8], [2.78, FLOOR, 1.96], [3.05, FLOOR, 1.86], [2.98, FLOOR, 1.5], [3.08, FLOOR, 1.22]] },
 ];
 
 const DOWN = new Vector3(0, -1, 0), spot = ([u, y, v]) => new Vector3(CORNER.x + u, y, CORNER.z + v);
