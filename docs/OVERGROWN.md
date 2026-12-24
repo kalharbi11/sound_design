@@ -49,6 +49,13 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 | Growth | 420k, at most 300k from any one place | 18 | 2 MB |
 | Corner | 150k | 12 | 2.5 MB, of which videos 1.5 MB |
 
+Together (2026-12-24, walked and pictured with everything in): 400k to 715k triangles and 12 to 37 draws in a frame, 1.1 to 3.3 ms on the
+owner's RTX 2060 at 1440 x 810. The hall before this took 0.5 to 2.5 ms. `main.js` lowers the resolution by itself below 40 frames a second.
+The look adds 1.8 MB to the download; the videos load only when someone comes near the corner.
+
+The ceiling strips are dim on purpose, so the corner's glow shows: `STRIP.light` 0.27 and `HAZE.ambient` 0.155 in `src/plan.js`
+(0.36 and 0.18 is the brighter hall it was built with).
+
 - `src/screens.js` runs for every pixel of everything: at most 4 lights, and skip it quickly where they don't reach.
 - No post-processing and no extra passes over the whole scene.
 - Same on every visit: use the `random` you are given, not `Math.random`.

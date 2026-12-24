@@ -12,7 +12,7 @@ Update the Status column when you finish something.
 | 5 | Controls: faster walking by default, drawn as keys and devices (`index.html`, `#help`), small top left after entering | below | done 2026-12-17 |
 | 6 | Merge into `main` on the PC | - | done 2026-12-16 |
 | 7 | Push to the owner's new GitHub repo and publish on GitHub Pages | [PUBLISH.md](PUBLISH.md) | pushed 2026-12-16 |
-| 9 | The overgrown hall: rooms behind doorways, better cables and tubes, plants and cracks, the pile of screens in the corner | [OVERGROWN.md](OVERGROWN.md) | in progress 2026-12-24 |
+| 9 | The overgrown hall: rooms behind doorways, better cables and tubes, plants and cracks, the pile of screens in the corner | [OVERGROWN.md](OVERGROWN.md), [SCREENS.md](SCREENS.md) | done 2026-12-24, not published; not yet tried on a real phone or a weak laptop |
 | 8 | Zone music: the owner's patch, from peaceful in most of the hall to frightening in the far left corner | [ZONE-MUSIC.md](ZONE-MUSIC.md) | plays in the hall 2026-12-17, not published. Left: [listening, weak devices, the engine's source](ZONE-MUSIC.md#what-is-left-to-do) |
 
 ## What the owner asked for
