@@ -120,7 +120,7 @@ async function start() {
       fps = frames / since;
       frames = since = 0;
       // Slow graphics: draw fewer pixels rather than fewer frames.
-      if (fps < 40 && !fixed && !viewer.open && sharpness > 0.6 && !document.hidden) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); }
+      if (fps < 40 && !navigator.webdriver && !viewer.open && sharpness > 0.6 && !document.hidden) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); }
     }
     if (debug) {
       const s = gallery.state;

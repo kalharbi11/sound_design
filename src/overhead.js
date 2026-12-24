@@ -227,8 +227,8 @@ export function buildOverhead({ material, random, sockets }) {
         const at = socket.at.toArray(), out = unit(socket.out.toArray());
         if (spare) { // in behind it: down along the nearer wall, or into the corner
           const u = at[0] - CORNER.x, v = at[2] - CORNER.z, by = r + between(0.03, 0.1);
-          const back = u < v / 2 ? [CORNER.x + by, at[1], at[2]] : v < u / 2 ? [at[0], at[1], CORNER.z + by] : add(at, [-u, 0, -v], between(0.12, 0.3));
-          holds.push({ at: add(back, [between(-0.02, 0.1), 0.3, between(-0.02, 0.1)]), firm: 0.2, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 });
+          const back = u < v / 2 ? [CORNER.x + by, at[1], at[2]] : v < u / 2 ? [at[0], at[1], CORNER.z + by] : add(at, [-u, 0, -v], between(0.5, 0.75));
+          holds.push({ at: add(back, [between(-0.02, 0.1), 1, between(-0.02, 0.1)]), firm: 0.2, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 });
         } else {
           holds.push({ at: add(at, out, 0.16), firm: 0.25, slack: 0.002 }, { at: add(at, out, 0.05), firm: 1, slack: 0 }, { at: add(at, out, 0.02), firm: 1 });
           const rings = [[-0.01, 0.0001], [-0.01, 0.006], [0.028, 0.006], [0.032, 0.003], [0.055, 0.0015], [0.056, -r * 0.1]];

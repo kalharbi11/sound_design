@@ -129,7 +129,8 @@ const passed = { attributes: 'attribute vec3 paint; attribute vec3 look; varying
 /** Everything solid: cables, ties, trays, pipes. Lit per pixel: with this many corners that is quicker than `fast`. */
 export const solid = {
   ...passed,
-  vertex: 'vPaint = paint; vLook = look;',
+  // From far off a cable is thinner than a pixel and would break up into dots, so it is drawn a little thicker there
+  vertex: 'vPaint = paint; vLook = look; p.xyz += normalize(n) * distance(p.xyz, cameraPosition) * 0.00045;',
   surface: /* glsl */`
     float kind = floor(vLook.x + 0.5), shine = vLook.y;
     albedo = 1.0;
@@ -157,12 +158,16 @@ export const solid = {
       open *= mix(0.8, 0.45 + 0.55 * abs(sin(x * 3.1416)), seen);
       if (vUv.x < 0.045) tint = vec3(0.12, 0.03, 0.025);
     }
+    // A cable only a pixel or two wide gets one shade across, or its light and dark side take turns along it as dots
+    vec3 bent = fwidth(n), eye = normalize(cameraPosition - vPos);
+    float thin = smoothstep(0.1, 0.9, dot(bent, bent)) * smoothstep(2.0, 6.0, distance(vPos, cameraPosition));
+    n = normalize(mix(n, normalize(eye - T * dot(eye, T)), thin * 0.92));
     // Dust settles on whatever faces up
     float dust = smoothstep(0.25, 0.95, n.y) * (0.4 + 0.9 * wear);
     tint = mix(tint, vec3(0.085, 0.083, 0.078), dust * 0.55 * open);
     sheen = shine * 9.0 * open * (1.0 - 0.7 * dust) * (0.6 + 0.8 * wear);
-    vec3 bent = fwidth(n); // a highlight thinner than a pixel would sparkle
-    blur = mix(0.4, 0.035, shine) + min(0.5, dot(bent, bent) * 0.6);
+    blur = mix(0.4, 0.035, shine) + min(0.5, dot(bent, bent) * 0.6); // a highlight thinner than a pixel would sparkle
+    sheen *= 1.0 - 0.75 * thin;
   `,
 };
 
@@ -173,7 +178,7 @@ export const solid = {
 export const clear = (creep) => ({
   ...passed, uniforms: { uCreep: creep },
   head: `${passed.head} uniform float uCreep;`,
-  vertex: 'vPaint = paint; vLook = look;',
+  vertex: 'vPaint = paint; vLook = look; p.xyz += normalize(n) * distance(p.xyz, cameraPosition) * 0.00045;', // as for the solid ones
   surface: /* glsl */`
     soft = 1.0;
     float milk = vLook.y, square = clamp(dot(n, normalize(cameraPosition - vPos)), 0.0, 1.0), across = sqrt(1.0 - square * square);
@@ -199,6 +204,7 @@ export const clear = (creep) => ({
     vec3 bent = fwidth(n);
     float fine = dot(bent, bent); // thinner than a few pixels: a sharp highlight would break up into dots
     vec3 shine = (glossAt(vPos, n, 0.02 + min(0.5, fine * 0.4)) * 5.0 + glossAt(vPos, n, 0.25) * 1.5) / (1.0 + 2.0 * fine);
+    shine *= 1.0 - 0.8 * smoothstep(0.1, 0.9, fine) * smoothstep(2.0, 6.0, distance(vPos, cameraPosition));
     emit = shine;
     alpha = clamp(alpha + shine.g * 6.0, 0.0, 0.95);
   `,

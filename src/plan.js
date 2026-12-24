@@ -24,7 +24,7 @@ export const NICHE_LIGHT = {
 export const HAZE = {
   density: 0.076,          // per metre: higher hides the far walls sooner
   color: 0x949aa4,         // the murk itself
-  ambient: 0.18,           // how bright the murk is away from the lights
+  ambient: 0.155,          // how bright the murk is away from the lights
   beam: 3,                 // light hanging in the haze under each strip light
   halo: 1.1,               // tight glow around each strip light
   shafts: 11,              // the pointed lamps' beams
@@ -50,7 +50,7 @@ for (let z = -ROOM.depth / 2 + TILE; z < ROOM.depth / 2 - 1; z += TILE) GRID.acr
 export const STRIP = {
   length: 2.3, width: 0.26, housing: 0.12, y: 8.36,
   face: 0.8,               // brightness of the plastic itself
-  light: 0.36,             // light it gives the room
+  light: 0.27,             // light it gives the room
   at: [[-TILE, TILE * 2.5], [TILE, TILE * 2.5], [-TILE, TILE / 2], [TILE, TILE / 2]], // x, z: beams are at every whole TILE
   flicker: [1, 2],         // which of them flicker (0 is the first)
   calm: [5, 14],           // seconds a flickering one stays still in between
