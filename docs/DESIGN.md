@@ -1,7 +1,9 @@
 # Changing the look
 
-The space is in `src/space.js`, with its numbers at the top: size, fog, strip lights and their flicker, the small rooms in the right wall (`NICHE`) and their lights, pointed lamps,
-pipes and cables. The cables and pipes are drawn by `src/overhead.js`. Eye height, lens, mouse speed, walking speed and the work are in `src/design.js`.
+The numbers are in `src/plan.js`: sizes, haze, strip lights and their flicker, the small rooms (`NICHE`), their doorways (`DOOR`) and lights,
+pointed lamps. `src/space.js` builds the shell and puts the parts together, `src/shader.js` is the light and haze everything shares, and
+`src/ground.js` is what the floor and walls are made of. The cables and pipes are in `src/overhead.js`. The plants and the corner are described in
+[OVERGROWN.md](OVERGROWN.md). Eye height, lens, mouse speed, walking speed and the work are in `src/design.js`.
 
 The panels, their pages and the metal signs: [ROOMS.md](ROOMS.md). Their sizes, brightness and the sign style (dark or light metal) are at
 the top of `src/panels.js`. The pop-up and the help text are in `src/viewer.js`, `index.html` and `src/style.css`.
