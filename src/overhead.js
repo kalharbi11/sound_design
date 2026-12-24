@@ -197,7 +197,7 @@ export function buildOverhead({ material, random, sockets }) {
     ways[0] = unit([-0.6, -0.25, -0.75]);
     // Neighbouring sockets share a bundle: sorted around the corner, from the back wall to the left one
     const around = ({ at }) => Math.atan2(at.z - CORNER.z, at.x - CORNER.x), sorted = [...sockets].sort((a, b) => around(a) - around(b));
-    const groups = Array.from({ length: Math.min(5, Math.max(2, Math.round(sockets.length / 6))) }, () => []);
+    const groups = Array.from({ length: Math.min(5, Math.max(2, Math.round(sockets.length / 4))) }, () => []);
     sorted.forEach((socket, i) => groups[Math.floor((i * groups.length) / sorted.length)].push({ socket }));
     // Thin ones first: they can take the bends
     const queue = trunk.map((strand, i) => ({ ...strand, slot: slots[i], sort: random() + (strand.spec.radius > 0.014 ? 1 : 0) })).sort((a, b) => a.sort - b.sort);
@@ -207,7 +207,7 @@ export function buildOverhead({ material, random, sockets }) {
     const gathered = [[], []];
     for (const group of groups) {
       const middle = [0, 1, 2].map((c) => group.reduce((sum, { socket }) => sum + socket.at.getComponent(c), 0) / group.length);
-      const far = Math.hypot(middle[0] - TRUNK[3][0], middle[2] - TRUNK[3][2]), leaves = far > 1.9 ? 1 : far > 1 ? 2 : 3; // which of TRUNK it parts at
+      const far = Math.hypot(middle[0] - TRUNK[3][0], middle[2] - TRUNK[3][2]), leaves = far > 1.3 ? 1 : far > 1 ? 2 : 3; // which of TRUNK it parts at: early, so it goes round the tallest sets
       const own = pack(group.map((s) => s.spec.radius)), line = hang(TRUNK[leaves], add(middle, [0, 0.35, 0]), 0.05), spots = [0.3, 0.55], tiedAt = [[], []];
       for (const strand of group) {
         const { holds, spec: { radius: r }, slot, socket, spare } = strand, mine = own.slots[group.indexOf(strand)];
@@ -225,9 +225,10 @@ export function buildOverhead({ material, random, sockets }) {
           tiedAt[k].push([holds, holds.length - 1]);
         });
         const at = socket.at.toArray(), out = unit(socket.out.toArray());
-        if (spare) { // in behind it, towards the wall
-          const back = add(at, [CORNER.x - at[0], 0, CORNER.z - at[2]], between(0.12, 0.3));
-          holds.push({ at: add(back, [between(-0.2, 0.2), 0.02, between(-0.2, 0.2)]), firm: 0.2, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 });
+        if (spare) { // in behind it: down along the nearer wall, or into the corner
+          const u = at[0] - CORNER.x, v = at[2] - CORNER.z, by = r + between(0.03, 0.1);
+          const back = u < v / 2 ? [CORNER.x + by, at[1], at[2]] : v < u / 2 ? [at[0], at[1], CORNER.z + by] : add(at, [-u, 0, -v], between(0.12, 0.3));
+          holds.push({ at: add(back, [between(-0.02, 0.1), 0.3, between(-0.02, 0.1)]), firm: 0.2, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 });
         } else {
           holds.push({ at: add(at, out, 0.16), firm: 0.25, slack: 0.002 }, { at: add(at, out, 0.05), firm: 1, slack: 0 }, { at: add(at, out, 0.02), firm: 1 });
           const rings = [[-0.01, 0.0001], [-0.01, 0.006], [0.028, 0.006], [0.032, 0.003], [0.055, 0.0015], [0.056, -r * 0.1]];
@@ -244,13 +245,17 @@ export function buildOverhead({ material, random, sockets }) {
       body.turned(from, [1, 0, 0], [[-0.05, radius + 0.03], [0.08, radius + 0.03], [0.1, radius + 0.005], [0.13, radius + 0.005]], { color: COLORS.dark[0], shine: 0.3, sides: 14 });
       draw({ low: true, kind: 'conduit', spec: { what: 'ribbed', kind: KIND.ribbed + 0.024, radius, color: COLORS.dark[i], shine: 0.35, sides: 12 }, holds: [
         { at: from, firm: 1, slack: 0 }, { at: add(from, [0.25, 0, 0]), firm: 0.8, slack: 0.12 }, { at: add(TRUNK[1], [side * 0.5, 0.1, -side]), slack: 0.02 },
-        { at: add(TRUNK[3], [side * 0.7, 0.2, -side]), slack: 0.03 }, { at: near(3.2, 0.9 + side, 0.9 - side) }, { at: near(1.5, 0.6 + side, 0.6 - side) },
+        { at: add(TRUNK[3], [side * 0.7, 0.2, -side]), slack: 0.03 }, { at: near(3.2, ...(i ? [1.75, 0.2] : [0.22, 1.9])) }, { at: near(1.5, ...(i ? [1.6, 0.1] : [0.1, 1.6])) }, // along the walls, beside the pile
       ] });
     });
+    // Strays come from the front, so they go into something on top, the nearest across for someone who faces the corner; else they
+    // would hang in front of the screens
+    const tops = sockets.filter(({ out }) => out.y > 0.7);
     for (const [x, n] of STRAYS) {
-      const spec = cable('thin'), { at } = pick(sockets), back = [at.x + (CORNER.x - at.x) * 0.25, at.y, at.z + (CORNER.z - at.z) * 0.25], z = beam(n);
+      const spec = cable('thin'), z = beam(n), across = ({ at }) => Math.abs(at.x - at.z - x + z), { at } = tops.reduce((a, b) => (across(b) < across(a) ? b : a));
+      const end = [at.x + between(-0.12, 0.08), at.y, at.z - between(0.02, 0.08)];
       draw({ spec, low: true, kind: 'trunk', holds: [
-        { at: [x + 1.2, TOP + spec.radius, z], slack: 0.01 }, { at: [x, TOP + spec.radius, z], slack: between(0.05, 0.2) }, { at: add(back, [0, 0.03, 0]), firm: 0.3, slack: 0.01 }, { at: add(back, [0, -0.5, 0]), firm: 1 },
+        { at: [x + 1.2, TOP + spec.radius, z], slack: 0.01 }, { at: [x, TOP + spec.radius, z], slack: between(0.05, 0.2) }, { at: add(end, [0, 0.16, 0]), firm: 0.3, slack: 0.01 }, { at: end, firm: 1 },
       ] });
     }
     knot('velcro', gathered[0], ways[0]);
