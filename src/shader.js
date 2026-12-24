@@ -226,8 +226,8 @@ const vertexShader = /* glsl */`
   varying vec3 vNormal;
   varying vec2 vUv;
   #ifdef FAST
-    varying vec3 vLight;
-    varying vec4 vHaze;
+    centroid varying vec3 vLight; // centroid: or triangles smaller than a pixel, far away, sparkle
+    centroid varying vec4 vHaze;
   #endif
   //ATTRIBUTES
   void main() {
@@ -258,8 +258,8 @@ const fragmentShader = /* glsl */`
   varying vec3 vNormal;
   varying vec2 vUv;
   #ifdef FAST
-    varying vec3 vLight;
-    varying vec4 vHaze;
+    centroid varying vec3 vLight; // centroid: or triangles smaller than a pixel, far away, sparkle
+    centroid varying vec4 vHaze;
   #endif
   //HEAD
   void main() {
