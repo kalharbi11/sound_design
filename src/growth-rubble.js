@@ -17,7 +17,7 @@ const clip = (points, nx, ny, d) => { // the part of a polygon where x * nx + y 
   return out;
 };
 
-/** ground: from paintedGround(). Returns { breakUp(spot), stone(...), heightAt(x, z), build(material) }. */
+/** ground: from paintedGround(). Returns { breakUp(spot), mound(...), stone(...), heightAt(x, z), build(material) }. */
 export function rubble(ground, random) {
   const { floor } = ground;
   const between = (a, b) => a + (b - a) * random();
@@ -89,7 +89,7 @@ export function rubble(ground, random) {
   };
 
   // A low heap: soil pushed up from below, and grit that has slid down from it
-  const heap = (cx, cz, r, high, turn) => {
+  const heap = (cx, cz, r, high, turn, rings = 14, sides = 40) => {
     const bumps = wobble(random), c = Math.cos(turn), s = Math.sin(turn), shape = (x, z) => {
       const u = ((x - cx) * c + (z - cz) * s) / r, v = ((z - cz) * c - (x - cx) * s) / (r * 0.72), d = Math.hypot(u, v), a = Math.atan2(v, u) * 32 / Math.PI + 32;
       const reach = 1 + 0.16 * bumps(a * 0.25) + 0.09 * bumps(a * 0.75 + 9);
@@ -97,7 +97,7 @@ export function rubble(ground, random) {
       return high * k ** 1.4 * (1 + 0.35 * bumps(u * 3.1 + 20) * bumps(v * 3.7 + 40)) + 0.012 * bumps(u * 9 + v * 5) * Math.min(1, k * 4) - 0.02 * (1 - Math.min(1, k * 6));
     };
     heaps.push(shape);
-    const rings = 16, sides = 48, at = (i, j) => {
+    const at = (i, j) => {
       const a = (j / sides) * Math.PI * 2, d = (i / rings) ** 0.8 * r * 1.15, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
       return new Vector3(x, shape(x, z), z);
     };
@@ -195,6 +195,9 @@ export function rubble(ground, random) {
     }
   };
 
+  /** A low mound of soil for a bank of green to stand on */
+  const mound = (x, z, r, high, turn = 0) => heap(x, z, r, high, turn, 5, 18);
+
   const build = (material) => {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(position, 3));
@@ -229,5 +232,5 @@ export function rubble(ground, random) {
       `,
     }));
   };
-  return { breakUp, stone, heightAt, build };
+  return { breakUp, mound, stone, heightAt, build };
 }

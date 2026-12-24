@@ -8,13 +8,16 @@ import { f } from './shader.js';
 
 // ---- Numbers to tune -----------------------------------------------------------------------------------------------
 export const SURFACE = {
-  soil: 0.21, rubble: 0.46,       // how pale the soil and the broken concrete are
+  soil: 0.21, sand: 0.4, rubble: 0.46, // how pale the soil, the sand and the broken concrete are
   soilTint: [1.08, 0.98, 0.84], mossTint: [0.86, 1.0, 0.5],
   moss: 0.12,                    // how pale the moss is
   crack: 0.1,                    // light left inside a crack
   damp: 0.5, dust: 0.3,          // how much darker damp patches are, and paler dry ones
   pores: 0.3, stains: 0.35,      // small holes in the walls' concrete, and old dirt on walls and floor
 };
+// Soft daylight from gaps in the roof, falling on the banks of green that no lamp reaches: x, z, how wide (metres), strength.
+// Only the floor, the walls and what grows catch it.
+export const DAYLIGHT = [[-12.3, 3.7, 2.7, 0.24], [12.5, 5.7, 2.1, 0.2], [7.8, -15.6, 2.3, 0.18]];
 // -------------------------------------------------------------------------------------------------------------------
 
 // The floor's picture reaches from the hall's left wall to the back of the small rooms.
@@ -36,6 +39,15 @@ export const groundUniforms = {
   uStuff: blank([125, 68, 187, 163]), // r: rubble, g: soil, b: concrete's small holes, a: concrete's dirt
 };
 
+export const daylight = /* glsl */`
+  const vec4 GAPS[${DAYLIGHT.length}] = vec4[](${DAYLIGHT.map((g) => `vec4(${g.map(f)})`)});
+  vec3 dayAt(vec3 p, vec3 n) {
+    float day = 0.0;
+    for (int i = 0; i < ${DAYLIGHT.length}; i++) { vec2 d = (p.xz - GAPS[i].xy) / GAPS[i].z; day += GAPS[i].w * exp(-dot(d, d)); }
+    return uLight * day * (0.45 + 0.55 * max(n.y, 0.0)) * (1.0 - 0.75 * smoothstep(1.5, 9.0, p.y));
+  }
+`;
+
 // For the shell and for what lies on it (src/growth-rubble.js)
 export const groundHead = /* glsl */`
   uniform sampler2D uStuff;
@@ -47,9 +59,10 @@ export const groundHead = /* glsl */`
     albedo *= 1.0 + ${f(SURFACE.stains)} * (dirt - 0.64);
     return vec2(albedo, (0.35 + 0.9 * worn) * (0.7 + 0.6 * a.r));
   }
-  // Soil to rubble (coarse 0 to 1), and moss over it: colour times albedo
-  vec3 soilAt(vec4 stuff, float coarse, float moss) {
-    vec3 soil = mix(${f(SURFACE.soil)} * (0.3 + 2.4 * stuff.g) * vec3(${SURFACE.soilTint.map(f)}), ${f(SURFACE.rubble)} * (0.25 + 1.4 * stuff.r) * vec3(1.1, 1.0, 0.86), coarse);
+  // Soil to sand and rubble (coarse 0 to 1; stony: how much of that is pebbles), and moss over it: colour times albedo
+  vec3 soilAt(vec4 stuff, float coarse, float stony, float moss) {
+    vec3 sand = ${f(SURFACE.sand)} * mix(vec3(0.85 + 0.5 * stuff.a), vec3(0.25 + 1.4 * stuff.r), stony) * vec3(1.1, 1.0, 0.86);
+    vec3 soil = mix(${f(SURFACE.soil)} * (0.3 + 2.4 * stuff.g) * vec3(${SURFACE.soilTint.map(f)}), sand, coarse);
     return mix(soil, ${f(SURFACE.moss)} * (0.35 + 0.9 * stuff.r + 1.2 * stuff.g) * vec3(${SURFACE.mossTint.map(f)}), moss);
   }
 `;
@@ -66,12 +79,14 @@ export const looseHead = /* glsl */`
     vec4 grown = grownAt(p);
     float loose = grown.r + (stuff.g - 0.3) * 0.5 + (a.b - 0.5) * 0.3 * smoothstep(0.0, 0.2, grown.r);
     float cover = smoothstep(0.32, 0.62, loose) * smoothstep(0.02, 0.12, grown.r), moss = mossAt(grown, c, stuff);
-    vec3 ground = soilAt(stuff, smoothstep(0.35, 0.75, grown.r + (b.b - 0.5) * 0.5), moss * 0.9);
+    float fine = texture2D(uGrain, p * 3.9).r;
+    vec3 ground = soilAt(stuff, smoothstep(0.35, 0.75, grown.r + (b.b - 0.5) * 0.5), smoothstep(0.5, 0.85, stuff.r * 0.7 + c.b * 0.5) * 0.7, moss * 0.9) * (0.7 + 0.6 * fine);
     return vec4(ground * (1.0 - 0.85 * grown.b), max(cover, 0.85 * moss));
   }
 `;
 
 const head = /* glsl */`
+  ${daylight}
   ${groundHead}
   ${looseHead}
   uniform sampler2D uFloorCracks, uWallCracks, uWallSoft;
@@ -126,7 +141,7 @@ const surface = /* glsl */`
       sheen *= 1.0 - max(rim * 0.6, broken);
       vec4 loose = looseAt(p, a, b, c, stuff);
       float moss = mossAt(grown, c, stuff);
-      vec3 pit = soilAt(stuff, 0.6 * smoothstep(0.5, 1.0, deep), 0.5 * moss) * mix(${f(SURFACE.crack)}, 0.6, smoothstep(0.3, 1.0, deep));
+      vec3 pit = soilAt(stuff, 0.6 * smoothstep(0.5, 1.0, deep), 0.6, 0.5 * moss) * mix(${f(SURFACE.crack)}, 0.6, smoothstep(0.3, 1.0, deep));
       float laid = loose.a * (1.0 - 0.8 * broken * (1.0 - smoothstep(0.3, 0.6, grown.r)));
       float shade = 1.0 - 0.85 * grown.b;
       tint = mix(mix(vec3(albedo), pit, broken) * shade, loose.rgb, laid);
@@ -178,6 +193,7 @@ const surface = /* glsl */`
       open *= 1.0 - 0.8 * grown.b;
     }
   }
+  if (!inside) emit = dayAt(vPos, n) * albedo * tint * open;
 `;
 
 /** The part to hand to material() (src/shader.js). */

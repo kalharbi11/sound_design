@@ -57,7 +57,7 @@ export const STRIP = {
 };
 
 // Pointed lamps aimed straight down between the cables: x, z, strength. The ones in the far half are only just on.
-export const DOWN = { y: 8.25, angle: 15, at: [[0.9, 11.55, 22], [-1.1, 4.95, 24], [5.5, 4.95, 18], [-5.6, 4.95, 18], [1.5, -4.95, 16], [-4.6, -8.25, 12], [7.8, -11.55, 10]] };
+export const DOWN = { y: 8.25, angle: 15, at: [[0.9, 11.55, 22], [-1.1, 4.95, 24], [5.5, 4.95, 34], [-6.05, 4.1, 50], [1.5, -4.95, 32], [-3.1, -9, 30], [7.8, -11.55, 40]] };
 
 // The far left corner, where the music turns frightening (src/zones.js): the pile of screens fills it, from the corner
 // `reach` metres along both walls and up to `height`.
