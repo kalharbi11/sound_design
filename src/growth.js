@@ -16,7 +16,7 @@ export const GROWTH = {
   color: 0.55,      // of the leaves: 0 = grey, 1 = as photographed
   pale: 6.5,        // how light the leaves are
   soft: 0.8,        // how much light passes through them, 0 to 1
-  above: 0.9,      // the same for those overhead, near the lamps
+  above: 0.9,       // times this for those overhead, near the lamps
   sway: 0.012,      // metres the tips move
 };
 const W = ROOM.width / 2, D = ROOM.depth / 2;
@@ -75,7 +75,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
       const a = between(0, 6.283), d = wide * random() ** 0.7, lx = x + Math.cos(a) * d, lz = z + Math.sin(a) * d, y = stones.heightAt(lx, lz);
       if (Math.abs(lx) > W - 0.02 && lx < W || Math.abs(lz) > D - 0.02) continue;
       const way = new Vector3(between(-1, 1), between(-0.03, 0.05), between(-1, 1)).normalize();
-      if (random() < 0.8) green.leaf(pick(LEAVES.dead), new Vector3(lx, y + 0.012, lz), way, new Vector3(between(-0.2, 0.2), 1, between(-0.2, 0.2)), between(0.035, 0.065), { warm: between(0.5, 1), tone: between(0.18, 0.42), fold: between(-0.1, 0.3), curl: between(-0.2, 0.2) });
+      if (random() < 0.8) green.leaf(pick(LEAVES.dead), new Vector3(lx, y + 0.012, lz), way, new Vector3(between(-0.2, 0.2), 1, between(-0.2, 0.2)), between(0.035, 0.065), { warm: between(0.35, 0.8), tone: between(0.18, 0.4), fold: between(-0.1, 0.3), curl: between(-0.2, 0.2) });
       else {
         const points = [new Vector3(lx, y + 0.008, lz)], l = between(0.02, 0.06);
         for (let k = 0; k < 5; k++) points.push(points.at(-1).clone().addScaledVector(way.add(new Vector3(between(-0.35, 0.35), 0, between(-0.35, 0.35))).normalize(), l));
@@ -108,7 +108,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
 
   // ---- Hanging and climbing
   /** A thin root or shoot hanging from (x, y, z). leaves: how many per metre */
-  const hang = (x, y, z, length, { leaves = 0, thick = 0.0028, kinds = LEAVES.ivy, size = 0.04, warm = 0.5, tone = GROWTH.above } = {}) => {
+  const hang = (x, y, z, length, { leaves = 0, thick = 0.0028, size = 0.04, warm = 0.5, tone = GROWTH.above } = {}) => {
     const bend = wobble(random), turn = wobble(random), n = Math.max(4, Math.ceil(length / 0.13)), points = [], drift = between(0.02, 0.07);
     for (let i = 0; i <= n; i++) {
       const s = (i / n) * length;
@@ -121,7 +121,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
     for (let s = between(0, 0.1); s < length * 0.98; s += between(0.5, 1.5) / Math.max(leaves, 1e-3)) {
       const t = s / length, i = Math.min(n - 1, Math.floor(t * n)), a = between(0, 6.283);
       const base = points[i].clone().lerp(points[i + 1], t * n - i);
-      green.leaf(pick(random() < 0.06 ? LEAVES.old : kinds), base, new Vector3(Math.cos(a), between(-1.6, -0.3), Math.sin(a)).normalize(), new Vector3(Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8),
+      green.leaf(pick(random() < 0.06 ? LEAVES.old : LEAVES.ivy), base, new Vector3(Math.cos(a), between(-1.6, -0.3), Math.sin(a)).normalize(), new Vector3(Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8),
         size * between(0.55, 1.3) * (1 - 0.55 * t), { swing: swing(t), tone: tone * between(0.6, 1.3), warm: between(0, 0.2), curl: between(0.1, 0.5), rows: 1 });
     }
   };
@@ -394,7 +394,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
   /**
    * A vine wound round a cable between two distances along it, with shoots hanging down. cable: a curve, radius: the cable's.
    */
-  const twine = (curve, radius, from, to, { leaves = 60, size = 0.1, shoots = 4.5, longest = 1.1, kinds = LEAVES.ivy } = {}) => {
+  const twine = (curve, radius, from, to, { leaves = 60, size = 0.1, shoots = 4.5, longest = 1.1, tone = GROWTH.above } = {}) => {
     const length = curve.getLength(), pitch = between(0.35, 0.7) * (random() < 0.5 ? -1 : 1), lush = wobble(random), points = [], way = new Vector3(), side = new Vector3(), over = new Vector3();
     let next = from;
     for (let s = from; s <= to; s += 0.055) {
@@ -411,11 +411,11 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
         next += between(0.3, 1.7) / (leaves * (0.12 + 1.5 * full * full));
         const b = between(0, 6.283), dir = side.clone().multiplyScalar(Math.cos(b)).addScaledVector(over, Math.sin(b)).addScaledVector(way, between(-0.6, 0.6));
         dir.y -= 0.7;
-        green.leaf(pick(random() < 0.05 ? LEAVES.old : kinds), q, dir.normalize(), new Vector3(dir.x * 0.7 + between(-0.3, 0.3), 1, dir.z * 0.7 + between(-0.3, 0.3)), size * between(0.5, 1.3) * (0.6 + 0.4 * full), { tone: GROWTH.above * between(0.6, 1.3), warm: between(0, 0.2), curl: between(0.1, 0.5), swing: 0.08, rows: 1 });
+        green.leaf(pick(random() < 0.05 ? LEAVES.old : LEAVES.ivy), q, dir.normalize(), new Vector3(dir.x * 0.7 + between(-0.3, 0.3), 1, dir.z * 0.7 + between(-0.3, 0.3)), size * between(0.5, 1.3) * (0.6 + 0.4 * full), { tone: tone * between(0.6, 1.3), warm: between(0, 0.2), curl: between(0.1, 0.5), swing: 0.08, rows: 1 });
       }
       if (random() < shoots * 0.055 * full) {
-        const l = Math.min(longest * between(0.25, 1) ** 1.3, q.y - 3.3);
-        if (l > 0.12) hang(q.x, q.y, q.z, l, { leaves: between(13, 24), size: size * 0.95, thick: 0.002, kinds });
+        const l = Math.min(longest * (0.12 + 0.88 * random() ** 2.2), q.y - 3.3); // most stay short: even lengths look like a comb
+        if (l > 0.12) hang(q.x, q.y, q.z, l, { leaves: between(13, 24), size: size * 0.95, thick: 0.002, tone });
       }
     }
     if (points.length > 3) green.stem(points, 0.0035, 0.002, { tone: 0.7, warm: 0.4 });
@@ -433,7 +433,7 @@ export function buildGrowth({ material, renderer, random, routes, footprints }) 
       if (chosen.some((o) => o.low.distanceTo(c.low) < 1.3)) continue;
       chosen.push(c);
       const length = c.curve.getLength(), long = Math.min(length * 0.7, between(1.5, 4)), middle = length * between(0.4, 0.6);
-      twine(c.curve, c.radius, middle - long / 2, middle + long / 2, { kinds: random() < 0.25 ? LEAVES.dark : LEAVES.ivy, longest: between(0.5, 1.9) });
+      twine(c.curve, c.radius, middle - long / 2, middle + long / 2, { tone: GROWTH.above * between(0.5, 1.05), longest: between(0.5, 1.9) });
     }
   }
   // Over two of the lamps: along the beam beside a strip and over the end of its housing, never across its face
