@@ -175,11 +175,11 @@ export function pack(radii) {
   return { slots: out, size };
 }
 
-/** Point and direction s metres along a settled cable. */
+/** Point and direction s metres along a settled cable, or at its end. */
 export function along(points, s) {
   for (let k = 0; k < points.length - 3; k += 3) {
     const d = [points[k + 3] - points[k], points[k + 4] - points[k + 1], points[k + 5] - points[k + 2]], l = Math.hypot(...d);
-    if (s <= l || k === points.length - 6) return { at: add([points[k], points[k + 1], points[k + 2]], d, s / l), way: unit(d) };
+    if (s <= l || k === points.length - 6) return { at: add([points[k], points[k + 1], points[k + 2]], d, Math.min(1, s / l)), way: unit(d) };
     s -= l;
   }
 }

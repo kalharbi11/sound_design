@@ -3,9 +3,9 @@ import { add, cross, frame, unit } from './overhead-rope.js';
 
 // Turns the paths of cables into shapes, and says what cables, metal and clear tubing are made of.
 
-const FINE = 0.001; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
+const FINE = 0.0011; // how far a bend may differ from a true curve, per metre above the eye; smaller is rounder and costs more triangles
 const LONGEST = 0.5; // metres between two rings: light and haze are worked out per ring
-const DIM = { z: -4, coarser: 1.7 }; // the far half is dark: high up there, both may be this much longer
+const DIM = { z: -3, coarser: 2 }; // the far half is dark: high up there, both may be this much longer
 const LAYOUT = [['position', 3], ['normal', 3], ['uv', 2], ['paint', 3], ['look', 3]], EACH = 14;
 export const KIND = { plain: 0, ribbed: 1, /* plus the metres between two ribs */ braided: 2, ribbon: 3, duct: 4 };
 
@@ -33,7 +33,7 @@ export function sculptor() {
 
   /** A cable along a path from settle(). flat: [half width, half thickness] for ribbon. fine: instead of FINE, in metres. */
   const tube = ({ points: p, press }, { radius, color, kind = 0, shine = 0.3, sides, flat, twist = 0, fine, from = 0, side: start, open = 1 }) => {
-    sides ??= radius > 0.024 ? 9 : radius > 0.014 ? 7 : radius > 0.0105 ? 6 : radius > 0.0072 ? 5 : 4;
+    sides ??= radius > 0.024 ? 8 : radius > 0.016 ? 7 : radius > 0.0105 ? 6 : radius > 0.0072 ? 5 : 4;
     const seam = kind === KIND.braided || kind === KIND.duct, n = flat ? 4 : sides + (seam ? 1 : 0), end = p.length - 3;
     const tangent = (k) => unit([p[Math.min(k + 3, end)] - p[Math.max(k - 3, 0)], p[Math.min(k + 3, end) + 1] - p[Math.max(k - 3, 0) + 1], p[Math.min(k + 3, end) + 2] - p[Math.max(k - 3, 0) + 2]]);
     let t = tangent(0), side = start ?? frame(t)[0], s = from, rings = 0;
