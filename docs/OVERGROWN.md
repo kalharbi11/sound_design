@@ -58,3 +58,31 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 Ask for the two or three places you are working on, not all of them.
 
 ## How it is made
+
+### Growth
+Where things grow is in `src/growth.js`; how they are drawn is in the four files beside it.
+
+- **Floor and walls** (`src/growth-map.js`, `src/ground.js`): cracks, soil, moss, damp and the darkness under plants are painted into
+  pictures once, at load. The cracks grow from slab corners, joints and doorways, branch, and get thinner towards their ends. The
+  shader reads the pictures and adds the texture of sand, soil and pores.
+- **Broken floor** (`src/growth-rubble.js`): slab pieces lifted over a low heap of rubble and sand. One large place under the first
+  pointed lamp on the left, a smaller one past the middle. Nobody bumps into them; the heap is at most 0.2 m high.
+- **Plants** (`src/growth-plants.js`): scanned weeds, ferns and grass, and ivy built leaf by leaf along cables and walls. All of it is
+  put together into one mesh per part of the hall, so it costs few draws.
+- **Vines on cables** pick their own: long cables that hang near a lamp, not close to each other. They work with any `routes`.
+
+Numbers to tune:
+
+| Number | Where | What |
+|---|---|---|
+| `GROWTH.amount` | `src/growth.js` | All the plants: 0 = none, 1 = as designed, 1.5 = half as much again (then over the triangle limit) |
+| `GROWTH.cracks`, `GROWTH.cables`, `GROWTH.mostVines` | `src/growth.js` | How many cracks; the share of cables with a vine, and the most there may be |
+| `GROWTH.pale`, `GROWTH.color`, `GROWTH.above` | `src/growth.js` | How light and how green the leaves are; the last is for those near the lamps |
+| `BROKEN` | `src/growth.js` | The broken places: where, how large, how high |
+| `SURFACE` | `src/ground.js` | How strong cracks, damp, moss, dust and pores show |
+
+The leaves' soft edges must not make the canvas see-through, or the page shines through as white dots. The blending set in
+`src/growth-plants.js` takes care of that; keep it if the material changes.
+
+The files in `public/growth/`: `leaves.webp` (all leaves on one sheet), `ground.webp` (four grey textures: rubble, soil, pores, dirt)
+and `plants.glb` (the scanned plants with far fewer triangles).
