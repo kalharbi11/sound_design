@@ -8,18 +8,18 @@ import { COUNTER_WINDOW, PANELS, PRINT } from './corner-print.js';
 
 // kind: 0 plastic, 1 wood, 2 rough paint, 3 brushed metal, 4 cloth, 5 gives light, 6 rubber. sheen: how much it mirrors, blur: how softly
 const FINISHES = {
-  black: { color: [0.045, 0.046, 0.05], sheen: 1, blur: 0.16 },
-  dark: { color: [0.075, 0.075, 0.078], sheen: 0.8, blur: 0.22 },
+  black: { color: [0.06, 0.061, 0.066], sheen: 1, blur: 0.16 },
+  dark: { color: [0.1, 0.1, 0.104], sheen: 0.8, blur: 0.22 },
   grey: { color: [0.2, 0.205, 0.2], sheen: 0.8, blur: 0.25 },
   beige: { color: [0.42, 0.375, 0.275], sheen: 0.8, blur: 0.25 },
   cream: { color: [0.5, 0.47, 0.38], sheen: 1, blur: 0.16 },
   wood: { color: [0.15, 0.085, 0.05], sheen: 1.1, blur: 0.14, kind: 1 },
   crate: { color: [0.3, 0.215, 0.125], sheen: 0, blur: 0.4, kind: 1 },
-  steel: { color: [0.13, 0.145, 0.14], sheen: 1.1, blur: 0.2, kind: 2 },
+  steel: { color: [0.16, 0.18, 0.172], sheen: 1.1, blur: 0.2, kind: 2 },
   blue: { color: [0.105, 0.145, 0.165], sheen: 1.1, blur: 0.2, kind: 2 },
   green: { color: [0.13, 0.17, 0.125], sheen: 1.1, blur: 0.2, kind: 2 },
-  crackle: { color: [0.04, 0.04, 0.042], sheen: 0.8, blur: 0.3, kind: 2 },
-  metal: { color: [0.36, 0.36, 0.35], sheen: 1.8, blur: 0.12, kind: 3 },
+  crackle: { color: [0.055, 0.055, 0.058], sheen: 0.8, blur: 0.3, kind: 2 },
+  metal: { color: [0.46, 0.46, 0.45], sheen: 1.8, blur: 0.12, kind: 3 },
   chrome: { color: [0.42, 0.42, 0.42], sheen: 2.5, blur: 0.04 },
   brass: { color: [0.42, 0.31, 0.15], sheen: 2, blur: 0.1, kind: 3 },
   bakelite: { color: [0.022, 0.02, 0.02], sheen: 1.6, blur: 0.07 },

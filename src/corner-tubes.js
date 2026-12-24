@@ -15,8 +15,8 @@ const FOLDER = 'corner/videos/';
 const FILES = 4;            // how many different videos and pictures can be on at once
 const WATCH = 19;           // metres from the corner within which the videos run
 const LOOKS = 4;            // times a second a video is looked at, for the colour of the light it gives
-const BRIGHT = 1.35;        // of a white screen
-const HALO = 0.35;          // glow around each screen in the haze
+const BRIGHT = 1.0;         // of a white screen
+const HALO = 0.2;           // glow around each screen in the haze
 const COLOR = 0.45;         // how much of a video's own colour is left, 0 = none
 const EVENTS = [14, 45];    // seconds between two hiccups of one screen (a roll, a tear), far away; closer by it's a third
 const DARK = [5, 11];       // seconds between two screens going dark, once the visitor is close
@@ -65,15 +65,15 @@ const head = /* glsl */`
   }
   // Snow: specks in lines, thicker and thinner in slow bands
   float snow(vec2 q, float seed) {
-    vec2 grid = vec2(230.0, 170.0) * vec2(vGlass.x / 0.5, vGlass.y / 0.4);
-    grid = max(grid * 0.75, vec2(70.0, 54.0));
+    vec2 grid = floor(vec2(136.0, 100.0) * sqrt(vGlass.xy / vec2(0.5, 0.39)));
     float tick = floor(uTime * mix(22.0, 1.5, uNow.x)), wide = max(fwidth(q.x * grid.x), fwidth(q.y * grid.y));
     vec2 cell = floor(q * grid);
     float a = hash(cell + fract(tick * 0.37) * 91.0 + seed * 17.0), b = hash(cell + vec2(1.0, 0.0) + fract(tick * 0.37) * 91.0 + seed * 17.0);
     float speck = mix(a, b, 0.45);
-    speck = smoothstep(0.32, 0.92, speck);
+    speck = smoothstep(0.42, 0.85, speck);
     float bands = wave(0.13 + seed, q.y * 0.35 - uTime * 0.021) * 0.8 + wave(0.53 + seed, q.y * 1.7 - uTime * 0.05) * 0.4;
-    return mix(0.36, speck, clearly(wide)) * (0.35 + 1.25 * bands);
+    speck = 0.36 + (speck - 0.36) / max(1.0, wide * 1.3); // far away many specks share a pixel, which evens them out
+    return speck * (0.3 + 1.35 * bands * bands);
   }
   float figure(float digit, vec2 at) { // one printed figure; at: 0-1 across its place
     vec4 d = ${vec4(PRINT.digits)};
@@ -92,7 +92,10 @@ const surface = /* glsl */`
   // Going dark, the picture falls together into a line
   float flat2 = plain ? 1.0 : max(on * on, 0.004);
   q.y = 0.5 + (q.y - 0.5) / flat2;
-  if (q.y < 0.0 || q.y > 1.0 || q.x < 0.0 || q.x > 1.0) inside = 0.0;
+  if (!plain) { // the picture ends softly, just inside the glass
+    vec2 hem = min(q, 1.0 - q) / (0.012 + 1.5 * fwidth(q));
+    inside *= smoothstep(0.0, 1.0, hem.x) * smoothstep(0.0, 1.0, hem.y);
+  }
   float power = plain ? on : on * mix(3.0, 1.0, on);
 
   float lines = clamp(vGlass.y * 420.0, 60.0, 190.0), row = q.y * lines, thick = fwidth(row);
@@ -112,7 +115,7 @@ const surface = /* glsl */`
     b = b * b * (0.55 + 0.45 * mix(0.5, fine, clearly(fwidth(y * 20.0)))) + 0.25 * smoothstep(0.55, 0.8, wave(0.3 + seed, y * 0.6));
     picture = bleed = vec3(b * (0.8 + 0.4 * wave(r.x * 0.3 + seed, y * 0.2)) + 0.06 * snow(r, seed));
   } else if (what < 3.5) { // on, but empty
-    float uneven = 0.72 + 0.5 * wave(r.x * 0.35 + seed, r.y * 0.3) - 0.45 * dot(c, c) * 2.4;
+    float uneven = 0.5 + 0.75 * wave(r.x * 0.45 + seed, r.y * 0.4) - 0.9 * dot(c, c);
     float hum = 0.9 + 0.1 * smoothstep(0.0, 0.25, abs(fract(r.y * 0.8 + uTime * 0.045) - 0.5));
     picture = bleed = vec3(uneven * hum * 1.12);
   } else if (what < 4.5) { // a trace
@@ -168,7 +171,7 @@ const surface = /* glsl */`
   }
   float edge = plain ? 1.0 : 1.0 - 0.55 * smoothstep(0.1, 0.55, dot(c, c));
   // Bright parts bleed inside the glass, a little past the picture's edge
-  emit = (picture * inside * edge * 0.9 + bleed * (plain ? 0.0 : 0.13)) * vTint.rgb * power * ${BRIGHT.toFixed(2)};
+  emit = (picture * inside * edge * 0.9 + bleed * (plain ? 0.0 : 0.07)) * vTint.rgb * power * ${BRIGHT.toFixed(2)};
   float dust = texture2D(uGrain, vPos.xy * 1.3 + vPos.z).r * (0.4 + 0.6 * texture2D(uGrain, vPos.zy * 0.7 + vPos.x).b), low = smoothstep(0.35, 0.0, vUv.y);
   emit += vTint.rgb * dot(bleed, vec3(0.33)) * power * dust * 0.05;            // dust on the glass, lit from behind
   albedo = 0.012 + 0.05 * dust + 0.03 * low * dust;
@@ -260,7 +263,7 @@ export function buildTubes({ material, random, faces, glass, sheet }) {
   // ---- The files. Nothing loads before the visitor has entered.
   const files = names.slice(0, FILES).map((name) => ({ name, ready: false, failed: false }));
   const failed = (file, why) => { if (file.failed) return; file.failed = true; file.ready = false; console.warn(`${file.name} does not play, so its screens show snow.`, why?.message ?? ''); };
-  const settle = (texture) => Object.assign(texture, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+  const settle = (texture) => Object.assign(texture, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, needsUpdate: true });
   let watching = false, seen = 0;
   const run = (file) => {
     if (!file.video || file.failed) return;

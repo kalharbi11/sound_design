@@ -6,9 +6,9 @@ import { CORNER } from './plan.js';
 // src/corner-tubes.js works out from what the screens show.
 
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
-const LIGHT = 2.6;   // light reaching floor, walls, cables and plants
-const GLOSS = 9;     // their reflection, mostly on the floor
-const HAZE = 7;      // light hanging in the haze in front of them
+const LIGHT = 13;    // light reaching floor, walls, cables and plants
+const GLOSS = 22;    // their reflection, mostly on the floor
+const HAZE = 3.8;     // light hanging in the haze in front of them
 const REACH = 17;    // metres from the corner where it has faded to nothing, so the rest of the hall can skip it
 // -------------------------------------------------------------------------------------------------------------------
 

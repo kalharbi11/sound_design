@@ -13,7 +13,7 @@ import { CORNER, randomizer } from './plan.js';
 // corner-light.js for the pile itself, screens.js for everything else.
 
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
-const GLOW = 2.4;    // light the screens throw on the pile
+const GLOW = 14;     // light the screens throw on the pile
 const DUST = 0.5;    // on everything that faces up
 const WEAR = 1;      // rubbed edges and scratches
 // -------------------------------------------------------------------------------------------------------------------
