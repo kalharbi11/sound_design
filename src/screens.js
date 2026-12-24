@@ -8,7 +8,8 @@ import { CORNER } from './plan.js';
 // ---- Numbers to tune ----------------------------------------------------------------------------------------------
 const LIGHT = 13;    // light reaching floor, walls, cables and plants
 const GLOSS = 22;    // their reflection, mostly on the floor
-const HAZE = 3.8;     // light hanging in the haze in front of them
+const HAZE = 2.6;    // light hanging in the haze in front of them, close by
+const FAR = 3;       // times as much from across the hall, where eyes have got used to the dark
 const REACH = 17;    // metres from the corner where it has faded to nothing, so the rest of the hall can skip it
 // -------------------------------------------------------------------------------------------------------------------
 
@@ -18,12 +19,17 @@ export const screenUniforms = {
   uScreenAt: { value: Array.from({ length: LIGHTS }, () => new Vector4(CORNER.x + 1, 1, CORNER.z + 1, 0.3)) }, // w: how big it is, squared
   uScreenAim: { value: Array.from({ length: LIGHTS }, () => new Vector3(0.7, 0, 0.7)) },
   uScreenGlow: { value: Array.from({ length: LIGHTS }, () => new Vector3()) }, // colour times strength
+  uScreenAir: { value: 1 }, // see FAR
 };
+
+/** How much stronger the screens glow in the haze for someone this many metres from the corner */
+export const farGlow = (distance) => { const t = Math.min(1, Math.max(0, (distance - 7) / 15)); return 1 + (FAR - 1) * t * t * (3 - 2 * t); };
 
 export const screenLight = /* glsl */`
   uniform vec4 uScreenAt[${LIGHTS}];
   uniform vec3 uScreenAim[${LIGHTS}];
   uniform vec3 uScreenGlow[${LIGHTS}];
+  uniform float uScreenAir;
   const vec3 PILE = vec3(${f(CORNER.x + 1.6)}, 1.5, ${f(CORNER.z + 1.6)});
 
   // Coloured light reaching a surface at p from the screens. soft: see facing()
@@ -71,6 +77,6 @@ export const screenLight = /* glsl */`
       float ahead = 0.35 + 0.65 * dot(at, uScreenAim[i]) / sqrt(dot(at, at) + uScreenAt[i].w);
       sum += uScreenGlow[i] * (max(ahead, 0.05) * (atan((len + B) / h) - atan(B / h)) / h * exp(-SIGMA * (near + h)));
     }
-    return sum * ${f(HAZE)} * (1.0 - far) * (1.0 - far);
+    return sum * uScreenAir * ${f(HAZE)} * (1.0 - far) * (1.0 - far);
   }
 `;

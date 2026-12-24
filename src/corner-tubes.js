@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { GRIDS, SCREENS } from './corner-screens.js';
 import { PRINT } from './corner-print.js';
-import { LIGHTS, screenUniforms } from './screens.js';
+import { farGlow, LIGHTS, screenUniforms } from './screens.js';
 import { gallery } from './zones.js';
 
 // The glass of every screen in the corner: what each shows, the videos behind them, and the light they give.
@@ -50,6 +50,7 @@ const head = /* glsl */`
   flat varying vec4 vGlass;
   uniform sampler2D uSheet;
   uniform sampler2D ${Array.from({ length: FILES }, (_, i) => `uFile${i}`).join(', ')};
+  uniform float uAir;    // brighter from far away, see FAR in src/screens.js
   uniform vec4 uNow;     // still picture 0-1, visitor's distance in metres, nearness 0-1, 1 = show the numbers
 
   // Fades detail that is finer than the pixels instead of letting it shimmer
@@ -171,7 +172,7 @@ const surface = /* glsl */`
   }
   float edge = plain ? 1.0 : 1.0 - 0.55 * smoothstep(0.1, 0.55, dot(c, c));
   // Bright parts bleed inside the glass, a little past the picture's edge
-  emit = (picture * inside * edge * 0.9 + bleed * (plain ? 0.0 : 0.07)) * vTint.rgb * power * ${BRIGHT.toFixed(2)};
+  emit = (picture * inside * edge * 0.9 + bleed * (plain ? 0.0 : 0.07)) * vTint.rgb * power * uAir * ${BRIGHT.toFixed(2)};
   float dust = texture2D(uGrain, vPos.xy * 1.3 + vPos.z).r * (0.4 + 0.6 * texture2D(uGrain, vPos.zy * 0.7 + vPos.x).b), low = smoothstep(0.35, 0.0, vUv.y);
   emit += vTint.rgb * dot(bleed, vec3(0.33)) * power * dust * 0.05;            // dust on the glass, lit from behind
   albedo = 0.012 + 0.05 * dust + 0.03 * low * dust;
@@ -185,11 +186,11 @@ const surface = /* glsl */`
 // The glow around each screen in the haze: a soft patch that always faces the visitor
 const halo = (count) => ({
   glows: true,
-  attributes: `attribute float screen; attribute vec4 at; attribute vec3 out2; uniform vec3 uGlow[${count}]; flat varying vec3 vGlow;`,
+  attributes: `attribute float screen; attribute vec4 at; attribute vec3 out2; uniform vec3 uGlow[${count}]; uniform float uAir; flat varying vec3 vGlow;`,
   vertex: /* glsl */`
     vec3 look = normalize(cameraPosition - at.xyz), across = normalize(cross(vec3(0.0, 1.0, 0.0), look)), high = cross(look, across);
     p = vec4(at.xyz + look * 0.22 + (across * position.x + high * position.y) * at.w, 1.0);
-    vGlow = uGlow[int(screen + 0.5)] * smoothstep(-0.1, 0.9, dot(look, out2));
+    vGlow = uGlow[int(screen + 0.5)] * uAir * uAir * smoothstep(-0.1, 0.9, dot(look, out2));
   `,
   head: /* glsl */`
     flat varying vec3 vGlow;
@@ -228,7 +229,7 @@ export function buildTubes({ material, random, faces, glass, sheet }) {
   const uniforms = {
     uShow: vectors(() => new Vector4()), uTint: vectors(() => new Vector4()), uPart: vectors(() => new Vector4(0, 0, 1, 0)), uPart2: vectors((s, i) => new Vector4(0, 1, 0, seeds[i])),
     uGlass: vectors(({ face }, i) => new Vector4(face.w, face.h, i + 1, face.round ? 1 : 0)),
-    uGlow: vectors(() => new Vector3()), uSheet: { value: sheet },
+    uGlow: vectors(() => new Vector3()), uAir: { value: 1 }, uSheet: { value: sheet },
     uNow: { value: new Vector4(still ? 1 : 0, 40, 0, new URLSearchParams(location.search).has('screens') ? 1 : 0) },
     ...Object.fromEntries(Array.from({ length: FILES }, (_, i) => [`uFile${i}`, { value: empty }])),
   };
@@ -336,8 +337,11 @@ export function buildTubes({ material, random, faces, glass, sheet }) {
 
   // ---- Every frame
   let outage = between(...DARK), page;
-  const update = (time, dt) => {
+  const update = (time, dt, eye) => {
     seen = performance.now();
+    const far = farGlow(Math.hypot(eye.x - faces.home.x, eye.z - faces.home.z));
+    screenUniforms.uScreenAir.value = far;
+    uniforms.uAir.value = Math.sqrt(far);
     const { distance, nearness: near } = gallery.state;
     page ??= document.getElementById('viewer');
     const watch = gallery.state.entered && distance < WATCH && !document.hidden && !page?.open;
@@ -409,5 +413,5 @@ export function buildTubes({ material, random, faces, glass, sheet }) {
   const glows = new Mesh(patches, material({ ...halo(count), uniforms }));
   glows.frustumCulled = false;
   glows.renderOrder = 5;
-  return { meshes: [tubes, glows], glow: uniforms.uGlow, files, update };
+  return { meshes: [tubes, glows], glow: uniforms.uGlow, update };
 }

@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Int8BufferAttribute, Matrix4, Mesh, Quaternion, Euler, Uint8BufferAttribute, Vector3 } from 'three';
 import { kit } from './corner-kit.js';
-import { hull, litBy } from './corner-light.js';
+import { hit, hull, inside, litBy } from './corner-light.js';
 import { PILE } from './corner-pile.js';
 import { printedSheet } from './corner-print.js';
 import { paint, SETS } from './corner-sets.js';
@@ -24,7 +24,7 @@ const things = PILE.map(({ set, at: [x, y, z], turn: [ry, rx, rz], ...more }) =>
   // Its size as it stands: one lying on its side is as wide as it was high
   const lying = new Matrix4().makeRotationFromEuler(new Euler(rx * RAD, 0, rz * RAD, 'YXZ')).elements, size = SETS[set].size;
   const [w, h, d] = [0, 1, 2].map((row) => size.reduce((sum, s, i) => sum + Math.abs(lying[i * 4 + row]) * s, 0));
-  return { set, more, matrix, x: CORNER.x + x, y, z: CORNER.z + z, w, h, d, turn: ry * RAD };
+  return { set, more, matrix, x: CORNER.x + x, y, z: CORNER.z + z, w, h, d, turn: ry * RAD, tip: rx };
 });
 const standing = things.filter((t) => t.y - t.h / 2 < 0.05);
 const corners = ({ x, z, w, d, turn }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * w / 2 * Math.cos(turn) + b * d / 2 * Math.sin(turn), z - a * w / 2 * Math.sin(turn) + b * d / 2 * Math.cos(turn)]);
@@ -145,13 +145,71 @@ const skin = {
   `,
 };
 
+// ---- What the other parts get ------------------------------------------------------------------------------------------
+const COMING = new Vector3(CORNER.x + 1.45, 5.5, CORNER.z + 1.2); // where the cables from the ceiling part (TRUNK in src/overhead.js)
+const LOOKING = new Vector3(CORNER.x + 6, 1.65, CORNER.z + 6);    // and where the visitor sees them from
+const PLUGS = 16;
+const blocked = (from, to, hulls) => hulls.some((b) => hit(b, from.x, from.y, from.z, to.x - from.x, to.y - from.y, to.z - from.z) <= 1);
+
+/** The sockets worth a cable from above: free, and with a way there that keeps off the screens. The highest first. */
+function reachable(all, faces) {
+  const hulls = things.map((thing) => thing.hulls), every = hulls.flat(), between = new Vector3(), ray = new Vector3(), on = new Vector3();
+  const rated = all.map((socket) => {
+    const { at, out, thing } = socket, start = at.clone().addScaledVector(out, 0.03), free = at.clone().addScaledVector(out, 0.2);
+    if (free.x < CORNER.x + 0.03 || free.z < CORNER.z + 0.03 || blocked(start, free, every)) return null;
+    let bad = blocked(free, COMING, every) ? 1.5 : 0;
+    for (let i = 1; i <= 10; i++) { // does the cable hang in front of a screen here?
+      ray.subVectors(between.lerpVectors(free, COMING, i / 11), LOOKING);
+      for (const { at: middle, out: facing, right, up, w, h } of faces) {
+        const t = on.subVectors(middle, LOOKING).dot(facing) / ray.dot(facing);
+        if (!(t > 1)) continue;
+        on.copy(LOOKING).addScaledVector(ray, t).sub(middle);
+        if (Math.abs(on.dot(right)) < w / 2 && Math.abs(on.dot(up)) < h / 2) bad += 0.5;
+      }
+    }
+    return { at, out, thing, bad: bad - at.y * 0.12 };
+  }).filter(Boolean).sort((a, b) => a.bad - b.bad);
+  const used = new Map();
+  return rated.filter(({ thing }) => { const n = used.get(thing) ?? 0; used.set(thing, n + 1); return n < 2; }).slice(0, PLUGS).map(({ at, out }) => ({ at, out }));
+}
+
+/** The free part of each top where a plant could sit */
+function tops() {
+  const list = [], N = 8, p = new Vector3(), up = new Vector3();
+  things.forEach((thing) => {
+    if (Math.abs(thing.tip) > 45) return; // its screen is on top
+    const base = { rack: 'base', crate: 'base', trolley: 'base' }[thing.set], kind = base ?? (['console', 'table', 'plastic', 'cube', 'portable', 'computer', 'studio', 'tiny'].includes(thing.set) ? 'set' : 'instrument');
+    const lying = Math.abs(thing.h - SETS[thing.set].size[1]) > 0.02, box = thing.hulls[0], c = Math.cos(thing.turn), s = Math.sin(thing.turn);
+    // Only the cabinet of a television is flat on top; the tube's back slopes down behind it
+    const deep = lying ? thing.d : box[14] * 2, middle = lying ? 0 : (box[0] - thing.x) * s + (box[2] - thing.z) * c, top = thing.y + thing.h / 2;
+    const at = (u, v) => p.set(thing.x + u * c + v * s, top, thing.z - u * s + v * c);
+    const free = Array.from({ length: N }, (_, j) => Array.from({ length: N }, (_, i) => {
+      at(((i + 0.5) / N - 0.5) * thing.w, middle + ((j + 0.5) / N - 0.5) * deep);
+      up.copy(p).setY(top + 0.28); p.y += 0.035;
+      return !things.some((other) => other !== thing && (blocked(p, up, other.hulls) || other.hulls.some((b) => inside(b, p))));
+    }));
+    let best = null; // the largest free rectangle
+    for (let i0 = 0; i0 < N; i0++) for (let j0 = 0; j0 < N; j0++) for (let i1 = i0; i1 < N; i1++) for (let j1 = j0; j1 < N; j1++) {
+      const w = (i1 - i0 + 1) * thing.w / N, d = (j1 - j0 + 1) * deep / N, score = w * d * Math.min(1, Math.min(w, d) / 0.12);
+      if (best && score <= best.score) continue;
+      let all = true;
+      for (let j = j0; j <= j1 && all; j++) for (let i = i0; i <= i1; i++) if (!free[j][i]) { all = false; break; }
+      if (all) best = { score, w, d, u: ((i0 + i1 + 1) / 2 / N - 0.5) * thing.w, v: middle + ((j0 + j1 + 1) / 2 / N - 0.5) * deep };
+    }
+    if (!best || best.w * best.d < 0.018 || Math.min(best.w, best.d) < 0.07) return;
+    const { x, y, z } = at(best.u, best.v);
+    list.push({ x, y, z, width: best.w, depth: best.d, turn: thing.turn, kind });
+  });
+  return list;
+}
+
 /**
  * Returns {
  *   meshes, update(time, dt, eye),
  *   sockets: [{ at, out }] where cables from the ceiling plug in: the point and the direction it faces (Vector3)
  *   footprints: [{ x, z, width, depth, turn }] what stands on the floor, for its shadow and the weeds around it (turn in radians)
- *   ledges: [{ x, y, z, width, depth, turn, kind }] free places on top of things where a plant could sit: the middle of each.
- *     kind: 'set', 'instrument' or 'base'
+ *   ledges: [{ x, y, z, width, depth, turn, kind }] flat tops where plants can sit, without what stands on them: the middle of
+ *     each, its size, turn in radians. kind: 'set', 'instrument' or 'base'
  * }
  */
 export function buildCorner({ material, renderer, random }) {
@@ -176,8 +234,6 @@ export function buildCorner({ material, renderer, random }) {
   const tubes = buildTubes({ material, random, faces, glass: k.glass, sheet });
 
   const { position, normal, uv, flow, color, finish, index } = k.out;
-  const { which, much, open } = litBy(k.out, things, faces);
-  open.forEach((v, i) => { color[i * 4 + 3] *= v; });
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new Int8BufferAttribute(normal.map((v) => v * 127), 3, true));
@@ -185,10 +241,18 @@ export function buildCorner({ material, renderer, random }) {
   geometry.setAttribute('flow', new Float32BufferAttribute(flow, 2));
   geometry.setAttribute('color', new Uint8BufferAttribute(color, 4, true));
   geometry.setAttribute('finish', new Uint8BufferAttribute(finish, 4, true));
-  geometry.setAttribute('which', new BufferAttribute(which, 4));
-  geometry.setAttribute('much', new BufferAttribute(much, 4, true));
+  const count = position.length / 3, which = new BufferAttribute(new Uint8Array(count * 4), 4), much = new BufferAttribute(new Uint8Array(count * 4), 4, true);
+  geometry.setAttribute('which', which);
+  geometry.setAttribute('much', much);
   geometry.setIndex(index);
-  const count = faces.length, sized = (text) => text.replaceAll('COUNT_FACES', count);
+  // Its light is worked out one thing per frame, while the visitor is still far away
+  const shade = geometry.attributes.color, light = litBy(k.out, things, faces, { which: which.array, much: much.array, shut(i, v) { shade.array[i * 4 + 3] = color[i * 4 + 3] * v; } });
+  let dark = true;
+  const update = (...frame) => {
+    if (dark && light.next().done) { dark = false; which.needsUpdate = much.needsUpdate = shade.needsUpdate = true; }
+    tubes.update(...frame);
+  };
+  const sized = (text) => text.replaceAll('COUNT_FACES', faces.length);
   const body = material({
     ...skin, attributes: sized(skin.attributes),
     uniforms: { uGlow: tubes.glow, uFace: { value: faces.map((face) => face.at) }, uSheet: { value: sheet } },
@@ -196,7 +260,8 @@ export function buildCorner({ material, renderer, random }) {
   body.defines.OWN_SCREENS = 1;
 
   return {
-    meshes: [new Mesh(geometry, body), ...tubes.meshes], update: tubes.update, files: tubes.files,
-    sockets, footprints: standing.map(({ x, z, w, d, turn }) => ({ x, z, width: w, depth: d, turn })), ledges: [],
+    meshes: [new Mesh(geometry, body), ...tubes.meshes], update,
+    sockets: reachable(sockets, faces), ledges: tops(),
+    footprints: standing.map(({ x, z, w, d, turn }) => ({ x, z, width: w, depth: d, turn })),
   };
 }
