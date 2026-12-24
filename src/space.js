@@ -2,9 +2,9 @@ import {
   BoxGeometry, BufferGeometry, CircleGeometry, Color, CylinderGeometry, Float32BufferAttribute, FogExp2, HemisphereLight, InstancedMesh,
   Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3,
 } from 'three';
-import { blocks, buildCorner } from './corner.js';
+import { blocks as cornerBlocks, buildCorner } from './corner.js';
 import { shell } from './ground.js';
-import { buildGrowth } from './growth.js';
+import { blocks as bushes, buildGrowth } from './growth.js';
 import { buildOverhead } from './overhead.js';
 import { buildPanels, layout, metalParts, PANEL } from './panels.js';
 import { DOOR, DOWN, GRID, HAZE, NICHE, NICHE_LIGHT, randomizer, ROOM, STRIP, TILE } from './plan.js';
@@ -147,7 +147,7 @@ export default {
   room: { ...ROOM, niches: NICHE, door: DOOR },
   start: { x: 0, z: 15 },
   panels: PLACES.panels,
-  blocks, // things to bump into: { x, z, width, depth }
+  blocks: [...cornerBlocks, ...bushes], // things to bump into: { x, z, width, depth }
   exposure: EXPOSURE,
   build({ scene, renderer, camera }) {
     // For ordinary materials added later; the room itself works out its own haze.
