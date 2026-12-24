@@ -87,16 +87,28 @@ Made in code when the page loads, about a third of a second. No files to downloa
 - **Triangles.** `FINE` in `src/overhead-mesh.js` trades roundness for triangles: 335k in all with the stand-in corner, 2 draws.
 
 ### Growth
-Where things grow is in `src/growth.js`; how they are drawn is in the four files beside it.
+Where things grow is in `src/growth.js`; how each kind is put together is in `src/growth-forms.js`; how it is drawn is in
+`src/growth-map.js`, `src/growth-rubble.js` and `src/growth-plants.js`. The pile in the corner has its own rules in `src/growth-pile.js`.
 
 - **Floor and walls** (`src/growth-map.js`, `src/ground.js`): cracks, soil, moss, damp and the darkness under plants are painted into
   pictures once, at load. The cracks grow from slab corners, joints and doorways, branch, and get thinner towards their ends. The
   shader reads the pictures and adds the texture of sand, soil and pores.
-- **Broken floor** (`src/growth-rubble.js`): slab pieces lifted over a low heap of rubble and sand. One large place under the first
-  pointed lamp on the left, a smaller one past the middle. Nobody bumps into them; the heap is at most 0.2 m high.
-- **Plants** (`src/growth-plants.js`): scanned weeds, ferns and grass, and ivy built leaf by leaf along cables and walls. All of it is
-  put together into one mesh per part of the hall, so it costs few draws.
-- **Vines on cables** pick their own: long cables that hang near a lamp, not close to each other. They work with any `routes`.
+- **Broken floor** (`src/growth-rubble.js`): slab pieces lifted over a low heap of soil and sand. One large place under the left
+  pointed lamp, a smaller one past the middle. Visitors walk through heaps, mounds and bushes: they are not in `blocks`.
+- **Green on the floor**: banks along the walls, islands under the lamps, bushes from knee to head high. They stand where light falls,
+  because green in the dark can't be seen. Move a pointed lamp (`DOWN` in `src/plan.js`) and its island has to follow by hand.
+- **From above**: curtains of ivy from beams and pipes, vines on some cables, ivy over three strip housings and two pointed lamps
+  (never across the bright side). The vines pick long cables that hang near a lamp and not close to each other, so they work with
+  any `routes`. Nothing hangs below 2.4 m, except along a wall or on the pile.
+- **On the pile**: works with any `ledges` and `footprints`. Tops with free space get moss, grass and dead leaves; three get a lot, with
+  ferns. Ivy goes over the sides and the back. A set looks along its own +z, turned by `turn`; if that side faces a wall, the side
+  facing the hall counts as its front. A front only gets a few short shoots at its outer edges.
+- **Leaves**: the insides of bushes, banks and curtains are pictures of many leaves, the edges are single leaves. That gives fullness
+  for few triangles.
+- **Light**: leaves make up for part of the dark (`lift`), so they show in dim places without turning white beside a lamp. `DAYLIGHT`
+  is soft light from gaps in the roof. Only floor, walls and leaves catch it, not cables or the pile.
+- **Drawn by area**: one mesh for each part of the hall. What is out of view or beyond `far` isn't drawn, and small weeds in the other
+  half are left out beyond `close`. In all about 315,000 triangles, at most about 290,000 from one place, 16 draws.
 
 Numbers to tune:
 
@@ -105,11 +117,14 @@ Numbers to tune:
 | `GROWTH.amount` | `src/growth.js` | All the plants: 0 = none, 1 = as designed, 1.5 = half as much again (then over the triangle limit) |
 | `GROWTH.cracks`, `GROWTH.cables`, `GROWTH.mostVines` | `src/growth.js` | How many cracks; the share of cables with a vine, and the most there may be |
 | `GROWTH.pale`, `GROWTH.color`, `GROWTH.above` | `src/growth.js` | How light and how green the leaves are; the last is for those near the lamps |
-| `BROKEN` | `src/growth.js` | The broken places: where, how large, how high |
-| `SURFACE` | `src/ground.js` | How strong cracks, damp, moss, dust and pores show |
+| `GROWTH.lift`, `GROWTH.rim`, `GROWTH.soft` | `src/growth.js` | How much they show in the dark, at their edges, and with light behind them |
+| `GROWTH.far`, `GROWTH.close` | `src/growth.js` | From how far away they are drawn |
+| `BROKEN`, `BUSHES`, `ISLANDS`, `BANKS`, `CURTAINS`, `OVER_STRIPS`, `OVER_LAMPS` | `src/growth.js` | Every place with its size: add, move or delete a line |
+| `SHARE`, `LUSH`, `ROOMY` | `src/growth-pile.js` | How many tops of the pile get something, how many a lot, and how much free space it takes |
+| `SURFACE`, `DAYLIGHT` | `src/ground.js` | How strong cracks, damp, moss, dust and pores show; where daylight falls, how wide and how strong |
 
 The leaves' soft edges must not make the canvas see-through, or the page shines through as white dots. The blending set in
 `src/growth-plants.js` takes care of that; keep it if the material changes.
 
-The files in `public/growth/`: `leaves.webp` (all leaves on one sheet), `ground.webp` (four grey textures: rubble, soil, pores, dirt)
-and `plants.glb` (the scanned plants with far fewer triangles).
+The files in `public/growth/`: `leaves.webp` (all leaves on one sheet; its bottom row is pictures of many leaves, made from the others),
+`ground.webp` (four grey textures: rubble, soil, pores, dirt) and `plants.glb` (the scanned plants with far fewer triangles).
