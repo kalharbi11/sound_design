@@ -1,7 +1,21 @@
-import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Mesh, Vector3 } from 'three';
+import { GRID, KEEP_CLEAR, ROOM } from './plan.js';
 
 // What hangs over the space: cables draped over the beams, and vent pipes in the gap above them.
 // Everything becomes one mesh. `tone` is how pale each part is.
+
+const PIPES = [
+  // High along each long wall
+  { radius: 0.45, tone: 0.3, collar: 1.65, path: [[-12.5, 6.9, 16.6], [-12.5, 6.9, -16.6]] },
+  { radius: 0.36, tone: 0.3, collar: 1.65, path: [[12.6, 10, -1.6], [12.6, 6.2, -1.6], [12.6, 6.2, -16.6]] },
+  // In the gap above the grid
+  { radius: 0.4, tone: 0.28, collar: 1.65, path: [[-13.3, 9.1, -1.65], [5, 9.1, -1.65], [5, 9.1, -16.6]] },
+  { radius: 0.09, tone: 0.2, collar: 3.3, path: [[12.95, 7.3, 16.6], [12.95, 7.3, -16.6]] },
+  { radius: 0.06, tone: 0.2, collar: 3.3, path: [[12.98, 7.05, 16.6], [12.98, 7.05, -16.6]] },
+];
+// Where cables gather: x, z, spread in metres, how many
+const CABLES = [[-1.4, 4.4, 2.4, 5], [1.8, 0.4, 2.4, 5], [-6.4, -0.5, 2.2, 4], [0.6, -5.5, 3.4, 6], [6.6, 6.4, 2, 3], [-6, 9, 1.8, 2.5], [-3, -11, 3.2, 4], [6.5, -8, 3, 4]];
+const LOWEST = 4.1; // no cable hangs lower than this
 
 function tubes() {
   const position = [], normal = [], tone = [], index = [];
@@ -70,12 +84,21 @@ function pipe(add, corners, r, shade, collar) {
   add(points, rings.filter(([s]) => s >= 0 && s <= length).sort((a, b) => a[0] - b[0]), shade, { sides: 18 });
 }
 
-export function buildOverhead({ beams, keepClear, pipes, clusters, ceiling, lowest, random }) {
+/**
+ * sockets: [{ at, out }] on the pile of screens in the corner, where cables from up here plug in (src/corner.js).
+ * Returns {
+ *   meshes, update(time, dt, eye),
+ *   routes: [{ points, radius }] every cable's path (Vector3s from one end to the other), for the vines (src/growth.js)
+ * }
+ */
+export function buildOverhead({ material, random, sockets }) {
   const { add, build } = tubes();
+  const routes = [];
+  const beams = { top: GRID.top, bottom: GRID.bottom, z: GRID.across };
   const between = (a, b) => a + (b - a) * random();
   const pick = (list) => list[Math.floor(random() * list.length)];
 
-  for (const p of pipes) pipe(add, p.path, p.radius, p.tone, p.collar);
+  for (const p of PIPES) pipe(add, p.path, p.radius, p.tone, p.collar);
 
   const thickness = () => pick([0.007, 0.007, 0.009, 0.009, 0.012, 0.012, 0.018, 0.024, 0.032, 0.042]);
   const thin = () => pick([0.006, 0.007, 0.009]);
@@ -84,8 +107,11 @@ export function buildOverhead({ beams, keepClear, pipes, clusters, ceiling, lowe
   // A cable that would run through a light is left out.
   const cable = (points, radius, options) => {
     const curve = new CatmullRomCurve3(points, false, 'centripetal');
-    const blocked = curve.getPoints(points.length * 6).some((p) => keepClear.some(([x, z, w, d, low]) => p.y > low && Math.abs(p.x - x) < w && Math.abs(p.z - z) < d));
-    if (!blocked) add(points, radius, shade(), options);
+    const blocked = curve.getPoints(points.length * 6).some((p) => KEEP_CLEAR.some(([x, z, w, d, low]) => p.y > low && Math.abs(p.x - x) < w && Math.abs(p.z - z) < d));
+    if (!blocked) {
+      add(points, radius, shade(), options);
+      routes.push({ points, radius });
+    }
     return !blocked;
   };
   const nearestBeam = (z, skip = 0) => beams.z[Math.min(beams.z.length - 1, Math.max(0,
@@ -93,12 +119,12 @@ export function buildOverhead({ beams, keepClear, pipes, clusters, ceiling, lowe
 
   // Out of the ceiling, over the beam, down its side, then whatever comes next.
   const over = (x, z, way) => [
-    new Vector3(x + between(-0.9, 0.9), ceiling + 0.1, z - way * between(0.5, 1.5)),
+    new Vector3(x + between(-0.9, 0.9), ROOM.height + 0.1, z - way * between(0.5, 1.5)),
     new Vector3(x + between(-0.2, 0.2), top + between(0.15, 0.5), z - way * between(0.3, 0.6)),
     new Vector3(x, top, z), new Vector3(x, under + 0.1, z + way * 0.17),
   ];
 
-  for (const [cx, cz, spread, amount] of clusters) {
+  for (const [cx, cz, spread, amount] of CABLES) {
     const spot = () => [cx + between(-spread, spread), nearestBeam(cz + between(-spread, spread))];
 
     // Bundles slung from one beam to another
@@ -111,7 +137,7 @@ export function buildOverhead({ beams, keepClear, pipes, clusters, ceiling, lowe
       const sag = Math.min(between(0.5, 2.7), 0.55 * Math.hypot(x1 - x0, z1 - z0)), // never a narrow hairpin
         strands = Math.round(between(2, 8));
       for (let s = 0; s < strands; s++) {
-        const drop = Math.min(sag * between(0.75, 1.2), under - lowest);
+        const drop = Math.min(sag * between(0.75, 1.2), under - LOWEST);
         const ax = x0 + between(-0.16, 0.16), bx = x1 + between(-0.16, 0.16), skew = between(0.8, 1.25);
         const points = over(ax, z0, way);
         for (let k = 1; k < 8; k++) {
@@ -157,5 +183,9 @@ export function buildOverhead({ beams, keepClear, pipes, clusters, ceiling, lowe
       cable(points, thickness(), { step: 0.12 });
     }
   }
-  return build();
+  const mesh = new Mesh(build(), material({
+    attributes: 'attribute float tone; varying float vTone;', vertex: 'vTone = tone;',
+    head: 'varying float vTone;', surface: 'albedo = vTone;',
+  }));
+  return { meshes: [mesh], update() {}, routes };
 }

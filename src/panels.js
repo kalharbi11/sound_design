@@ -1,4 +1,5 @@
 import { CanvasTexture, LinearMipmapLinearFilter, Matrix4, Mesh, PlaneGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three';
+import { f } from './shader.js';
 import { coverOf, rooms } from './works.js';
 
 // The panels set into the small rooms' walls, and the metal signs beside them and beside each room.
@@ -25,18 +26,18 @@ const METALS = {
 const up = new Vector3(0, 1, 0);
 
 /** Every panel and sign: the middle of its place on the wall, and which way is right and out of the wall. */
-export function layout(niche, wall) {
-  const half = niche.width / 2, deep = niche.depth;
+export function layout(niche, way, wall) {
+  const half = niche.width / 2, deep = niche.depth, centre = wall + (way.thick + deep) / 2; // the room starts behind the wall's thickness
   const panels = [], signs = [];
   // The rooms are listed from the start of the hall, which is at +z
   [...niche.at].sort((a, b) => b - a).forEach((mid, i) => {
     const room = rooms[i];
     if (!room) return;
-    const door = { x: wall, half, height: niche.height };
+    const door = { x: wall, inner: wall + way.thick, half: way.width / 2, height: way.height, room: half };
     const sides = {
-      left: { at: [wall + deep / 2, mid - half], right: [1, 0, 0], out: [0, 0, 1] },
+      left: { at: [centre, mid - half], right: [1, 0, 0], out: [0, 0, 1] },
       front: { at: [wall + deep, mid], right: [0, 0, 1], out: [-1, 0, 0] },
-      right: { at: [wall + deep / 2, mid + half], right: [-1, 0, 0], out: [0, 0, -1] },
+      right: { at: [centre, mid + half], right: [-1, 0, 0], out: [0, 0, -1] },
     };
     for (const [side, { at: [x, z], right, out }] of Object.entries(sides)) {
       const work = room[side];
@@ -50,7 +51,7 @@ export function layout(niche, wall) {
     }
     signs.push({
       ...ROOM_SIGN, big: true, number: i + 1, title: room.name, line: room.text, right: new Vector3(0, 0, 1), out: new Vector3(-1, 0, 0),
-      at: new Vector3(wall, ROOM_SIGN.middle, mid + half + ROOM_SIGN.gap + ROOM_SIGN.width / 2),
+      at: new Vector3(wall, ROOM_SIGN.middle, mid + door.half + ROOM_SIGN.gap + ROOM_SIGN.width / 2),
     });
   });
   return { panels, signs };
@@ -67,10 +68,14 @@ export function pointAt(panels, camera, x, y) {
     if (facing > -0.05) continue;
     const t = hit.subVectors(p.at, from).dot(p.out) / facing;
     if (t <= 0 || t > PANEL.reach) continue;
-    if (from.x < p.door.x) { // looking in from the hall: only through this room's opening
-      const s = (p.door.x - from.x) / ray.x;
-      if (Math.abs(from.z + ray.z * s - p.mid) > p.door.half || from.y + ray.y * s > p.door.height) continue;
-    } else if (Math.abs(from.z - p.mid) > p.door.half) continue;
+    // Looking in from the hall: only through this room's doorway, past both faces of the wall
+    const misses = (x) => {
+      const s = (x - from.x) / ray.x;
+      return Math.abs(from.z + ray.z * s - p.mid) > p.door.half || from.y + ray.y * s > p.door.height;
+    };
+    if (from.x < p.door.inner) {
+      if ((from.x < p.door.x && misses(p.door.x)) || misses(p.door.inner)) continue;
+    } else if (Math.abs(from.z - p.mid) > p.door.room) continue;
     hit.copy(from).addScaledVector(ray, t).sub(p.at);
     const across = hit.dot(p.right);
     if (Math.abs(hit.y) < h && across > -w && across < w + SIGN.gap + SIGN.width) return p;
@@ -153,7 +158,25 @@ function writing({ width, height, big, number, title, line }) {
   return canvas;
 }
 
-/** Puts the pictures and signs in the scene. material(defines, uniforms) makes the room's own foggy material. */
+// Brushed metal with a thin bright edge, and the writing on it
+const plate = {
+  head: 'uniform sampler2D uMap; uniform float uGlow; uniform vec2 uSize;',
+  surface: /* glsl */`
+    vec4 ink = texture2D(uMap, vUv);
+    vec2 rim = min(vUv, 1.0 - vUv) * uSize;
+    float metal = ${f(METALS[STYLE].metal)} * (0.75 + 0.5 * texture2D(uGrain, vec2(vUv.x * uSize.x * 0.12, vUv.y * uSize.y * 5.0)).r);
+    metal *= 1.0 + 0.8 * (1.0 - smoothstep(0.0, 0.004, min(rim.x, rim.y)));
+    albedo = 1.0;
+    tint = mix(vec3(metal), ink.rgb * 0.8, ink.a);
+    emit = uLight * tint * uGlow; // light of its own, so it can be read in the dark
+  `,
+};
+const picture = {
+  head: 'uniform sampler2D uMap; uniform float uGlow;',
+  surface: 'albedo = 0.5; tint = texture2D(uMap, vUv).rgb; emit = uLight * tint * uGlow;',
+};
+
+/** Puts the pictures and signs in the scene. material(part) makes the space's own foggy material (src/shader.js). */
 export function buildPanels({ scene, renderer, material, panels, signs }) {
   const sharp = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const ready = (texture) => {
@@ -175,14 +198,14 @@ export function buildPanels({ scene, renderer, material, panels, signs }) {
     const map = { value: blank };
     p.glow = { value: PANEL.glow };
     loader.load(coverOf(p.work), (texture) => { map.value = ready(texture); }, undefined, () => console.warn(`no picture for ${p.work.id}`));
-    hang(new Mesh(face, material({ SCREEN: 1 }, { uMap: map, uGlow: p.glow })), p, -PANEL.inset);
+    hang(new Mesh(face, material({ ...picture, uniforms: { uMap: map, uGlow: p.glow } })), p, -PANEL.inset);
   }
   const font = Promise.allSettled([500, 600].map((weight) => document.fonts.load(`${weight} 40px Barlow`)));
   for (const s of signs) {
     const map = { value: blank };
     font.then(() => { map.value = ready(new CanvasTexture(writing(s))); });
     const own = { uMap: map, uGlow: { value: s.glow }, uSize: { value: new Vector2(s.width, s.height) } };
-    hang(new Mesh(new PlaneGeometry(s.width, s.height), material({ PLATE: METALS[STYLE].metal.toFixed(4) }, own)), s, s.thick);
+    hang(new Mesh(new PlaneGeometry(s.width, s.height), material({ ...plate, uniforms: own })), s, s.thick);
   }
   // The pictures brighten while pointed at
   return (dt) => {

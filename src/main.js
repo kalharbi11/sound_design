@@ -90,6 +90,7 @@ async function start() {
     renderer.domElement.style.cursor = next ? 'pointer' : '';
   };
   let frames = 0, since = 0, fps = 0, skip = 0;
+  let fixed = null; // tools/shots.mjs: { x, y, z, yaw, pitch } in metres and degrees, instead of the visitor's own eyes
   renderer.setAnimationLoop((now) => {
     // Behind an open page a quarter of the frames is enough, which leaves the computer to the page.
     if (viewer.open && ++skip % 4) return;
@@ -97,11 +98,16 @@ async function start() {
     const dt = Math.min(timer.getDelta(), 0.1);
     player.update(dt);
     player.playerModel.getWorldPosition(at);
+    if (fixed) at.set(fixed.x, at.y, fixed.z);
     updateZones(at.x, at.z, corner, at.distanceTo(last) > 0.2 * dt);
     last.copy(at);
 
     eyes += (at.y - eyes) * (1 - Math.exp(-12 * dt));
     camera.position.set(at.x, eyes + view.eyeHeight, at.z);
+    if (fixed) {
+      camera.position.y = fixed.y ?? view.eyeHeight;
+      head.angle.set(fixed.pitch * Math.PI / 180, fixed.yaw * Math.PI / 180, 0);
+    }
     head.apply();
     camera.updateMatrixWorld();
     point();
@@ -114,7 +120,7 @@ async function start() {
       fps = frames / since;
       frames = since = 0;
       // Slow graphics: draw fewer pixels rather than fewer frames.
-      if (fps < 40 && !viewer.open && sharpness > 0.6 && !document.hidden) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); }
+      if (fps < 40 && !fixed && !viewer.open && sharpness > 0.6 && !document.hidden) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); }
     }
     if (debug) {
       const s = gallery.state;
@@ -137,6 +143,23 @@ async function start() {
   // E or Enter does what a click does
   addEventListener('keydown', (e) => { if (['KeyE', 'Enter'].includes(e.code) && !e.repeat && !viewer.open) open(head.pointer.x, head.pointer.y); });
   window.gallery = gallery; // handy in the browser console
+  if (debug) {
+    const gl = renderer.getContext(), pixel = new Uint8Array(4);
+    window.shots = {
+      look(place) { fixed = place; },
+      picture() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+      /** Average milliseconds the graphics card needs for one frame from here */
+      time(count = 60) {
+        const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        renderer.render(scene, camera); wait();
+        const from = performance.now();
+        for (let i = 0; i < count; i++) renderer.render(scene, camera);
+        wait();
+        return (performance.now() - from) / count;
+      },
+      get info() { return { draws: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures }; },
+    };
+  }
 }
 
 start().catch((error) => {
