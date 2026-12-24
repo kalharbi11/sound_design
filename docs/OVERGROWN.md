@@ -58,3 +58,25 @@ It has to run on a laptop with weak graphics. Before this work a frame was 310k 
 Ask for the two or three places you are working on, not all of them.
 
 ## How it is made
+
+### Cables and tubes overhead
+Made in code when the page loads, about a third of a second. No files to download.
+
+| File | What is in it |
+|---|---|
+| `src/overhead.js` | What goes where: the bundles, the tray, the trunk over the corner, slack, coils, the drip. Its tables at the top are the place to edit |
+| `src/overhead-parts.js` | The kinds of cable and tubing (how often, how thick, colour), ties, hooks, plugs, pipes |
+| `src/overhead-rope.js` | How a cable hangs |
+| `src/overhead-mesh.js` | Turning paths into shapes, and the two materials (solid, clear) |
+
+- **Hanging.** A cable is a list of holds with some slack between them. Each stretch starts as a catenary, the curve a hanging line
+  takes. Then all of it is settled a few rounds: length is kept, thick cable refuses bends tighter than its weight gives it, beams and walls are solid,
+  the boxes in `KEEP_CLEAR` push it out. A cable that still ends up in a light, or under 4.1 m, is left out.
+- **Bundles.** The cables of a bundle are packed around each other and each keeps its place along the way. Between two ties every
+  one has its own slack. Ties, tape and hooks are drawn last, around where the cables really ended up.
+- **Order.** Most bundles in `RUNS` go to the tray on the left or along the beams to the corner. There they are strapped into one trunk, which parts
+  into smaller bundles for neighbouring sockets, and then single cables. Every socket gets one; `SPARE` more vanish between the screens.
+  Any number of sockets works. A socket on the top, side or back of something keeps cables off the screens' faces.
+- **Darkness** where cables press together or lie on a beam is worked out per corner of the mesh (`press`).
+- **Clear tubing** shows at its edges and in its highlights, brighter in front of a light. Its liquid and bubbles creep 1 cm a second.
+- **Triangles.** `FINE` in `src/overhead-mesh.js` trades roundness for triangles: 335k in all with the stand-in corner, 2 draws.
